@@ -13,6 +13,17 @@ where access rules are applied to result rows.
   dropped when parsing.
 - Callers pass their permissions as a set of strings; `dataset:read` is required to query.
 
+## PII masking (DP-1501)
+
+- Each column carries a `sensitivity` level (`PUBLIC`, `INTERNAL`, `CONFIDENTIAL`, `PII`) from
+  `metadata-graph`; a column without a level is treated as `INTERNAL`. An unknown level is a
+  contract violation (502 `UPSTREAM_CONTRACT`).
+- Callers without the `pii:read` permission get every non-null value of a `PII` column replaced by
+  `"***"` (nulls stay null). Other levels are never masked.
+- Success responses are `{"status": 200, "rows": [...], "masked_columns": [...]}`: the names of the
+  masked `PII` columns in dataset column order, listed whenever the caller lacks `pii:read` (even if
+  no row has a value), and `[]` otherwise.
+
 ## Develop
 
 ```bash

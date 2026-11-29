@@ -2,6 +2,9 @@
 from query_gateway.metadata_client import MetadataClient, UpstreamContractError, UpstreamError
 
 READ_PERMISSION = "dataset:read"
+PII_READ_PERMISSION = "pii:read"
+PII = "PII"
+MASK = "***"
 
 
 class QueryService:
@@ -19,4 +22,13 @@ class QueryService:
         except UpstreamError:
             return {"status": 502, "error": "UPSTREAM"}
         names = [c.name for c in columns]
-        return {"status": 200, "rows": [{n: row.get(n) for n in names} for row in rows]}
+        masked = [] if PII_READ_PERMISSION in permissions else [c.name for c in columns if c.sensitivity == PII]
+        masked_set = set(masked)
+        out_rows = []
+        for row in rows:
+            out = {}
+            for n in names:
+                value = row.get(n)
+                out[n] = MASK if n in masked_set and value is not None else value
+            out_rows.append(out)
+        return {"status": 200, "rows": out_rows, "masked_columns": masked}
