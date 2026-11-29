@@ -58,9 +58,11 @@ def sandbox_prefix(work: Path, cwd: Path) -> list[str]:
     runtime = {Path(sys.executable).resolve().parent, Path(sys.prefix), Path(sys.base_prefix), Path(sys.exec_prefix)}
     runtime |= {Path(p) for p in sys.path[1:] if p}
     runtime = {d.resolve() for d in runtime if d.is_dir()}
-    runtime = {d for d in runtime if d != root and root not in d.parents and str(d) != "/"}
+    runtime = {d for d in runtime if d != root and root not in d.parents and d != work and d not in work.parents}
     q = lambda x: shlex.quote(str(x))  # noqa: E731
-    script = ["set -e", 'R="$(mktemp -d)"', 'mount -t tmpfs -o mode=755 none "$R"']
+    script = ["set -e", 'R="$(mktemp -d)"', 'mount -t tmpfs -o mode=755 none "$R"',
+              'mkdir -p "$R/dev/shm" "$R/proc" "$R/tmp"', 'mount -t tmpfs -o mode=1777 none "$R/tmp"',
+              'mount -t tmpfs -o mode=1777 none "$R/dev/shm"']
     for d in ("/usr", "/etc", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32"):
         if os.path.islink(d):
             script.append(f'ln -s {q(os.readlink(d))} "$R"{q(d)}')
@@ -69,14 +71,12 @@ def sandbox_prefix(work: Path, cwd: Path) -> list[str]:
     for d in sorted(runtime, key=lambda x: len(x.parts)):
         script += [f'mkdir -p "$R"{q(d)}', f'mount --rbind {q(d)} "$R"{q(d)}',
                    f'mount -o remount,bind,ro "$R"{q(d)}']
-    script += ['mkdir -p "$R/dev/shm" "$R/proc" "$R/tmp"', 'mount -t tmpfs -o mode=1777 none "$R/tmp"',
-               'mount -t tmpfs -o mode=1777 none "$R/dev/shm"']
     for dev in ("null", "zero", "random", "urandom"):
         script += [f'touch "$R/dev/{dev}"', f'mount --bind /dev/{dev} "$R/dev/{dev}"']
     script += ['mount -t proc proc "$R/proc"', f'mkdir -p "$R"{q(work)}', f'mount --bind {q(work)} "$R"{q(work)}',
                'mkdir "$R/.old"', 'pivot_root "$R" "$R/.old"', "umount -l /.old", "rmdir /.old",
                f"cd {q(cwd)}", 'exec unshare --user --mount -- "$@"']
-    return ["unshare", "--user", "--map-root-user", "--net", "--mount", "--pid", "--fork", "--",
+    return ["unshare", "--user", "--map-root-user", "--net", "--mount", "--pid", "--kill-child", "--",
             "sh", "-c", "\n".join(script), "sh"]
 
 
@@ -84,7 +84,7 @@ def sandbox_check(work: Path) -> str | None:
     """None if the sandboxed interpreter starts and imports the scoring tools, else the error."""
     try:
         p = subprocess.run(sandbox_prefix(work, work) + [sys.executable, "-c", "import pytest, flake8"],
-                           capture_output=True, text=True, timeout=60)
+                           cwd=work, env=clean_env({}), capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as exc:
         return str(exc)
     return None if p.returncode == 0 else (p.stdout + p.stderr)[-2000:] or f"exit {p.returncode}"
