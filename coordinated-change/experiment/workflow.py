@@ -153,7 +153,11 @@ def score(trial, delivered):
     for repo, (br, _) in delivered.items():
         subprocess.run(["git", "fetch", "-q", "origin", f"+refs/heads/{br}:refs/remotes/origin/{br}"],
                        cwd=EXP.parent.parent, capture_output=True)
-    shas = {repo: sha for repo, (_, sha) in delivered.items()}
+
+    def on_branch(br, sha):  # a reported SHA counts only if it is on the repo's own trial branch
+        return bool(sha) and subprocess.run(["git", "merge-base", "--is-ancestor", sha, f"origin/{br}"],
+                                            cwd=EXP.parent.parent, capture_output=True).returncode == 0
+    shas = {repo: sha if on_branch(br, sha) else "" for repo, (br, sha) in delivered.items()}
     p = subprocess.run([sys.executable, str(EXP / "score.py"), "--trial", trial, "--shas", json.dumps(shas)],
                        capture_output=True, text=True, timeout=900)
     if p.returncode:
