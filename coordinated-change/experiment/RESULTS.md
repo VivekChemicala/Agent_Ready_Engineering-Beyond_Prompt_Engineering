@@ -140,4 +140,8 @@ python3 rescore.py     # rescoring from reported SHAs -> runs/*.rescored.json
 python3 aggregate.py   # -> RESULTS_TABLES.md
 ```
 
+`score.py` runs delivered code in a Linux user-namespace sandbox: no network, this repository and the home
+directory hidden. The run itself was scored without it; rescoring every trial in the sandbox gives the same
+results.
+
 Trial branches: `exp2/<arm>-t<n>/<repo>`.

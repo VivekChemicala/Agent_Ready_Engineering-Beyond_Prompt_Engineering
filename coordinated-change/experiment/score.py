@@ -3,12 +3,16 @@
   python3 score.py --dirs CONTRACTS PRODUCER CONSUMER         # local checkouts
   python3 score.py --trial A-t1                               # fetch exp2/A-t1/<repo> branches
 
+Delivered code runs in a sandbox (Linux `unshare`): no network, this repository and the home directory hidden,
+Python's import paths read-only. Deliveries are scored from temporary copies. `--no-sandbox` turns it off.
+
 Prints a JSON result: per-check pass/fail, per-repo acceptance, contract compliance, integration rate.
 """
 import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -31,6 +35,7 @@ CONTRACT_CHECKS = {
     "e2e_gateway_tolerates_previous_producer", "e2e_pins_aligned",
 }
 TIMEOUT = 180
+SANDBOX = {"work": None}
 
 
 def clean_env(extra: dict) -> dict:
@@ -40,7 +45,40 @@ def clean_env(extra: dict) -> dict:
     return env
 
 
+def sandbox_prefix(work: Path) -> list[str]:
+    """unshare prefix that hides everything under $HOME and REPO_ROOT except `work` and Python's import paths."""
+    home, root, work = Path.home().resolve(), REPO_ROOT.resolve(), work.resolve()
+    if work == root or root in work.parents:
+        sys.exit("score.py: sandbox work dir must be outside the experiment repository")
+    keep = {work} | {Path(p).resolve() for p in sys.path[1:] if p and Path(p).is_dir()}
+    keep = {k for k in keep if k != root and root not in k.parents}
+    hide = [] if root == home or home in root.parents else [root]
+
+    def walk(d: Path):
+        for child in sorted(d.iterdir()):
+            if child in keep or child.is_symlink():
+                continue
+            if any(child in k.parents for k in keep):
+                walk(child)
+            else:
+                hide.append(child)
+    if any(home == k or home in k.parents for k in keep):
+        walk(home)
+    else:
+        hide.append(home)
+    q = shlex.quote
+    script = ["set -e", f"mount --rbind {q(str(home))} {q(str(home))}", f"mount -o remount,bind,ro {q(str(home))}"]
+    script += [f"mount -t tmpfs -o ro,size=4k none {q(str(h))}" if h.is_dir() else f"mount --bind /dev/null {q(str(h))}"
+               for h in hide]
+    if home in work.parents:
+        script += [f"mount --bind {q(str(work))} {q(str(work))}", f"mount -o remount,bind,rw {q(str(work))}"]
+    script.append('exec "$@"')
+    return ["unshare", "--user", "--map-root-user", "--net", "--mount", "--", "sh", "-c", "\n".join(script), "sh"]
+
+
 def run(cmd, cwd, env) -> tuple[bool, str]:
+    if SANDBOX["work"]:
+        cmd = sandbox_prefix(SANDBOX["work"]) + cmd
     try:
         p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT)
         return p.returncode == 0, (p.stdout + p.stderr)[-3000:]
@@ -70,7 +108,22 @@ def fetch_sha(sha: str, dest: Path) -> str | None:
     return sha
 
 
-def score_dirs(dirs: dict[str, Path]) -> dict:
+def score_dirs(dirs: dict[str, Path], sandbox: bool = True) -> dict:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        staged = {}
+        for repo, d in dirs.items():
+            staged[repo] = work / repo
+            if d.exists():
+                shutil.copytree(d, staged[repo], ignore=shutil.ignore_patterns(".git"), symlinks=True)
+        SANDBOX["work"] = work if sandbox else None
+        try:
+            return _score_dirs(staged, work)
+        finally:
+            SANDBOX["work"] = None
+
+
+def _score_dirs(dirs: dict[str, Path], work: Path) -> dict:
     checks: dict[str, bool] = {}
     logs: dict[str, str] = {}
     contracts = dirs["platform-contracts"]
@@ -83,7 +136,7 @@ def score_dirs(dirs: dict[str, Path]) -> dict:
         checks[f"{repo}:own_tests"], logs[f"{repo}:own_tests"] = run(
             [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], d, env)
         checks[f"{repo}:flake8"], logs[f"{repo}:flake8"] = run([sys.executable, "-m", "flake8"], d, env)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=work) as tmp:
         suite = Path(tmp) / "suite"
         suite.mkdir()
         shutil.copy(HIDDEN, suite)
@@ -136,9 +189,15 @@ def main():
     ap.add_argument("--dirs", nargs=3, metavar=("CONTRACTS", "PRODUCER", "CONSUMER"))
     ap.add_argument("--trial")
     ap.add_argument("--shas", help='JSON {"repo": "commit sha"}: score these commits instead of branch heads')
+    ap.add_argument("--no-sandbox", action="store_true", help="run delivered code with this user's full access")
     args = ap.parse_args()
+    sandbox = not args.no_sandbox
+    if sandbox and subprocess.run(sandbox_prefix(Path(tempfile.gettempdir())) + ["true"],
+                                  capture_output=True).returncode != 0:
+        sys.exit("score.py: sandbox unavailable (needs unprivileged user namespaces); rerun with --no-sandbox "
+                 "only for trusted deliveries")
     if args.dirs:
-        result = score_dirs({r: Path(p).resolve() for r, p in zip(REPOS, args.dirs)})
+        result = score_dirs({r: Path(p).resolve() for r, p in zip(REPOS, args.dirs)}, sandbox)
     else:
         with tempfile.TemporaryDirectory() as tmp:
             shas, dirs = {}, {}
@@ -148,7 +207,7 @@ def main():
                     shas[repo] = fetch_sha(json.loads(args.shas).get(repo) or "", dirs[repo])
                 else:
                     shas[repo] = fetch(f"exp2/{args.trial}/{repo}", dirs[repo])
-            result = score_dirs(dirs)
+            result = score_dirs(dirs, sandbox)
             result["shas"] = shas
             result["trial"] = args.trial
     print(json.dumps(result, indent=2))
