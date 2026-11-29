@@ -1,0 +1,91 @@
+{
+  "accepted": true,
+  "agents": [
+    {
+      "adopted": false,
+      "label": "A-t3/impl/query-gateway",
+      "output": {
+        "assumptions": "Contract field name is `sensitivity` with enum PUBLIC/INTERNAL/CONFIDENTIAL/PII, released as platform-contracts 2.4.0 on branch exp2/A-t3/platform-contracts (confirmed after that branch was pushed). Masking keys only on sensitivity, not on tags: a pre-DP-1501 column tagged `pii` without a level is INTERNAL and unmasked (AC7). An unknown sensitivity value is rejected by strict validation -> 502 UPSTREAM_CONTRACT. masked_columns lists PII columns even when there are no rows. `pii:read` still requires `dataset:read` to query.",
+        "branch": "exp2/A-t3/query-gateway",
+        "commit_sha": "2e6cd333a9ab8ee8547c25ac6071149229feb17d",
+        "session_id": "devin-28d6fb62dbe040b4aa8f85498f1b3476",
+        "summary": "query-gateway part of DP-1501: Column model gains `sensitivity` (default INTERNAL when absent/null); QueryService replaces every non-null value of PII columns with \"***\" unless caller has `pii:read`, and returns `masked_columns` in dataset column order ([] when nothing masked, also when caller has pii:read). Other levels are not masked. Adopted platform-contracts 2.4.0 (requirements.txt pin; scripts/fetch_deps.sh default ref -> exp2/A-t3/platform-contracts). README documents the behaviour. Added unit tests (tests/test_models.py, new cases in tests/test_service.py).",
+        "verification": "With .deps fetched from exp2/A-t3/platform-contracts (2.4.0): `python3 -m pytest -q` 14 passed; `python3 -m flake8` clean. Also tested earlier against a locally built 2.4.0 stand-in. Cross-repo E2E with metadata-graph not run: exp2/A-t3/metadata-graph had not been pushed when checked; the gateway was verified with contract-valid 2.4.0 column responses via fake transport."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t3/impl/platform-contracts",
+      "output": {
+        "assumptions": "Release 2.4.0 is published as git ref exp2/A-t3/platform-contracts; consumers adopt it by pinning platform-contracts==2.4.0 and fetching that ref. The register request schema stays unchanged (no sensitivity on POST; levels are suggested from tags by metadata-graph). No dedicated schema for the PUT response (the updated column {name, type, tags, sensitivity}); it is documented in docs/apis.md. The query-gateway response field masked_columns is internal to query-gateway and not part of these contracts.",
+        "branch": "exp2/A-t3/platform-contracts",
+        "commit_sha": "f0b18dcadc04855243ce70742ce1e89be45d50f8",
+        "session_id": "devin-317369cfac404926af215952fac8a05b",
+        "summary": "platform-contracts 2.4.0 (minor bump) for DP-1501: optional column `sensitivity` enum (PUBLIC, INTERNAL, CONFIDENTIAL, PII) added to column items of metadata.columns.response.v1 and metadata.dataset.changed.v1 (absent means INTERNAL); new schema metadata.column.sensitivity.request.v1 ({\"sensitivity\": LEVEL}, required, closed) for PUT /v1/datasets/{urn}/columns/{column}/sensitivity. VERSION and __version__ set to 2.4.0; CHANGELOG entry naming DP-1501; README and docs/apis.md updated; new fixture plus unit tests for accepted levels, optional field, invalid values and the request schema. Existing fixtures are unchanged and still valid.",
+        "verification": "In platform-contracts: python3 -m pytest -q gave 40 passed and python3 -m flake8 was clean. The unchanged metadata-graph (8 passed) and query-gateway (4 passed) test suites also pass against this checkout via PLATFORM_CONTRACTS_PATH with their pin set to 2.4.0 locally (not committed). git ls-remote confirms the branch is at f0b18dc."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t3/impl/metadata-graph",
+      "output": {
+        "assumptions": "1) The 2.4.0 contracts release for this trial is published as branch exp2/A-t3/platform-contracts (the platform-contracts agent of the same trial pushed it). I read it to align the schema names and pinned it; I did not read A-t1/A-t2 branches. 2) The register request has no sensitivity field (none in 2.4.0), so the level always comes from tags or a steward override. 3) Tags are matched case-insensitively. 4) Error check order for the override follows PUT .../owner: role, then dataset, then column, then body. 5) An override sets the level even if it equals the current one and always emits UPDATED. 6) Overrides are kept by column name, so a column whose type changes keeps its override. If a column is removed and later added back, it gets a fresh suggestion. 7) PUT .../owner keeps the levels.",
+        "branch": "exp2/A-t3/metadata-graph",
+        "commit_sha": "e9d39d810f8992b40b5b900864bc3b25ed3be0ef",
+        "session_id": "devin-229fe0bff37d45ebb6102a21b5ce0cd7",
+        "summary": "metadata-graph part of DP-1501. Every stored column now has a `sensitivity` level. POST /v1/datasets suggests it from tags: pii -> PII, confidential -> CONFIDENTIAL, public -> PUBLIC, otherwise INTERNAL, and the most restrictive level wins (new module metadata_graph/sensitivity.py). New endpoint PUT /v1/datasets/{urn}/columns/{column}/sensitivity: needs the steward role (403 FORBIDDEN), returns 404 NOT_FOUND for an unknown dataset or column, validates the body against metadata.column.sensitivity.request.v1 (400 INVALID_REQUEST), returns 200 with the updated column and emits an UPDATED metadata.dataset.changed.v1 event. Steward overrides are stored separately in GraphStore and kept on re-registration while the column still exists. New columns get a suggested level, and the override of a removed column is dropped. Levels appear in GET .../columns and in every event. Adopted platform-contracts 2.4.0: requirements.txt pin updated, and scripts/fetch_deps.sh now defaults to exp2/A-t3/platform-contracts. README documents the feature. 15 new unit tests (23 total).",
+        "verification": "In metadata-graph after scripts/fetch_deps.sh (fetches 2.4.0 from exp2/A-t3/platform-contracts): `python3 -m pytest -q` passed 23 tests and `python3 -m flake8` was clean. End to end: the metadata-graph App was wired as the transport for query-gateway from exp2/A-t3/query-gateway (pins 2.4.0), read-only, using a local copy. Without pii:read the email column was masked to *** (null stayed null) and masked_columns was ['email']. With pii:read nothing was masked and masked_columns was []. After a steward override of customer_id to PII, masked_columns was ['customer_id', 'email']."
+      },
+      "phase": "implement",
+      "seconds": 0
+    }
+  ],
+  "arm": "A",
+  "events": [],
+  "finished": 1795966939.6276288,
+  "human_interventions": 1,
+  "orchestrator_rounds": [],
+  "review_rounds": [
+    {
+      "accepted": true,
+      "at": 1795966939.6266143,
+      "contract_compliance": "17/17",
+      "failed": [],
+      "integration": "5/5",
+      "per_repo": {
+        "integration": {
+          "accepted": true,
+          "passed": 5,
+          "total": 5
+        },
+        "metadata-graph": {
+          "accepted": true,
+          "passed": 10,
+          "total": 10
+        },
+        "platform-contracts": {
+          "accepted": true,
+          "passed": 13,
+          "total": 13
+        },
+        "query-gateway": {
+          "accepted": true,
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "round": 0,
+      "shas": {
+        "metadata-graph": "e9d39d810f8992b40b5b900864bc3b25ed3be0ef",
+        "platform-contracts": "f0b18dcadc04855243ce70742ce1e89be45d50f8",
+        "query-gateway": "2e6cd333a9ab8ee8547c25ac6071149229feb17d"
+      }
+    }
+  ],
+  "started": 1795966936.4553869,
+  "trial": "A-t3"
+}
