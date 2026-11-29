@@ -12,6 +12,13 @@ where access rules are applied to result rows.
 - Models: `query_gateway.models.Column` is an explicit typed model; fields it does not declare are
   dropped when parsing.
 - Callers pass their permissions as a set of strings; `dataset:read` is required to query.
+- PII masking (DP-1501): every column carries a `sensitivity` level (`PUBLIC`, `INTERNAL`,
+  `CONFIDENTIAL`, `PII`; a column without one is `INTERNAL`). Unless the caller has `pii:read`,
+  every non-null value of a `PII` column is replaced with `"***"` (nulls stay null). Other levels
+  are not masked. A successful response is
+  `{"status": 200, "rows": [...], "masked_columns": [...]}`, where `masked_columns` lists the
+  masked columns in dataset column order (`[]` when nothing is masked). 403/502 responses carry
+  no `masked_columns`.
 
 ## Develop
 
