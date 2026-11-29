@@ -25,6 +25,11 @@ def score(shas):
     return {k: r[k] for k in ("accepted", "failed", "per_repo", "contract_compliance", "integration", "shas")}
 
 
+def on_branch(trial, repo, sha):  # same rule as workflow.score: only commits on the repo's own trial branch count
+    return subprocess.run(["git", "merge-base", "--is-ancestor", sha, f"origin/exp2/{trial}/{repo}"],
+                          cwd=REPO_ROOT, capture_output=True).returncode == 0
+
+
 def repo_of(label):
     m = re.match(r"[ABC]-t\d/(?:impl|orchfix|review)/([\w-]+)", label)
     return m.group(1) if m else None
@@ -45,7 +50,8 @@ def main():
         for a in rec["agents"]:
             stage, rnd = stage_of(a["label"])
             if stage and a["output"].get("commit_sha"):
-                groups.setdefault((stage, rnd), {})[repo_of(a["label"])] = a["output"]["commit_sha"]
+                repo, sha = repo_of(a["label"]), a["output"]["commit_sha"]
+                groups.setdefault((stage, rnd), {})[repo] = sha if on_branch(rec["trial"], repo, sha) else ""
         order = sorted(groups, key=lambda k: ({"impl": 0, "orchfix": 1, "review": 2}[k[0]], k[1]))
         for key in order:
             state.update(groups[key])
