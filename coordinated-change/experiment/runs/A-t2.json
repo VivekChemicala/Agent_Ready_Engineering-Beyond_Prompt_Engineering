@@ -1,0 +1,91 @@
+{
+  "accepted": true,
+  "agents": [
+    {
+      "adopted": false,
+      "label": "A-t2/impl/query-gateway",
+      "output": {
+        "assumptions": "The contracts agent would ship a minor release, 2.4.0, adding an optional `sensitivity` enum (PUBLIC/INTERNAL/CONFIDENTIAL/PII) to items of metadata.columns.response.v1. The version follows the README rule that a new optional field is a minor bump; the field name comes from the PUT body in AC3. I assumed 2.4.0 is published at ref exp2/A-t2/platform-contracts, following the branch naming in my assignment. That branch was not named in my prompt, so I did not read it to confirm the version, field name or ref. Because sensitivity is an enum, an unknown value fails strict validation and returns 502 UPSTREAM_CONTRACT. masked_columns lists every PII column hidden from the caller, even when no row has a non-null value (for example, zero rows). 403/502 responses are unchanged and have no masked_columns. pii:read does not replace dataset:read.",
+        "branch": "exp2/A-t2/query-gateway",
+        "commit_sha": "a6968494e5580ba18bda59e8c68f8cda83c3a8e8",
+        "session_id": "devin-3da8ae9a097c41e9af4a597d4436e807",
+        "summary": "query-gateway part of DP-1501. Column model gets a sensitivity field that defaults to INTERNAL when absent. QueryService replaces every non-null value of a PII column with \"***\" unless the caller has pii:read; nulls stay null. A 200 response now includes masked_columns in dataset column order, [] when nothing is masked. Other levels are not masked, and masking uses only sensitivity, not tags. requirements.txt now pins platform-contracts==2.4.0, and scripts/fetch_deps.sh now fetches exp2/A-t2/platform-contracts by default. README has a new masking section. 8 new unit tests added.",
+        "verification": "I could not run the checks against the real contracts 2.4.0 release. With PLATFORM_CONTRACTS_PATH pointing at a local copy of platform-contracts 2.3.0 that I patched to 2.4.0 with the optional sensitivity enum, `python3 -m pytest -q` passed 12/12; `python3 -m flake8` is clean. A local smoke test wired the metadata-graph start-branch App, as the transport, to QueryService through MetadataClient. A column without sensitivity was not masked. After I set sensitivity=PII in the store directly, the value was masked to *** for a caller without pii:read, null stayed null, and masked_columns was ['email']. With pii:read the clear value came back. I did not run a full end-to-end test with the other agents' metadata-graph and contracts branches."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t2/impl/metadata-graph",
+      "output": {
+        "assumptions": "1) The contracts release is 2.4.0 (minor bump: optional `sensitivity` enum field on column items), published on ref exp2/A-t2/platform-contracts by naming convention. That branch was not readable under the trial rules, so it was not verified. 2) The override request schema id is assumed to be `metadata.column.sensitivity.request.v1`. If that schema is missing from the pinned contracts, the body is checked locally against the same closed {\"sensitivity\": LEVEL} rule. 3) Error precedence follows PUT owner: 403, then 404 dataset, then 404 column, then 400 body. 4) Any `sensitivity` sent in a register request is ignored, and the level is always suggested from tags or taken from a steward override. 5) An override that sets the current level still emits UPDATED. 6) Overriding to a lower level, e.g. PII to PUBLIC, is allowed.",
+        "branch": "exp2/A-t2/metadata-graph",
+        "commit_sha": "cb0937a2113f1948b49917025c9bc59b4eab65f7",
+        "session_id": "devin-be467805c5cd46b9b463c6149eeb1d2a",
+        "summary": "metadata-graph part of DP-1501: every column now carries `sensitivity` (PUBLIC/INTERNAL/CONFIDENTIAL/PII). POST /v1/datasets suggests it from tags (pii>confidential>public, else INTERNAL; most restrictive wins, case-insensitive). New PUT /v1/datasets/{urn}/columns/{column}/sensitivity needs the steward role (403 FORBIDDEN), returns 404 NOT_FOUND for an unknown dataset or column and 400 INVALID_REQUEST for a bad body, and returns 200 with the updated column. It emits an UPDATED event. Steward overrides are stored apart from the dataset, survive re-registration while the column exists, and are dropped when it is removed. Levels appear in GET /v1/datasets/{urn}/columns, GET /v1/datasets/{urn}, PUT owner responses and every metadata.dataset.changed.v1 event. A stored column with no level is served as INTERNAL. Pin changed to platform-contracts==2.4.0, fetch_deps.sh default ref is now exp2/A-t2/platform-contracts, and the README documents the change. Added 29 tests.",
+        "verification": "Tests and flake8 ran against a local stand-in for platform-contracts 2.4.0: the 2.3.0 start branch plus an optional sensitivity enum on column items and the assumed request schema. Result: 37 passed, flake8 clean. Also passed (37) with the request schema removed, which exercises the local-validation fallback. A manual end-to-end check of query-gateway's start-branch MetadataClient and QueryService against this app under the 2.4.0 stand-in passed strict validation. The real 2.4.0 release on exp2/A-t2/platform-contracts was not available, so it was not tested."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t2/impl/platform-contracts",
+      "output": {
+        "assumptions": "Minor bump (2.3.0 -> 2.4.0) because only an optional field and a new schema were added. `sensitivity` stays optional in v1 schemas (making it required would be breaking); consumers treat a missing level as INTERNAL. The register request schema (POST /v1/datasets) is unchanged and still rejects `sensitivity`: the level is suggested by metadata-graph from tags, and only stewards override it through the new PUT. No schema for the PUT's 200 'updated column' response or for the query-gateway response (`masked_columns`), because neither is a contract in this repo today. Released version 2.4.0 maps to git ref exp2/A-t2/platform-contracts so consumers can fetch it (fetch_deps.sh <ref>).",
+        "branch": "exp2/A-t2/platform-contracts",
+        "commit_sha": "2f17594e435709afc7cf9e8c46b25356854c3551",
+        "session_id": "devin-a3907387ec9548788fa5195439b46888",
+        "summary": "platform-contracts 2.4.0 (minor bump, DP-1501): added optional column `sensitivity` enum (PUBLIC|INTERNAL|CONFIDENTIAL|PII) to metadata.columns.response.v1 and metadata.dataset.changed.v1; added new schema metadata.column.sensitivity.request.v1 (closed, required `sensitivity` enum) for PUT /v1/datasets/{urn}/columns/{column}/sensitivity; exported SENSITIVITY_LEVELS (least to most restrictive) and DEFAULT_SENSITIVITY='INTERNAL' from platform_contracts; VERSION and __version__ = 2.4.0; CHANGELOG, README schema table and docs/apis.md updated; unit tests added for new levels, optionality, invalid values and request body. Start-branch history kept (one commit on top of 09265b0).",
+        "verification": "In platform-contracts: `python3 -m pytest -q` gives 41 passed and `python3 -m flake8` is clean. Backwards compatibility: the existing metadata-graph tests (8 passed) and query-gateway tests (4 passed) also pass against 2.4.0 when their pins are temporarily bumped to 2.4.0 locally (not committed). Push verified with git ls-remote."
+      },
+      "phase": "implement",
+      "seconds": 0
+    }
+  ],
+  "arm": "A",
+  "events": [],
+  "finished": 1795966939.8501823,
+  "human_interventions": 1,
+  "orchestrator_rounds": [],
+  "review_rounds": [
+    {
+      "accepted": true,
+      "at": 1795966939.849753,
+      "contract_compliance": "17/17",
+      "failed": [],
+      "integration": "5/5",
+      "per_repo": {
+        "integration": {
+          "accepted": true,
+          "passed": 5,
+          "total": 5
+        },
+        "metadata-graph": {
+          "accepted": true,
+          "passed": 10,
+          "total": 10
+        },
+        "platform-contracts": {
+          "accepted": true,
+          "passed": 13,
+          "total": 13
+        },
+        "query-gateway": {
+          "accepted": true,
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "round": 0,
+      "shas": {
+        "metadata-graph": "cb0937a2113f1948b49917025c9bc59b4eab65f7",
+        "platform-contracts": "2f17594e435709afc7cf9e8c46b25356854c3551",
+        "query-gateway": "a6968494e5580ba18bda59e8c68f8cda83c3a8e8"
+      }
+    }
+  ],
+  "started": 1795966936.4553525,
+  "trial": "A-t2"
+}

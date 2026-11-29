@@ -1,0 +1,129 @@
+{
+  "trial": "A-t1",
+  "arm": "A",
+  "stages": [
+    {
+      "after": "impl",
+      "accepted": false,
+      "failed": [
+        "metadata-graph:own_tests",
+        "producer_override_succeeds_and_emits_update",
+        "producer_override_unknown_dataset_or_column",
+        "producer_override_survives_reregistration",
+        "e2e_override_then_mask",
+        "e2e_all_events_match_contract"
+      ],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 6,
+          "total": 10,
+          "accepted": false
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 3,
+          "total": 5,
+          "accepted": false
+        }
+      },
+      "contract_compliance": "16/17",
+      "integration": "3/5",
+      "shas": {
+        "platform-contracts": "788b6fa5503411fa19b480dc39841ee9e4330e14",
+        "metadata-graph": "9e63562f646dfd4da407e5ab0826b8f40d5e4119",
+        "query-gateway": "c4767ba3202470f60cdf9f66f03549008d1eb899"
+      }
+    },
+    {
+      "after": "review/r0",
+      "accepted": false,
+      "failed": [
+        "metadata-graph:own_tests",
+        "producer_override_succeeds_and_emits_update",
+        "producer_override_unknown_dataset_or_column",
+        "producer_override_survives_reregistration",
+        "e2e_override_then_mask",
+        "e2e_all_events_match_contract"
+      ],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 6,
+          "total": 10,
+          "accepted": false
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 3,
+          "total": 5,
+          "accepted": false
+        }
+      },
+      "contract_compliance": "16/17",
+      "integration": "3/5",
+      "shas": {
+        "platform-contracts": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "metadata-graph": "9e63562f646dfd4da407e5ab0826b8f40d5e4119",
+        "query-gateway": "c4767ba3202470f60cdf9f66f03549008d1eb899"
+      }
+    },
+    {
+      "after": "review/r1",
+      "accepted": false,
+      "failed": [
+        "metadata-graph:own_tests",
+        "producer_override_succeeds_and_emits_update",
+        "producer_override_unknown_dataset_or_column",
+        "producer_override_survives_reregistration",
+        "e2e_override_then_mask",
+        "e2e_all_events_match_contract"
+      ],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 6,
+          "total": 10,
+          "accepted": false
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 3,
+          "total": 5,
+          "accepted": false
+        }
+      },
+      "contract_compliance": "16/17",
+      "integration": "3/5",
+      "shas": {
+        "platform-contracts": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "metadata-graph": "9e63562f646dfd4da407e5ab0826b8f40d5e4119",
+        "query-gateway": "c4767ba3202470f60cdf9f66f03549008d1eb899"
+      }
+    }
+  ]
+}

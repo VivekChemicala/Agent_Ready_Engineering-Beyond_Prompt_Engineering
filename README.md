@@ -58,6 +58,24 @@ and the industry-practice notes in
 | + contracts and architecture docs | 10.0 | 0/3 | 16.0 |
 | All code side by side, no docs | 9.7 | 3/3 | 15.0 |
 
+### Experiment 4: `coordinated-change/`
+
+Can agents implement one Jira story across independent repos? Three synthetic repos, each with its own git
+history (contracts, a strict producer, a strict consumer), plus a tolerant consumer that should stay
+unchanged. Three arms, 3 Devin (`normal` mode) trials each:
+- A: a human names the repos and starts one agent per repo.
+- B: a planning agent writes the tasks and interface decisions.
+- C: B plus an integration orchestrator.
+
+Scored by 36 hidden checks (contract, per-repo and end-to-end) with up to 2 scripted review rounds. See
+[`coordinated-change/experiment/RESULTS.md`](coordinated-change/experiment/RESULTS.md).
+
+| Arm | Trials accepted first pass | Contract checks first pass | Human interventions per trial | Agent invocations per accepted change |
+|---|---|---|---|---|
+| A: human assigns, parallel agents | 2/3 | 50/51 | 1.33 | 4.0 |
+| B: planner + repo agents | 3/3 | 51/51 | 0 | 4.0 |
+| C: B + integration orchestrator | 3/3 | 51/51 | 0 | 6.3 |
+
 ## Results
 
 | Metric | Exp. 1 basic | Exp. 1 harness | Exp. 2 basic | Exp. 2 skill |
@@ -84,6 +102,9 @@ tests did not check. Writing that contract into the repository fixed it.
 - Temperature 0 was not fully deterministic in experiment 1.
 - Experiment 2 has no cost data (the API reported 0 ACUs) and no model
   identity.
+- Experiment 4 has no cycle-time or ACU data: quota pauses split the run over
+  days, and every child session reported 0 ACUs. One hidden check was corrected
+  after the first trial; see its RESULTS.md.
 
 ## Next experiments
 

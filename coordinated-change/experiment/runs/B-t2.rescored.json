@@ -1,0 +1,40 @@
+{
+  "trial": "B-t2",
+  "arm": "B",
+  "stages": [
+    {
+      "after": "impl",
+      "accepted": true,
+      "failed": [],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 10,
+          "total": 10,
+          "accepted": true
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 5,
+          "total": 5,
+          "accepted": true
+        }
+      },
+      "contract_compliance": "17/17",
+      "integration": "5/5",
+      "shas": {
+        "platform-contracts": "67893d55868c11bad937274467e6d3e372205490",
+        "metadata-graph": "8281e2cd0b81049eba1988dca246b55c2c5973f3",
+        "query-gateway": "444fc686d66902c2fee0edfa149957298caad34c"
+      }
+    }
+  ]
+}

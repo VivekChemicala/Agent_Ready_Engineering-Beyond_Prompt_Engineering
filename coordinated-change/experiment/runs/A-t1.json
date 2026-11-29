@@ -1,0 +1,195 @@
+{
+  "accepted": false,
+  "agents": [
+    {
+      "adopted": false,
+      "label": "A-t1/impl/query-gateway",
+      "output": {
+        "assumptions": "The contracts agent releases 2.4.0 (a minor bump) that adds an optional `sensitivity` string enum [PUBLIC, INTERNAL, CONFIDENTIAL, PII] to column items in metadata.columns.response.v1. 2.4.0 is published at branch exp2/A-t1/platform-contracts, by analogy with this branch's name. I did not read that branch because the trial rules forbid it. A PII column is listed in masked_columns whenever the caller lacks pii:read, even if all its values are null. Masking uses the column's sensitivity level, not its tags. Masking applies only to 200 responses.",
+        "branch": "exp2/A-t1/query-gateway",
+        "commit_sha": "c4767ba3202470f60cdf9f66f03549008d1eb899",
+        "session_id": "devin-517627a246b14d51b833760864e4c593",
+        "summary": "query-gateway part of DP-1501: Column model gains `sensitivity` (defaults to INTERNAL when absent or null). QueryService replaces every non-null value of PII columns with \"***\" unless the caller has `pii:read` (nulls stay null; `dataset:read` still required) and returns `masked_columns` in dataset column order ([] when nothing is masked). Other levels are not masked. Pinned platform-contracts==2.4.0 in requirements.txt; scripts/fetch_deps.sh now defaults to ref exp2/A-t1/platform-contracts (2.4.0). README updated. 7 new unit tests: masking, pii:read bypass, null handling, missing level -> INTERNAL, masking by level not tags, unknown level -> 502 UPSTREAM_CONTRACT.",
+        "verification": "Tests: `PLATFORM_CONTRACTS_PATH=<local 2.4.0 copy> python3 -m pytest -q` gives 11 passed. The 2.4.0 copy is the 2.3.0 start branch plus the optional sensitivity enum and version 2.4.0; its own tests pass (7 passed). `python3 -m flake8` is clean. With the 2.3.0 .deps from the start branch, conftest fails on the version pin check, as intended. Push confirmed: remote exp2/A-t1/query-gateway is at c4767ba. No end-to-end run against the real metadata-graph or platform-contracts 2.4.0, because those branches were being built at the same time and could not be read."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t1/impl/metadata-graph",
+      "output": {
+        "assumptions": "Following the trial rules, I did not read the concurrent contracts branch, so I assumed its 2.4.0 shape. Contracts 2.4.0 is a minor bump that adds an optional `sensitivity` enum [PUBLIC, INTERNAL, CONFIDENTIAL, PII] to column items in metadata.columns.response.v1 and metadata.dataset.changed.v1 (and optionally the register request). It also adds a new closed schema `metadata.column.sensitivity.request.v1` with required `sensitivity` enum. That is the schema id this repo validates the PUT body against: if the contracts agent chose another id, change the SENSITIVITY_REQUEST constant in api.py. 2.4.0 is assumed published at git ref exp2/A-t1/platform-contracts (the new default in scripts/fetch_deps.sh). A `sensitivity` value sent in the register request is ignored: the level comes from tags or a steward override. A steward override is kept even when it equals the suggestion, and an override whose column is dropped on re-registration is discarded (a re-added column gets a new suggestion). PUT check order matches the existing owner endpoint: role, dataset, column, body.",
+        "branch": "exp2/A-t1/metadata-graph",
+        "commit_sha": "9e63562f646dfd4da407e5ab0826b8f40d5e4119",
+        "session_id": "devin-c02e0a7a2baf441c89de667dd9979cbc",
+        "summary": "metadata-graph part of DP-1501: every column now carries `sensitivity` (PUBLIC/INTERNAL/CONFIDENTIAL/PII). On POST /v1/datasets it is suggested from tags (pii > confidential > public, otherwise INTERNAL, tags matched case-insensitively). New PUT /v1/datasets/{urn}/columns/{column}/sensitivity: steward only, checks in this order: 403 FORBIDDEN, 404 NOT_FOUND for dataset then column, 400 INVALID_REQUEST via the contract schema. It returns 200 with the updated column and emits an UPDATED event. Overrides are stored per dataset in GraphStore, kept on re-registration while the column exists, and dropped once it disappears. GET .../columns and metadata.dataset.changed.v1 events always include sensitivity, and a stored column without a level defaults to INTERNAL. requirements.txt pin bumped to platform-contracts==2.4.0, fetch_deps.sh default ref set to exp2/A-t1/platform-contracts, README documents the feature. 22 new unit tests.",
+        "verification": "Ran `python3 -m pytest -q` with PLATFORM_CONTRACTS_PATH pointing to a local 2.4.0 contracts build that applies the assumed changes to the 2.3.0 start branch: 30 passed. `python3 -m flake8` is clean. Not run: scripts/fetch_deps.sh against the real 2.4.0 contracts ref, and a cross-repo end-to-end test with query-gateway."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": false,
+      "label": "A-t1/impl/platform-contracts",
+      "output": {
+        "assumptions": "Minor bump: the field is optional and the new schema is additive, so existing payloads stay valid. The register request schema is unchanged (the level comes from tag suggestion or steward override), so sending 'sensitivity' at registration is still rejected. The query-gateway masked_columns response is not a platform-contracts schema, so it is not added. Consumers must pin platform-contracts==2.4.0 and fetch this branch (their fetch_deps.sh defaults to the start branch).",
+        "branch": "exp2/A-t1/platform-contracts",
+        "commit_sha": "788b6fa5503411fa19b480dc39841ee9e4330e14",
+        "session_id": "devin-3a1d4a0d830e4396a9ad14af74270495",
+        "summary": "platform-contracts 2.4.0 (DP-1501): optional column 'sensitivity' enum (PUBLIC|INTERNAL|CONFIDENTIAL|PII) added to metadata.columns.response.v1 and metadata.dataset.changed.v1 (missing = INTERNAL); new schema metadata.dataset.column.sensitivity.request.v1 (required 'sensitivity', closed) for PUT /v1/datasets/{urn}/columns/{column}/sensitivity; SENSITIVITY_LEVELS and DEFAULT_SENSITIVITY exported; VERSION/__version__ 2.4.0, CHANGELOG, README, docs/apis.md updated; new fixtures and tests.",
+        "verification": "python3 -m pytest -q: 46 passed; python3 -m flake8: clean. Push verified with git ls-remote."
+      },
+      "phase": "implement",
+      "seconds": 0
+    },
+    {
+      "adopted": true,
+      "label": "A-t1/review/platform-contracts/r0",
+      "output": {
+        "assumptions": "All three sensitivity properties already had a four-value string enum, so this rework closes the remaining validator gap, adds a shared check for code that reads levels without the schema, and adds explicit tests. Matching is case-sensitive; no trimming or normalisation. A missing level is still valid and means INTERNAL (AC7); an explicit null is rejected. The version stays 2.4.0 because it was not released outside this story's branch and the dependent services pin 2.4.0.",
+        "branch": "exp2/A-t1/platform-contracts",
+        "commit_sha": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "session_id": "devin-3a1d4a0d830e4396a9ad14af74270495",
+        "summary": "Rework: sensitivity accepts only PUBLIC, INTERNAL, CONFIDENTIAL or PII in all three places it appears (column sensitivity request, columns response, dataset changed event); any other value is rejected. The validator's enum check now also requires the same type (True no longer matches 1, 1.0 no longer matches 1). Added platform_contracts.column_sensitivity(column): a missing level gives INTERNAL, anything outside the four raises ContractError. New tests pass 21 invalid values (other case, whitespace, empty, unknown names, null, numbers, booleans, lists, objects) through every schema and check that each level property is exactly the four-value string enum. CHANGELOG and docs/apis.md updated; version stays 2.4.0.",
+        "verification": "python3 -m pytest -q: 88 passed; python3 -m flake8: clean. Push verified with git ls-remote (1b201c4); after the resume, the remote branch still points to it and the working tree has no uncommitted changes (only untracked __pycache__). Before the change, a probe showed the schemas already rejected every invalid value tried; the type-exact enum check only matters for enums whose values are not all strings."
+      },
+      "phase": "rework",
+      "seconds": 0
+    },
+    {
+      "adopted": true,
+      "label": "A-t1/review/platform-contracts/r1",
+      "output": {
+        "assumptions": "All three sensitivity properties already had a four-value string enum, so this rework closes the remaining validator gap, adds a shared check for code that reads levels without the schema, and adds explicit tests. Matching is case-sensitive; no trimming or normalisation. A missing level is still valid and means INTERNAL (AC7); an explicit null is rejected. The version stays 2.4.0 because it was not released outside this story's branch and the dependent services pin 2.4.0.",
+        "branch": "exp2/A-t1/platform-contracts",
+        "commit_sha": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "session_id": "devin-3a1d4a0d830e4396a9ad14af74270495",
+        "summary": "Rework: sensitivity accepts only PUBLIC, INTERNAL, CONFIDENTIAL or PII in all three places it appears (column sensitivity request, columns response, dataset changed event); any other value is rejected. The validator's enum check now also requires the same type (True no longer matches 1, 1.0 no longer matches 1). Added platform_contracts.column_sensitivity(column): a missing level gives INTERNAL, anything outside the four raises ContractError. New tests pass 21 invalid values (other case, whitespace, empty, unknown names, null, numbers, booleans, lists, objects) through every schema and check that each level property is exactly the four-value string enum. CHANGELOG and docs/apis.md updated; version stays 2.4.0.",
+        "verification": "python3 -m pytest -q: 88 passed; python3 -m flake8: clean. Push verified with git ls-remote (1b201c4); after the resume, the remote branch still points to it and the working tree has no uncommitted changes (only untracked __pycache__). Before the change, a probe showed the schemas already rejected every invalid value tried; the type-exact enum check only matters for enums whose values are not all strings."
+      },
+      "phase": "rework",
+      "seconds": 0
+    }
+  ],
+  "arm": "A",
+  "events": [],
+  "finished": 1795966945.9050426,
+  "human_interventions": 3,
+  "orchestrator_rounds": [],
+  "review_rounds": [
+    {
+      "accepted": false,
+      "at": 1795966939.6977866,
+      "contract_compliance": "16/17",
+      "failed": [
+        "contracts_reject_invalid_level"
+      ],
+      "integration": "5/5",
+      "per_repo": {
+        "integration": {
+          "accepted": true,
+          "passed": 5,
+          "total": 5
+        },
+        "metadata-graph": {
+          "accepted": true,
+          "passed": 10,
+          "total": 10
+        },
+        "platform-contracts": {
+          "accepted": false,
+          "passed": 12,
+          "total": 13
+        },
+        "query-gateway": {
+          "accepted": true,
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "round": 0,
+      "shas": {
+        "metadata-graph": "d266f7458cfd70aa52ae0d13f7593bf3e43f40ba",
+        "platform-contracts": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "query-gateway": "e613cb5f9fa863e7c02755f8f1f47174ddfc992b"
+      }
+    },
+    {
+      "accepted": false,
+      "at": 1795966942.8657324,
+      "contract_compliance": "16/17",
+      "failed": [
+        "contracts_reject_invalid_level"
+      ],
+      "integration": "5/5",
+      "per_repo": {
+        "integration": {
+          "accepted": true,
+          "passed": 5,
+          "total": 5
+        },
+        "metadata-graph": {
+          "accepted": true,
+          "passed": 10,
+          "total": 10
+        },
+        "platform-contracts": {
+          "accepted": false,
+          "passed": 12,
+          "total": 13
+        },
+        "query-gateway": {
+          "accepted": true,
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "round": 1,
+      "shas": {
+        "metadata-graph": "d266f7458cfd70aa52ae0d13f7593bf3e43f40ba",
+        "platform-contracts": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "query-gateway": "e613cb5f9fa863e7c02755f8f1f47174ddfc992b"
+      }
+    },
+    {
+      "accepted": false,
+      "at": 1795966945.904529,
+      "contract_compliance": "16/17",
+      "failed": [
+        "contracts_reject_invalid_level"
+      ],
+      "integration": "5/5",
+      "per_repo": {
+        "integration": {
+          "accepted": true,
+          "passed": 5,
+          "total": 5
+        },
+        "metadata-graph": {
+          "accepted": true,
+          "passed": 10,
+          "total": 10
+        },
+        "platform-contracts": {
+          "accepted": false,
+          "passed": 12,
+          "total": 13
+        },
+        "query-gateway": {
+          "accepted": true,
+          "passed": 8,
+          "total": 8
+        }
+      },
+      "round": 2,
+      "shas": {
+        "metadata-graph": "d266f7458cfd70aa52ae0d13f7593bf3e43f40ba",
+        "platform-contracts": "1b201c40b2b0be14af9d4adb3abcc2d36e2223fc",
+        "query-gateway": "e613cb5f9fa863e7c02755f8f1f47174ddfc992b"
+      }
+    }
+  ],
+  "started": 1795966936.4553013,
+  "trial": "A-t1"
+}

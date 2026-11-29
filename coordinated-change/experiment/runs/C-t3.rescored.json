@@ -1,0 +1,74 @@
+{
+  "trial": "C-t3",
+  "arm": "C",
+  "stages": [
+    {
+      "after": "impl",
+      "accepted": true,
+      "failed": [],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 10,
+          "total": 10,
+          "accepted": true
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 5,
+          "total": 5,
+          "accepted": true
+        }
+      },
+      "contract_compliance": "17/17",
+      "integration": "5/5",
+      "shas": {
+        "platform-contracts": "b42844376861252257f3c8d70aa7b9a707662a63",
+        "metadata-graph": "b089e8a5566138b276a86ea41c3a9c9adffb4b51",
+        "query-gateway": "155c9d9929dba144f83750a13371acbf25b37cb2"
+      }
+    },
+    {
+      "after": "orchfix/r0",
+      "accepted": true,
+      "failed": [],
+      "per_repo": {
+        "platform-contracts": {
+          "passed": 13,
+          "total": 13,
+          "accepted": true
+        },
+        "metadata-graph": {
+          "passed": 10,
+          "total": 10,
+          "accepted": true
+        },
+        "query-gateway": {
+          "passed": 8,
+          "total": 8,
+          "accepted": true
+        },
+        "integration": {
+          "passed": 5,
+          "total": 5,
+          "accepted": true
+        }
+      },
+      "contract_compliance": "17/17",
+      "integration": "5/5",
+      "shas": {
+        "platform-contracts": "2e3fdfa17dcbcef6ab650f4d8e8de3f71e8cfb39",
+        "metadata-graph": "b089e8a5566138b276a86ea41c3a9c9adffb4b51",
+        "query-gateway": "155c9d9929dba144f83750a13371acbf25b37cb2"
+      }
+    }
+  ]
+}
