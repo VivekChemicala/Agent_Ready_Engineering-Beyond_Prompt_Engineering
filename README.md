@@ -18,3 +18,7 @@ git -C ../metadata-graph fetch -q origin exp2/start/metadata-graph
 git -C ../metadata-graph archive FETCH_HEAD | tar -x -C ../mg-start
 python3 -m pytest -q && python3 -m flake8
 ```
+
+Round 2 adds `tests/test_round2_contracts_and_pins.py` (release, compatibility, pins, fetch refs)
+and `tests/test_round2_end_to_end.py` (suggestion, override checks/order, re-register, events,
+masking, usage-metering) on top of the round-1 checks.
