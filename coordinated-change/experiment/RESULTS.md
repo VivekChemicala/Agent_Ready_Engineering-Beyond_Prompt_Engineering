@@ -60,8 +60,11 @@ Decomposition points: impacted set = the 3 repos; tasks only for those; both ser
 - **Arm A failed exactly where the repos meet.** In A-t1 the contracts agent named the new schema
   `metadata.dataset.column.sensitivity.request.v1`, while the metadata-graph agent used
   `metadata.column.sensitivity.request.v1`. The override endpoint failed, which broke 4 hidden checks and
-  metadata-graph's own tests against the delivered contracts. One human review round fixed it. A-t2 and A-t3
-  happened to pick the same name, so their first pass was correct by convention rather than by agreement.
+  metadata-graph's own tests against the delivered contracts. One human review round fixed it. A-t2's agents
+  did not read each other's branches and happened to pick the same name, so its first pass was correct by
+  convention alone. A-t3 does not show that: its metadata-graph and query-gateway agents read the contracts
+  branch once it was pushed and aligned to it ([`runs/A-t3.json`](runs/A-t3.json)). The arm A prompt only
+  permitted reading start branches; A-t1 and A-t2 agents treated other branches as off limits.
 - **Arms B and C had no interface mismatches.** Every planner wrote binding interface decisions: field name
   `sensitivity`, exact enum, default `INTERNAL`, schema id, version `2.4.0`, error codes, and order. Every repo
   agent followed them.
@@ -77,8 +80,9 @@ Decomposition points: impacted set = the 3 repos; tasks only for those; both ser
   resumed days later, so wall-clock time includes suspension gaps. Agent durations recorded by the workflow are 0
   for replayed calls.
 - **What could be measured:**
-  - The critical path is 1 parallel stage for A, and 3 sequential stages for B and C (planner, contracts, then
-     services, with the over-serialized gateway).
+  - The critical path is 1 parallel stage for A. For B it is 4 sequential stages: planner, contracts,
+    metadata-graph, then query-gateway, because every plan made the gateway wait for metadata-graph and the
+    workflow waits for every declared dependency. C adds the orchestrator loop as a fifth stage.
   - In the uninterrupted final segment, the orchestrator loop added about 7–8 minutes of wall time per arm C
     trial (orchestrator, fix, re-check).
 - **ACUs were reported as 0.0 for every child session**, so cost per accepted change is unavailable. The proxy is
@@ -96,7 +100,8 @@ Decomposition points: impacted set = the 3 repos; tasks only for those; both ser
    cheaply. Keep an orchestrator agent for changes where integration failures need diagnosis, not just
    detection.
 3. **Parallel agents without a plan work only when conventions are strong enough to guess the interface.**
-   That held in 2/3 trials here, on a small and conventional story. Expect it to hold less often as stories
+   That held cleanly in 1/3 trials here (A-t2), on a small and conventional story. A-t3 also passed, but its
+   agents aligned by reading the delivered contracts branch. Expect it to hold less often as stories
    grow.
 
 ## Disclosures and limitations
@@ -120,6 +125,10 @@ Decomposition points: impacted set = the 3 repos; tasks only for those; both ser
   counted as rework.
 - **Fixture asymmetry.** `platform-contracts` had no `.gitignore`, while the service repos did. It affected all
   arms equally, but it is the only reason the orchestrator had something to catch.
+- **`masked_columns` is ambiguous in the story.** DP-1501 asks for `[]` "when nothing is masked" but does not say
+  whether a PII column whose values are all null (or a result with no rows) counts as masked. The reference
+  solution and every plan list each PII column whenever the caller lacks `pii:read`. The hidden suite does not
+  test that case, so no score depends on the reading.
 - **Small and scripted.** 3 trials per arm, one small story, one experimenter-written suite, and a scripted
   reviewer. B and C hit the ceiling, so this cannot separate them on the hidden checks.
 
