@@ -148,9 +148,16 @@ def rework_prompt(trial, repo, note, fresh):
     return intro + f"\n{note}\n" + deliver_rules(trial, repo)
 
 
-def score(trial):
-    p = subprocess.run([sys.executable, str(EXP / "score.py"), "--trial", trial], capture_output=True, text=True,
-                       timeout=900)
+def score(trial, delivered):
+    """Score the commits delivered so far, not branch heads, so a replayed round grades what it graded first time."""
+    for repo, (br, _) in delivered.items():
+        subprocess.run(["git", "fetch", "-q", "origin", f"+refs/heads/{br}:refs/remotes/origin/{br}"],
+                       cwd=EXP.parent.parent, capture_output=True)
+    shas = {repo: sha for repo, (_, sha) in delivered.items()}
+    p = subprocess.run([sys.executable, str(EXP / "score.py"), "--trial", trial, "--shas", json.dumps(shas)],
+                       capture_output=True, text=True, timeout=900)
+    if p.returncode:
+        raise RuntimeError(f"score.py failed: {p.stderr[-2000:]}")
     return json.loads(p.stdout)
 
 
@@ -229,7 +236,7 @@ async def run_trial(trial):
                                           f"{trial}/orchfix/{f['repo']}/r{i}") for f in reqs])
 
     for rnd in range(MAX_REVIEW_ROUNDS + 1):
-        result = await asyncio.to_thread(score, trial)
+        result = await asyncio.to_thread(score, trial, dict(delivered))
         rec["review_rounds"].append({"round": rnd, "at": time.time(), "accepted": result["accepted"],
                                      "failed": result["failed"], "per_repo": result["per_repo"],
                                      "contract_compliance": result["contract_compliance"],
@@ -263,6 +270,9 @@ async def main():
         ],
     })
     subprocess.run(["git", "--version"], check=True, capture_output=True)  # scoring needs subprocess + git
+    p = subprocess.run([sys.executable, str(EXP / "score.py"), "--check-sandbox"], capture_output=True, text=True)
+    if p.returncode:
+        raise RuntimeError(f"scoring sandbox unavailable, not starting agents: {p.stderr.strip()}")
     results = await asyncio.gather(*[run_trial(t) for t in TRIALS], return_exceptions=True)
     for t, r in zip(TRIALS, results):
         log(f"{t}: {r}")

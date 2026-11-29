@@ -27,6 +27,8 @@ def decomposition(rec):
 def score_shas(shas):
     p = subprocess.run([sys.executable, str(HERE / "score.py"), "--trial", "x", "--shas", json.dumps(shas)],
                        capture_output=True, text=True, timeout=900)
+    if p.returncode:
+        raise RuntimeError(f"score.py failed: {p.stderr[-2000:]}")
     return json.loads(p.stdout)
 
 

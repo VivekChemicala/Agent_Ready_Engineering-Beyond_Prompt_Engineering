@@ -3,8 +3,9 @@
   python3 score.py --dirs CONTRACTS PRODUCER CONSUMER         # local checkouts
   python3 score.py --trial A-t1                               # fetch exp2/A-t1/<repo> branches
 
-Delivered code runs in a sandbox (Linux `unshare`): no network, this repository and the home directory hidden,
-Python's import paths read-only. Deliveries are scored from temporary copies. `--no-sandbox` turns it off.
+Delivered code runs in a sandbox (Linux `unshare`): no network, and a fresh root that holds only system
+directories and the Python runtime (read-only) plus a temporary copy of the deliveries. `--check-sandbox` only
+checks it; `--no-sandbox` turns it off.
 
 Prints a JSON result: per-check pass/fail, per-repo acceptance, contract compliance, integration rate.
 """
@@ -45,40 +46,53 @@ def clean_env(extra: dict) -> dict:
     return env
 
 
-def sandbox_prefix(work: Path) -> list[str]:
-    """unshare prefix that hides everything under $HOME and REPO_ROOT except `work` and Python's import paths."""
-    home, root, work = Path.home().resolve(), REPO_ROOT.resolve(), work.resolve()
+def sandbox_prefix(work: Path, cwd: Path) -> list[str]:
+    """unshare prefix: a fresh root holding only system dirs, the Python runtime (read-only) and `work`.
+
+    No network, own PID namespace and /proc. The command then runs in a nested user namespace, so it cannot
+    undo these mounts.
+    """
+    root, work = REPO_ROOT.resolve(), work.resolve()
     if work == root or root in work.parents:
         sys.exit("score.py: sandbox work dir must be outside the experiment repository")
-    keep = {work} | {Path(p).resolve() for p in sys.path[1:] if p and Path(p).is_dir()}
-    keep = {k for k in keep if k != root and root not in k.parents}
-    hide = [] if root == home or home in root.parents else [root]
+    runtime = {Path(sys.executable).resolve().parent, Path(sys.prefix), Path(sys.base_prefix), Path(sys.exec_prefix)}
+    runtime |= {Path(p) for p in sys.path[1:] if p}
+    runtime = {d.resolve() for d in runtime if d.is_dir()}
+    runtime = {d for d in runtime if d != root and root not in d.parents and str(d) != "/"}
+    q = lambda x: shlex.quote(str(x))  # noqa: E731
+    script = ["set -e", 'R="$(mktemp -d)"', 'mount -t tmpfs -o mode=755 none "$R"']
+    for d in ("/usr", "/etc", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/libx32"):
+        if os.path.islink(d):
+            script.append(f'ln -s {q(os.readlink(d))} "$R"{q(d)}')
+        elif os.path.isdir(d):
+            runtime.add(Path(d))
+    for d in sorted(runtime, key=lambda x: len(x.parts)):
+        script += [f'mkdir -p "$R"{q(d)}', f'mount --rbind {q(d)} "$R"{q(d)}',
+                   f'mount -o remount,bind,ro "$R"{q(d)}']
+    script += ['mkdir -p "$R/dev/shm" "$R/proc" "$R/tmp"', 'mount -t tmpfs -o mode=1777 none "$R/tmp"',
+               'mount -t tmpfs -o mode=1777 none "$R/dev/shm"']
+    for dev in ("null", "zero", "random", "urandom"):
+        script += [f'touch "$R/dev/{dev}"', f'mount --bind /dev/{dev} "$R/dev/{dev}"']
+    script += ['mount -t proc proc "$R/proc"', f'mkdir -p "$R"{q(work)}', f'mount --bind {q(work)} "$R"{q(work)}',
+               'mkdir "$R/.old"', 'pivot_root "$R" "$R/.old"', "umount -l /.old", "rmdir /.old",
+               f"cd {q(cwd)}", 'exec unshare --user --mount -- "$@"']
+    return ["unshare", "--user", "--map-root-user", "--net", "--mount", "--pid", "--fork", "--",
+            "sh", "-c", "\n".join(script), "sh"]
 
-    def walk(d: Path):
-        for child in sorted(d.iterdir()):
-            if child in keep or child.is_symlink():
-                continue
-            if any(child in k.parents for k in keep):
-                walk(child)
-            else:
-                hide.append(child)
-    if any(home == k or home in k.parents for k in keep):
-        walk(home)
-    else:
-        hide.append(home)
-    q = shlex.quote
-    script = ["set -e", f"mount --rbind {q(str(home))} {q(str(home))}", f"mount -o remount,bind,ro {q(str(home))}"]
-    script += [f"mount -t tmpfs -o ro,size=4k none {q(str(h))}" if h.is_dir() else f"mount --bind /dev/null {q(str(h))}"
-               for h in hide]
-    if home in work.parents:
-        script += [f"mount --bind {q(str(work))} {q(str(work))}", f"mount -o remount,bind,rw {q(str(work))}"]
-    script.append('exec "$@"')
-    return ["unshare", "--user", "--map-root-user", "--net", "--mount", "--", "sh", "-c", "\n".join(script), "sh"]
+
+def sandbox_check(work: Path) -> str | None:
+    """None if the sandboxed interpreter starts and imports the scoring tools, else the error."""
+    try:
+        p = subprocess.run(sandbox_prefix(work, work) + [sys.executable, "-c", "import pytest, flake8"],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return str(exc)
+    return None if p.returncode == 0 else (p.stdout + p.stderr)[-2000:] or f"exit {p.returncode}"
 
 
 def run(cmd, cwd, env) -> tuple[bool, str]:
     if SANDBOX["work"]:
-        cmd = sandbox_prefix(SANDBOX["work"]) + cmd
+        cmd = sandbox_prefix(SANDBOX["work"], Path(cwd)) + cmd
     try:
         p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=TIMEOUT)
         return p.returncode == 0, (p.stdout + p.stderr)[-3000:]
@@ -189,13 +203,18 @@ def main():
     ap.add_argument("--dirs", nargs=3, metavar=("CONTRACTS", "PRODUCER", "CONSUMER"))
     ap.add_argument("--trial")
     ap.add_argument("--shas", help='JSON {"repo": "commit sha"}: score these commits instead of branch heads')
+    ap.add_argument("--check-sandbox", action="store_true", help="only check that the sandbox works")
     ap.add_argument("--no-sandbox", action="store_true", help="run delivered code with this user's full access")
     args = ap.parse_args()
     sandbox = not args.no_sandbox
-    if sandbox and subprocess.run(sandbox_prefix(Path(tempfile.gettempdir())) + ["true"],
-                                  capture_output=True).returncode != 0:
-        sys.exit("score.py: sandbox unavailable (needs unprivileged user namespaces); rerun with --no-sandbox "
-                 "only for trusted deliveries")
+    if sandbox:
+        with tempfile.TemporaryDirectory() as tmp:
+            err = sandbox_check(Path(tmp))
+        if err:
+            sys.exit(f"score.py: sandbox unavailable ({err.strip()}); rerun with --no-sandbox only for trusted "
+                     "deliveries")
+    if args.check_sandbox:
+        return
     if args.dirs:
         result = score_dirs({r: Path(p).resolve() for r, p in zip(REPOS, args.dirs)}, sandbox)
     else:

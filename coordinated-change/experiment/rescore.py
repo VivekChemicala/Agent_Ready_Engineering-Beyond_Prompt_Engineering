@@ -19,6 +19,8 @@ REPOS = ["platform-contracts", "metadata-graph", "query-gateway"]
 def score(shas):
     p = subprocess.run([sys.executable, str(HERE / "score.py"), "--trial", "x", "--shas", json.dumps(shas)],
                        capture_output=True, text=True, timeout=900)
+    if p.returncode:
+        raise RuntimeError(f"score.py failed: {p.stderr[-2000:]}")
     r = json.loads(p.stdout)
     return {k: r[k] for k in ("accepted", "failed", "per_repo", "contract_compliance", "integration", "shas")}
 
