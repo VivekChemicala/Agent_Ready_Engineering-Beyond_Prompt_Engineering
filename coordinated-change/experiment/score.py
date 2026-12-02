@@ -66,11 +66,11 @@ def sandbox_prefix(work: Path, cwd: Path) -> list[str]:
             script.append(f'ln -s {q(os.readlink(d))} "$R"{q(d)}')
         elif os.path.isdir(d):
             runtime.add(Path(d))
+    script += ['mkdir -p "$R/dev/shm" "$R/proc" "$R/tmp"', 'mount -t tmpfs -o mode=1777 none "$R/tmp"',
+               'mount -t tmpfs -o mode=1777 none "$R/dev/shm"']
     for d in sorted(runtime, key=lambda x: len(x.parts)):
         script += [f'mkdir -p "$R"{q(d)}', f'mount --rbind {q(d)} "$R"{q(d)}',
                    f'mount -o remount,bind,ro "$R"{q(d)}']
-    script += ['mkdir -p "$R/dev/shm" "$R/proc" "$R/tmp"', 'mount -t tmpfs -o mode=1777 none "$R/tmp"',
-               'mount -t tmpfs -o mode=1777 none "$R/dev/shm"']
     for dev in ("null", "zero", "random", "urandom"):
         script += [f'touch "$R/dev/{dev}"', f'mount --bind /dev/{dev} "$R/dev/{dev}"']
     script += ['mount -t proc proc "$R/proc"', f'mkdir -p "$R"{q(work)}', f'mount --bind {q(work)} "$R"{q(work)}',
