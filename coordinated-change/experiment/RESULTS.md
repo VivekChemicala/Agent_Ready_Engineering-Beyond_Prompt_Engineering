@@ -1,4 +1,4 @@
-# Experiment 4 (user's "Experiment 2"): can agents coordinate one change across independent repos?
+# Experiment 4: can agents coordinate one change across independent repos?
 
 Everything here is synthetic: fictional services, fictional data, and a story written by the experimenter.
 Agents are Devin sessions in `normal` mode. The platform does not report the underlying model, so results
