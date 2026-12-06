@@ -110,6 +110,7 @@ def run_transformation(
     from pyspark.sql.types import (  # type: ignore[import-not-found]
         DoubleType,
         IntegerType,
+        LongType,
         StringType,
         StructField,
         StructType,
@@ -151,7 +152,7 @@ def run_transformation(
             StructField("event_date", StringType(), False),
             StructField("merchant_id", StringType(), False),
             StructField("source_partition", IntegerType(), False),
-            StructField("source_offset", IntegerType(), False),
+            StructField("source_offset", LongType(), False),
         ]
     )
     valid_rows = [
@@ -178,7 +179,7 @@ def run_transformation(
         [
             StructField("run_id", StringType(), False),
             StructField("source_partition", IntegerType(), False),
-            StructField("source_offset", IntegerType(), True),
+            StructField("source_offset", LongType(), True),
             StructField("reason_code", StringType(), False),
             StructField("reason_detail", StringType(), False),
             StructField("raw", StringType(), False),
