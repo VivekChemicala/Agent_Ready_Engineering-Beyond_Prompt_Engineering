@@ -10,7 +10,7 @@ from typing import Any
 
 from medallion_pipeline.config import load_approved_currencies
 from medallion_pipeline.consumption import build_daily_merchant_summary, build_run_metrics
-from medallion_pipeline.ingestion import ingest_raw_events
+from medallion_pipeline.ingestion import discover_partition_files, ingest_raw_events
 from medallion_pipeline.models import QuarantinedTransaction, RawEvent, ValidTransaction
 from medallion_pipeline.transformation import transform_events
 
@@ -49,7 +49,6 @@ def _get_spark() -> Any:
 def _ensure_schemas(spark: Any, catalog: str) -> None:
     for schema in MEDALLION_SCHEMAS:
         spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.{schema}")
-    spark.sql(f"CREATE VOLUME IF NOT EXISTS {catalog}.ingestion.raw_landing")
 
 
 def _write_idempotent_delta(
@@ -81,6 +80,10 @@ def run_ingestion(catalog: str, volume_path: str, run_id: str) -> int:
     _ensure_schemas(spark, catalog)
 
     input_dir = resolve_volume_input_dir(volume_path, run_id)
+    if not discover_partition_files(input_dir):
+        raise FileNotFoundError(
+            f"No partition-<N>.jsonl files found in {input_dir} for run_id={run_id!r}"
+        )
     raw_events = ingest_raw_events(input_dir, run_id=run_id)
 
     schema = StructType(

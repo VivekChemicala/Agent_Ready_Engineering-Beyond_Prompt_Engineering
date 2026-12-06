@@ -278,3 +278,7 @@ def test_invalid_utf8_line_is_quarantined_without_aborting_batch(tmp_path: Path)
     assert len(rejected) == 1
     assert rejected[0].reason_code == "MALFORMED_EVENT"
     assert rejected[0].source_offset is None
+
+
+def test_discover_partition_files_empty_directory(tmp_path: Path) -> None:
+    assert discover_partition_files(tmp_path) == []
