@@ -7,7 +7,7 @@ from typing import Any, Literal, TypedDict
 
 from pydantic import BaseModel, Field, field_validator
 
-PARTITION_FILENAME_RE = re.compile(r"^partition-\d+\.jsonl$")
+SAFE_FILENAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$")
 
 
 class MerchantSummaryAssertion(BaseModel):
@@ -55,11 +55,11 @@ class TestCaseSpec(BaseModel):
         cls, value: dict[str, list[str]]
     ) -> dict[str, list[str]]:
         if not value:
-            raise ValueError("partitions must contain at least one partition-<N>.jsonl file")
+            raise ValueError("partitions must contain at least one file")
         for filename in value:
-            if not PARTITION_FILENAME_RE.fullmatch(filename):
+            if not SAFE_FILENAME_RE.fullmatch(filename) or ".." in filename:
                 raise ValueError(
-                    f"Invalid partition filename {filename!r}; expected 'partition-<N>.jsonl'"
+                    f"Unsafe fixture filename {filename!r}; must be a plain basename"
                 )
         return value
 
