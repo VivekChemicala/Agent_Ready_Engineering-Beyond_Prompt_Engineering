@@ -82,17 +82,20 @@ jobs:
       run:
         working-directory: medallion-pipeline
     env:
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
       DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG || 'workspace' }}
+      DATABRICKS_VOLUME_SCHEMA: ${{ vars.DATABRICKS_VOLUME_SCHEMA || 'synthetic_medallion' }}
+      DATABRICKS_VOLUME_NAME: ${{ vars.DATABRICKS_VOLUME_NAME || 'raw' }}
       TARGET: ${{ inputs.target || 'dev' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Verify Databricks secrets are configured
+        env:
+          HAS_HOST: ${{ secrets.DATABRICKS_HOST != '' }}
+          HAS_TOKEN: ${{ secrets.DATABRICKS_TOKEN != '' }}
         run: |
-          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
+          if [ "$HAS_HOST" != "true" ] || [ "$HAS_TOKEN" != "true" ]; then
             echo "DATABRICKS_HOST and DATABRICKS_TOKEN secrets are not set; skipping deploy."
             exit 0
           fi
@@ -110,28 +113,48 @@ jobs:
 
       - name: Install Databricks CLI
         if: env.DEPLOY_ENABLED == 'true'
-        uses: databricks/setup-cli@main
+        uses: databricks/setup-cli@1bca69a5e7bb003a1e8185ee32366bf05d3acbad # v1.30.0
 
       - name: Validate Databricks Asset Bundle
         if: env.DEPLOY_ENABLED == 'true'
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
+          VOLUME_PATH="/Volumes/${DATABRICKS_CATALOG}/${DATABRICKS_VOLUME_SCHEMA}/${DATABRICKS_VOLUME_NAME}"
           databricks bundle validate -t "$TARGET" \
-            --var="catalog=$DATABRICKS_CATALOG"
+            --var="catalog=$DATABRICKS_CATALOG" \
+            --var="volume_path=$VOLUME_PATH"
 
       - name: Deploy Databricks Asset Bundle
         if: env.DEPLOY_ENABLED == 'true'
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
+          VOLUME_PATH="/Volumes/${DATABRICKS_CATALOG}/${DATABRICKS_VOLUME_SCHEMA}/${DATABRICKS_VOLUME_NAME}"
           databricks bundle deploy -t "$TARGET" \
-            --var="catalog=$DATABRICKS_CATALOG"
+            --var="catalog=$DATABRICKS_CATALOG" \
+            --var="volume_path=$VOLUME_PATH"
 
-      - name: Upload synthetic sample data and trigger smoke run
+      - name: Ensure UC landing volume, upload synthetic data, and trigger smoke run
         if: env.DEPLOY_ENABLED == 'true' && inputs.run_smoke_job == true
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: |
-          VOLUME_DIR="dbfs:/Volumes/${DATABRICKS_CATALOG}/ingestion/raw_landing/ci-smoke"
+          VOLUME_PATH="/Volumes/${DATABRICKS_CATALOG}/${DATABRICKS_VOLUME_SCHEMA}/${DATABRICKS_VOLUME_NAME}"
+          databricks schemas get "${DATABRICKS_CATALOG}.${DATABRICKS_VOLUME_SCHEMA}" >/dev/null 2>&1 || \
+            databricks schemas create "$DATABRICKS_VOLUME_SCHEMA" "$DATABRICKS_CATALOG"
+          databricks volumes read "${DATABRICKS_CATALOG}.${DATABRICKS_VOLUME_SCHEMA}.${DATABRICKS_VOLUME_NAME}" >/dev/null 2>&1 || \
+            databricks volumes create "$DATABRICKS_CATALOG" "$DATABRICKS_VOLUME_SCHEMA" "$DATABRICKS_VOLUME_NAME" MANAGED
+
+          VOLUME_DIR="dbfs:${VOLUME_PATH}/ci-smoke"
           databricks fs mkdirs "$VOLUME_DIR"
           for f in data/sample_input/partition-*.jsonl; do
             databricks fs cp --overwrite "$f" "${VOLUME_DIR}/$(basename "$f")"
           done
           databricks bundle run medallion_pipeline_job -t "$TARGET" \
             --var="catalog=$DATABRICKS_CATALOG" \
+            --var="volume_path=$VOLUME_PATH" \
             --params="run_id=ci-smoke"
