@@ -1,0 +1,137 @@
+name: Medallion Pipeline CI/CD
+
+on:
+  pull_request:
+    paths:
+      - "medallion-pipeline/**"
+      - ".github/workflows/medallion-ci-cd.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "medallion-pipeline/**"
+      - ".github/workflows/medallion-ci-cd.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Databricks Asset Bundle target"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - qa
+      run_smoke_job:
+        description: "Upload synthetic data to UC Volume and run the Databricks job"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, Test, Smoke Run, Build Wheel
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: medallion-pipeline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt
+
+      - name: Lint with flake8
+        run: flake8 src tests
+
+      - name: Run unit and integration tests
+        run: python -m pytest
+
+      - name: Run local medallion smoke test on synthetic data
+        run: |
+          PYTHONPATH=src python -m medallion_pipeline \
+            --input data/sample_input \
+            --output out/ci-smoke \
+            --run-id ci-smoke
+
+      - name: Build Python wheel
+        run: python -m build --wheel
+
+      - name: Upload built wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: medallion-wheel
+          path: medallion-pipeline/dist/*.whl
+
+  deploy:
+    name: Deploy Databricks Asset Bundle
+    needs: ci
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: medallion-pipeline
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      DATABRICKS_CATALOG: ${{ vars.DATABRICKS_CATALOG || 'workspace' }}
+      TARGET: ${{ inputs.target || 'dev' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Databricks secrets are configured
+        run: |
+          if [ -z "$DATABRICKS_HOST" ] || [ -z "$DATABRICKS_TOKEN" ]; then
+            echo "DATABRICKS_HOST and DATABRICKS_TOKEN secrets are not set; skipping deploy."
+            exit 0
+          fi
+          echo "DEPLOY_ENABLED=true" >> "$GITHUB_ENV"
+
+      - name: Set up Python 3.11
+        if: env.DEPLOY_ENABLED == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tooling
+        if: env.DEPLOY_ENABLED == 'true'
+        run: python -m pip install --upgrade pip && pip install build
+
+      - name: Install Databricks CLI
+        if: env.DEPLOY_ENABLED == 'true'
+        uses: databricks/setup-cli@main
+
+      - name: Validate Databricks Asset Bundle
+        if: env.DEPLOY_ENABLED == 'true'
+        run: |
+          databricks bundle validate -t "$TARGET" \
+            --var="catalog=$DATABRICKS_CATALOG"
+
+      - name: Deploy Databricks Asset Bundle
+        if: env.DEPLOY_ENABLED == 'true'
+        run: |
+          databricks bundle deploy -t "$TARGET" \
+            --var="catalog=$DATABRICKS_CATALOG"
+
+      - name: Upload synthetic sample data and trigger smoke run
+        if: env.DEPLOY_ENABLED == 'true' && inputs.run_smoke_job == true
+        run: |
+          VOLUME_DIR="dbfs:/Volumes/${DATABRICKS_CATALOG}/ingestion/raw_landing/ci-smoke"
+          databricks fs mkdirs "$VOLUME_DIR"
+          for f in data/sample_input/partition-*.jsonl; do
+            databricks fs cp --overwrite "$f" "${VOLUME_DIR}/$(basename "$f")"
+          done
+          databricks bundle run medallion_pipeline_job -t "$TARGET" \
+            --var="catalog=$DATABRICKS_CATALOG" \
+            --params="run_id=ci-smoke"
