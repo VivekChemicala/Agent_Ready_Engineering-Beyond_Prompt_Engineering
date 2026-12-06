@@ -60,6 +60,11 @@ def run_ab_experiment(
             detected_count = 0
             triage_layer_hits = 0
 
+            clean_failed_checks: dict[str, set[str]] = {
+                r["test_case_id"]: {f["check"] for f in r.get("failures", [])}
+                for r in clean_report["execution_results"]
+            }
+
             for bug in SEEDED_BUGS:
                 bug_state = local_graph.invoke(
                     {
@@ -76,22 +81,25 @@ def run_ab_experiment(
                     }
                 )
                 bug_report = bug_state["report"]
-                # A bug is caught if it triggers MORE failures than the clean baseline
-                # or fails a test case that passed on clean code.
-                clean_passed_ids = {
-                    r["test_case_id"]
-                    for r in clean_report["execution_results"]
-                    if r.get("passed")
-                }
-                newly_failed = [
-                    r["test_case_id"]
-                    for r in bug_report["execution_results"]
-                    if (not r.get("passed")) and (r["test_case_id"] in clean_passed_ids)
-                ]
+                # A bug is caught if any test case exhibits assertion check failures
+                # that were not already failing on the clean baseline.
+                newly_failed: list[str] = []
+                for r in bug_report["execution_results"]:
+                    tc_id = r["test_case_id"]
+                    bug_checks = {f["check"] for f in r.get("failures", [])}
+                    baseline_checks = clean_failed_checks.get(tc_id, set())
+                    if bug_checks - baseline_checks:
+                        newly_failed.append(tc_id)
+
+                newly_failed_set = set(newly_failed)
                 detected = len(newly_failed) > 0
                 if detected:
                     detected_count += 1
-                    layers = {d.get("layer") for d in bug_report.get("defects_found", [])}
+                    layers = {
+                        d.get("layer")
+                        for d in bug_report.get("defects_found", [])
+                        if d.get("test_case_id") in newly_failed_set
+                    }
                     if bug.layer in layers:
                         triage_layer_hits += 1
 
