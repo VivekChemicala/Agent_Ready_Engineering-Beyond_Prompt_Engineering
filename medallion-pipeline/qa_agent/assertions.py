@@ -102,7 +102,7 @@ def evaluate_test_case(
                     actual=row.get("txn_count"),
                 )
             )
-        if abs(float(row.get("total_amount", 0.0)) - s_assert.total_amount) > 1e-2:
+        if abs(float(row.get("total_amount", 0.0)) - s_assert.total_amount) > 1e-4:
             failures.append(
                 AssertionFailure(
                     check=f"daily_merchant_summary[{key}].total_amount",
@@ -111,7 +111,7 @@ def evaluate_test_case(
                 )
             )
         if s_assert.avg_amount is not None:
-            if abs(float(row.get("avg_amount", 0.0)) - s_assert.avg_amount) > 1e-2:
+            if abs(float(row.get("avg_amount", 0.0)) - s_assert.avg_amount) > 1e-4:
                 failures.append(
                     AssertionFailure(
                         check=f"daily_merchant_summary[{key}].avg_amount",
