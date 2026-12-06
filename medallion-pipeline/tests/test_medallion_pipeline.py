@@ -263,3 +263,18 @@ def test_databricks_helpers_validation_and_volume_resolution(tmp_path: Path) -> 
     run_dir.mkdir()
     assert resolve_volume_input_dir(str(tmp_path), "run-1") == run_dir
     assert resolve_volume_input_dir(str(tmp_path), "run-missing") == tmp_path
+
+
+def test_invalid_utf8_line_is_quarantined_without_aborting_batch(tmp_path: Path) -> None:
+    good_line = _make_event(offset=0, transaction_id="txn-utf8-ok").encode("utf-8")
+    bad_utf8_line = b'{"offset": 1, "value": {"customer_id": "cust-\xff"}}'
+    (tmp_path / "partition-0.jsonl").write_bytes(good_line + b"\n" + bad_utf8_line + b"\n")
+
+    raw_events = ingest_raw_events(tmp_path, run_id="r-utf8")
+    valid, rejected, _ = transform_events(raw_events, load_approved_currencies())
+
+    assert len(valid) == 1
+    assert valid[0].transaction_id == "txn-utf8-ok"
+    assert len(rejected) == 1
+    assert rejected[0].reason_code == "MALFORMED_EVENT"
+    assert rejected[0].source_offset is None

@@ -56,6 +56,16 @@ def _validate_single_event(
     seen_transaction_ids: set[str],
 ) -> ValidTransaction | QuarantinedTransaction:
     """Validate one raw event according to the ordered contract rules."""
+    if event.encoding_error:
+        return QuarantinedTransaction(
+            run_id=event.run_id,
+            source_partition=event.source_partition,
+            source_offset=None,
+            reason_code="MALFORMED_EVENT",
+            reason_detail="Invalid UTF-8 byte sequence",
+            raw=event.raw_line,
+        )
+
     try:
         parsed = json.loads(event.raw_line)
     except json.JSONDecodeError as exc:

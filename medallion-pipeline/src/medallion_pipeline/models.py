@@ -12,6 +12,7 @@ class RawEvent:
     source_partition: int
     line_number: int
     raw_line: str
+    encoding_error: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

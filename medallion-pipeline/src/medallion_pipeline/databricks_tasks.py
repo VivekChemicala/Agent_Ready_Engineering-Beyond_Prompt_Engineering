@@ -67,7 +67,9 @@ def _write_idempotent_delta(
 def run_ingestion(catalog: str, volume_path: str, run_id: str) -> int:
     """Task 1 (Bronze): read synthetic JSONL partitions from UC Volume into Delta."""
     from pyspark.sql.types import (  # type: ignore[import-not-found]
+        BooleanType,
         IntegerType,
+        LongType,
         StringType,
         StructField,
         StructType,
@@ -85,12 +87,13 @@ def run_ingestion(catalog: str, volume_path: str, run_id: str) -> int:
         [
             StructField("run_id", StringType(), False),
             StructField("source_partition", IntegerType(), False),
-            StructField("line_number", IntegerType(), False),
+            StructField("line_number", LongType(), False),
             StructField("raw_line", StringType(), False),
+            StructField("encoding_error", BooleanType(), False),
         ]
     )
     rows = [
-        (e.run_id, e.source_partition, e.line_number, e.raw_line)
+        (e.run_id, e.source_partition, e.line_number, e.raw_line, e.encoding_error)
         for e in raw_events
     ]
     df = spark.createDataFrame(rows, schema=schema)
@@ -128,6 +131,7 @@ def run_transformation(
             source_partition=int(row["source_partition"]),
             line_number=int(row["line_number"]),
             raw_line=row["raw_line"],
+            encoding_error=bool(row["encoding_error"]),
         )
         for row in raw_df.collect()
     ]

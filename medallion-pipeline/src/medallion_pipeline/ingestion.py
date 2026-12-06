@@ -32,17 +32,24 @@ def ingest_raw_events(input_dir: str | Path, run_id: str) -> list[RawEvent]:
     """Read non-blank lines from all `partition-<N>.jsonl` files in deterministic order."""
     events: list[RawEvent] = []
     for partition_num, file_path in discover_partition_files(input_dir):
-        with file_path.open("r", encoding="utf-8") as handle:
-            for line_number, raw_line in enumerate(handle, start=1):
-                stripped = raw_line.rstrip("\r\n")
-                if not stripped.strip():
+        with file_path.open("rb") as handle:
+            for line_number, raw_bytes in enumerate(handle, start=1):
+                stripped_bytes = raw_bytes.rstrip(b"\r\n")
+                if not stripped_bytes.strip():
                     continue
+                try:
+                    raw_line = stripped_bytes.decode("utf-8")
+                    encoding_error = False
+                except UnicodeDecodeError:
+                    raw_line = stripped_bytes.decode("utf-8", errors="replace")
+                    encoding_error = True
                 events.append(
                     RawEvent(
                         run_id=run_id,
                         source_partition=partition_num,
                         line_number=line_number,
-                        raw_line=stripped,
+                        raw_line=raw_line,
+                        encoding_error=encoding_error,
                     )
                 )
     return events
