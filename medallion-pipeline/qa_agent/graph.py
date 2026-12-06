@@ -174,8 +174,14 @@ def build_qa_graph(
                         in_dir = Path(tmpdir) / "in"
                         out_dir = Path(tmpdir) / "out"
                         in_dir.mkdir(parents=True, exist_ok=True)
+                        resolved_in_dir = in_dir.resolve()
                         for filename, lines in spec.partitions.items():
-                            (in_dir / filename).write_text(
+                            dest = (resolved_in_dir / filename).resolve()
+                            if dest.parent != resolved_in_dir:
+                                raise ValueError(
+                                    f"Refusing to write outside staging dir: {filename!r}"
+                                )
+                            dest.write_text(
                                 "\n".join(lines) + ("\n" if lines else ""),
                                 encoding="utf-8",
                             )

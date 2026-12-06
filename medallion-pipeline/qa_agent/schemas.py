@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal, TypedDict
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+PARTITION_FILENAME_RE = re.compile(r"^partition-\d+\.jsonl$")
 
 
 class MerchantSummaryAssertion(BaseModel):
@@ -45,6 +48,20 @@ class TestCaseSpec(BaseModel):
         description="Mapping of filename (`partition-<N>.jsonl`) to list of JSONL lines",
     )
     expected: ExpectedOutcome
+
+    @field_validator("partitions")
+    @classmethod
+    def _validate_partition_filenames(
+        cls, value: dict[str, list[str]]
+    ) -> dict[str, list[str]]:
+        if not value:
+            raise ValueError("partitions must contain at least one partition-<N>.jsonl file")
+        for filename in value:
+            if not PARTITION_FILENAME_RE.fullmatch(filename):
+                raise ValueError(
+                    f"Invalid partition filename {filename!r}; expected 'partition-<N>.jsonl'"
+                )
+        return value
 
 
 class TestSuitePlan(BaseModel):
