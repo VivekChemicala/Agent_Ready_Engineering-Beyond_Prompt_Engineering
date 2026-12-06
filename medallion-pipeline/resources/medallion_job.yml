@@ -3,7 +3,7 @@ resources:
     medallion_pipeline_job:
       name: "[${bundle.target}] medallion-transaction-pipeline"
       description: "Synthetic medallion pipeline: ingestion (Bronze) -> transformation + quarantine (Silver) -> consumption (Gold)."
-      max_concurrent_runs: 4
+      max_concurrent_runs: 1
 
       parameters:
         - name: catalog
@@ -17,6 +17,8 @@ resources:
         - environment_key: serverless_medallion_env
           spec:
             client: "2"
+            dependencies:
+              - ../dist/*.whl
 
       tasks:
         - task_key: ingestion
@@ -32,8 +34,6 @@ resources:
               - "{{job.parameters.volume_path}}"
               - "--run-id"
               - "{{job.parameters.run_id}}"
-          libraries:
-            - whl: ../dist/*.whl
 
         - task_key: transformation
           description: "Silver + Quarantine: validate contract rules, deduplicate, and route rejects."
@@ -48,8 +48,6 @@ resources:
               - "{{job.parameters.catalog}}"
               - "--run-id"
               - "{{job.parameters.run_id}}"
-          libraries:
-            - whl: ../dist/*.whl
 
         - task_key: consumption
           description: "Gold: build daily merchant summary and run reconciliation metrics."
@@ -64,5 +62,3 @@ resources:
               - "{{job.parameters.catalog}}"
               - "--run-id"
               - "{{job.parameters.run_id}}"
-          libraries:
-            - whl: ../dist/*.whl
