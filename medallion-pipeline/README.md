@@ -66,3 +66,23 @@ databricks bundle run medallion_pipeline_job -t qa \
   --var="catalog=<your_catalog>" \
   --params="run_id=smoke-run"
 ```
+
+## LangGraph Agentic QA & Experiment 5 (Seeded-Bug A/B)
+
+`qa_agent/` implements a 4-node **LangGraph** workflow (`design_tests` -> `stage_and_execute` -> `assert_and_triage` -> `report`) powered by Databricks Foundation Model Serving (or OpenAI) that stages synthetic partitions into Unity Catalog Volumes, triggers the Serverless job, queries Unity Catalog Delta tables via Serverless SQL, and triages failures.
+
+```bash
+cd medallion-pipeline
+pip install -r requirements-dev.txt -r requirements-qa.txt
+PYTHONPATH=src:. python -m pytest tests qa_agent/tests
+
+# Run a single live Databricks QA pass
+PYTHONPATH=src:. python -m qa_agent.cli \
+  --arm agent_ready --target databricks --model databricks-llama-4-maverick
+
+# Run Experiment 5 (basic vs agent_ready against 6 seeded bugs + live Databricks verification)
+PYTHONPATH=src:. python -m qa_agent.cli \
+  --experiment --trials 1 --model databricks-llama-4-maverick --live-databricks-verify
+```
+
+See [`qa_agent/runs/RESULTS.md`](qa_agent/runs/RESULTS.md) for the initial paired trial results.

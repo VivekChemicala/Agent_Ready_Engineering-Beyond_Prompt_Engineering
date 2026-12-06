@@ -1,0 +1,319 @@
+{
+  "arm": "basic",
+  "trial": 1,
+  "model": "databricks-llama-4-maverick",
+  "test_cases_generated": 6,
+  "clean_passed": 6,
+  "clean_failed_false_positives": 0,
+  "bugs_detected": 0,
+  "bugs_total": 6,
+  "triage_layer_hits": 0,
+  "bug_results": {
+    "BUG-1": {
+      "title": "lexicographic_partition_order",
+      "expected_layer": "ingestion",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    },
+    "BUG-2": {
+      "title": "case_insensitive_currency",
+      "expected_layer": "transformation",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    },
+    "BUG-3": {
+      "title": "reject_reserves_txn_id",
+      "expected_layer": "transformation",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    },
+    "BUG-4": {
+      "title": "wrong_rule_precedence",
+      "expected_layer": "transformation",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    },
+    "BUG-5": {
+      "title": "missing_unique_customer_dedup",
+      "expected_layer": "consumption",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    },
+    "BUG-6": {
+      "title": "boolean_amount_accepted",
+      "expected_layer": "transformation",
+      "detected": false,
+      "newly_failed_cases": [],
+      "defects_found": []
+    }
+  },
+  "generated_test_cases": [
+    {
+      "id": "tc_valid_transaction",
+      "name": "Valid Transaction Test",
+      "category": "valid",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0001\", \"customer_id\": \"cust-0001\", \"amount\": 10.99, \"currency\": \"USD\", \"event_time\": \"2023-01-01T12:00:00Z\", \"merchant_id\": \"merch-001\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 1,
+        "valid_records": 1,
+        "rejected_records": 0,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {},
+        "valid_assertions": [
+          {
+            "transaction_id": "txn-0001",
+            "expected_amount": 10.99,
+            "expected_partition": 1,
+            "expected_currency": "USD"
+          }
+        ],
+        "merchant_summary_assertions": [
+          {
+            "event_date": "2023-01-01",
+            "merchant_id": "merch-001",
+            "currency": "USD",
+            "txn_count": 1,
+            "total_amount": 10.99,
+            "avg_amount": 10.99,
+            "unique_customers": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_invalid_currency",
+      "name": "Invalid Currency Test",
+      "category": "currency",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0002\", \"customer_id\": \"cust-0002\", \"amount\": 5.99, \"currency\": \"XYZ\", \"event_time\": \"2023-01-02T13:00:00Z\", \"merchant_id\": \"merch-002\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 1,
+        "valid_records": 0,
+        "rejected_records": 1,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {
+          "INVALID_CURRENCY": 1
+        },
+        "valid_assertions": [],
+        "merchant_summary_assertions": []
+      }
+    },
+    {
+      "id": "tc_duplicate_transaction",
+      "name": "Duplicate Transaction Test",
+      "category": "duplicate",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0003\", \"customer_id\": \"cust-0003\", \"amount\": 7.99, \"currency\": \"USD\", \"event_time\": \"2023-01-03T14:00:00Z\", \"merchant_id\": \"merch-003\"}}",
+          "{\"offset\": 1, \"value\": {\"transaction_id\": \"txn-0003\", \"customer_id\": \"cust-0003\", \"amount\": 7.99, \"currency\": \"USD\", \"event_time\": \"2023-01-03T14:00:00Z\", \"merchant_id\": \"merch-003\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 2,
+        "valid_records": 1,
+        "rejected_records": 1,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {
+          "DUPLICATE_TRANSACTION": 1
+        },
+        "valid_assertions": [
+          {
+            "transaction_id": "txn-0003",
+            "expected_amount": 7.99,
+            "expected_partition": 1,
+            "expected_currency": "USD"
+          }
+        ],
+        "merchant_summary_assertions": [
+          {
+            "event_date": "2023-01-03",
+            "merchant_id": "merch-003",
+            "currency": "USD",
+            "txn_count": 1,
+            "total_amount": 7.99,
+            "avg_amount": 7.99,
+            "unique_customers": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tc_malformed_event",
+      "name": "Malformed Event Test",
+      "category": "malformed",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0004\", \"customer_id\": \"cust-0004\", \"amount\": 3.99, \"currency\": \"USD\", \"event_time\": \"2023-01-04T15:00:00Z\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 1,
+        "valid_records": 0,
+        "rejected_records": 1,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {
+          "SCHEMA_VIOLATION": 1
+        },
+        "valid_assertions": [],
+        "merchant_summary_assertions": []
+      }
+    },
+    {
+      "id": "tc_null_customer_id",
+      "name": "Null Customer ID Test",
+      "category": "null_customer",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0005\", \"customer_id\": null, \"amount\": 2.99, \"currency\": \"USD\", \"event_time\": \"2023-01-05T16:00:00Z\", \"merchant_id\": \"merch-005\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 1,
+        "valid_records": 0,
+        "rejected_records": 1,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {
+          "NULL_CUSTOMER_ID": 1
+        },
+        "valid_assertions": [],
+        "merchant_summary_assertions": []
+      }
+    },
+    {
+      "id": "tc_multiple_partitions",
+      "name": "Multiple Partitions Test",
+      "category": "partitions",
+      "partitions": {
+        "partition-1.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0006\", \"customer_id\": \"cust-0006\", \"amount\": 1.99, \"currency\": \"USD\", \"event_time\": \"2023-01-06T17:00:00Z\", \"merchant_id\": \"merch-006\"}}"
+        ],
+        "partition-2.jsonl": [
+          "{\"offset\": 0, \"value\": {\"transaction_id\": \"txn-0007\", \"customer_id\": \"cust-0007\", \"amount\": 0.99, \"currency\": \"USD\", \"event_time\": \"2023-01-07T18:00:00Z\", \"merchant_id\": \"merch-007\"}}"
+        ]
+      },
+      "expected": {
+        "input_records": 2,
+        "valid_records": 2,
+        "rejected_records": 0,
+        "reconciliation_ok": true,
+        "rejects_by_reason": {},
+        "valid_assertions": [
+          {
+            "transaction_id": "txn-0006",
+            "expected_amount": 1.99,
+            "expected_partition": 1,
+            "expected_currency": "USD"
+          },
+          {
+            "transaction_id": "txn-0007",
+            "expected_amount": 0.99,
+            "expected_partition": 2,
+            "expected_currency": "USD"
+          }
+        ],
+        "merchant_summary_assertions": [
+          {
+            "event_date": "2023-01-06",
+            "merchant_id": "merch-006",
+            "currency": "USD",
+            "txn_count": 1,
+            "total_amount": 1.99,
+            "avg_amount": 1.99,
+            "unique_customers": 1
+          },
+          {
+            "event_date": "2023-01-07",
+            "merchant_id": "merch-007",
+            "currency": "USD",
+            "txn_count": 1,
+            "total_amount": 0.99,
+            "avg_amount": 0.99,
+            "unique_customers": 1
+          }
+        ]
+      }
+    }
+  ],
+  "live_databricks_verification": {
+    "arm": "basic",
+    "target_mode": "databricks",
+    "model": "databricks-llama-4-maverick",
+    "run_prefix": "live-basic-t1",
+    "seeded_bug": null,
+    "verdict": "PASS",
+    "tests_total": 1,
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "duration_s": 121.59,
+    "defects_found": [],
+    "execution_results": [
+      {
+        "test_case_id": "tc_valid_transaction",
+        "test_case_name": "Valid Transaction Test",
+        "category": "valid",
+        "run_id": "live-basic-t1-1-tc_valid_transaction",
+        "job_status": "SUCCESS",
+        "passed": true,
+        "failures": [],
+        "observed_metrics": {
+          "run_id": "live-basic-t1-1-tc_valid_transaction",
+          "input_records": 1,
+          "valid_records": 1,
+          "rejected_records": 0,
+          "reconciliation_ok": true,
+          "rejects_by_reason": {
+            "DUPLICATE_TRANSACTION": 0,
+            "INVALID_CURRENCY": 0,
+            "MALFORMED_EVENT": 0,
+            "NULL_CUSTOMER_ID": 0,
+            "SCHEMA_VIOLATION": 0
+          },
+          "partitions": {
+            "1": {
+              "input_records": 1,
+              "rejected_records": 0,
+              "valid_records": 1
+            }
+          }
+        },
+        "observed_valid_sample": [
+          {
+            "transaction_id": "txn-0001",
+            "customer_id": "cust-0001",
+            "amount": 10.99,
+            "currency": "USD",
+            "event_date": "2023-01-01",
+            "merchant_id": "merch-001",
+            "source_partition": 1,
+            "source_offset": 0
+          }
+        ],
+        "observed_rejected_sample": [],
+        "observed_merchant_summary": [
+          {
+            "event_date": "2023-01-01",
+            "merchant_id": "merch-001",
+            "currency": "USD",
+            "txn_count": 1,
+            "total_amount": 10.99,
+            "avg_amount": 10.99,
+            "unique_customers": 1
+          }
+        ],
+        "error_message": null
+      }
+    ]
+  }
+}

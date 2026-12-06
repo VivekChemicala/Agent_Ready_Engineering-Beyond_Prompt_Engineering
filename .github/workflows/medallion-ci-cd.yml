@@ -47,13 +47,13 @@ jobs:
           python-version: "3.11"
 
       - name: Install dev dependencies
-        run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt
+        run: python -m pip install --upgrade pip && pip install -r requirements-dev.txt -r requirements-qa.txt
 
       - name: Lint with flake8
-        run: flake8 src tests
+        run: flake8 src tests qa_agent
 
       - name: Run unit and integration tests
-        run: python -m pytest
+        run: PYTHONPATH=src:. python -m pytest tests qa_agent/tests
 
       - name: Run local medallion smoke test on synthetic data
         run: |
