@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "medallion-pipeline/transaction_event.schema.json",
+  "title": "Synthetic transaction event (JSON Lines record)",
+  "description": "Synthetic data only. Placeholders such as cust-0001 and merch-001 do not refer to real people or merchants.",
+  "type": "object",
+  "required": ["offset", "value"],
+  "properties": {
+    "offset": {"type": "integer", "minimum": 0},
+    "key": {"type": ["string", "null"]},
+    "timestamp": {"type": "integer", "description": "producer time, epoch millis"},
+    "value": {
+      "type": "object",
+      "required": [
+        "transaction_id",
+        "customer_id",
+        "amount",
+        "currency",
+        "event_time",
+        "merchant_id"
+      ],
+      "properties": {
+        "transaction_id": {"type": "string", "minLength": 1},
+        "customer_id": {"type": "string", "minLength": 1},
+        "amount": {"type": "number", "exclusiveMinimum": 0},
+        "currency": {"type": "string"},
+        "event_time": {"type": "string", "format": "date-time"},
+        "merchant_id": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

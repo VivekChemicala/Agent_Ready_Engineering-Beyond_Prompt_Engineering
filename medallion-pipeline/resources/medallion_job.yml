@@ -1,0 +1,64 @@
+resources:
+  jobs:
+    medallion_pipeline_job:
+      name: "[${bundle.target}] medallion-transaction-pipeline"
+      description: "Synthetic medallion pipeline: ingestion (Bronze) -> transformation + quarantine (Silver) -> consumption (Gold)."
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: volume_path
+          default: ${var.volume_path}
+        - name: run_id
+          default: ${var.run_id}
+
+      environments:
+        - environment_key: serverless_medallion_env
+          spec:
+            client: "2"
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: ingestion
+          description: "Bronze: ingest synthetic partition JSONL files from Unity Catalog Volume."
+          environment_key: serverless_medallion_env
+          python_wheel_task:
+            package_name: medallion_pipeline
+            entry_point: medallion-ingestion
+            parameters:
+              - "--catalog"
+              - "{{job.parameters.catalog}}"
+              - "--volume-path"
+              - "{{job.parameters.volume_path}}"
+              - "--run-id"
+              - "{{job.parameters.run_id}}"
+
+        - task_key: transformation
+          description: "Silver + Quarantine: validate contract rules, deduplicate, and route rejects."
+          depends_on:
+            - task_key: ingestion
+          environment_key: serverless_medallion_env
+          python_wheel_task:
+            package_name: medallion_pipeline
+            entry_point: medallion-transformation
+            parameters:
+              - "--catalog"
+              - "{{job.parameters.catalog}}"
+              - "--run-id"
+              - "{{job.parameters.run_id}}"
+
+        - task_key: consumption
+          description: "Gold: build daily merchant summary and run reconciliation metrics."
+          depends_on:
+            - task_key: transformation
+          environment_key: serverless_medallion_env
+          python_wheel_task:
+            package_name: medallion_pipeline
+            entry_point: medallion-consumption
+            parameters:
+              - "--catalog"
+              - "{{job.parameters.catalog}}"
+              - "--run-id"
+              - "{{job.parameters.run_id}}"

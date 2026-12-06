@@ -1,0 +1,68 @@
+# medallion-pipeline
+
+A synthetic medallion data pipeline (`ingestion` -> `transformation` + `quarantine` -> `consumption`) built for **Databricks on AWS** (Unity Catalog Volumes + Serverless Jobs + Delta tables) with Databricks Asset Bundles (DABs) and GitHub Actions CI/CD.
+
+> **Synthetic data only.** Every dataset and identifier (`cust-XXXX`, `merch-XXX`, `txn-XXXXX`) in this directory is synthetic and generated from a fixed random seed for testing and experimentation.
+
+## Structure
+
+```text
+medallion-pipeline/
+├── databricks.yml                      # Databricks Asset Bundle (dev / qa targets)
+├── resources/medallion_job.yml         # 3-task Serverless workflow (ingestion -> transformation -> consumption)
+├── pyproject.toml                      # Python wheel build + console scripts
+├── docs/DATA_CONTRACT.md               # Formal data contract & reconciliation invariants
+├── schemas/transaction_event.schema.json
+├── data/sample_input/                  # Deterministic synthetic partition-<N>.jsonl files
+├── src/medallion_pipeline/
+│   ├── config/approved_currencies.json # Bundled reference data
+│   ├── ingestion.py                    # Bronze partition discovery & raw ingestion
+│   ├── transformation.py               # Silver validation, deduplication & quarantine routing
+│   ├── consumption.py                  # Gold merchant summaries & reconciliation metrics
+│   ├── local_runner.py                 # Local filesystem runner
+│   ├── databricks_tasks.py             # Databricks Serverless PySpark + UC Volume entrypoints
+│   ├── synthetic_data.py               # Deterministic synthetic partition generator
+│   └── cli.py                          # Local CLI (`python -m medallion_pipeline`)
+└── tests/test_medallion_pipeline.py    # Local unit & end-to-end test suite
+```
+
+## Run Locally
+
+```bash
+cd medallion-pipeline
+pip install -r requirements-dev.txt
+flake8 src tests
+python -m pytest
+PYTHONPATH=src python -m medallion_pipeline \
+  --input data/sample_input \
+  --output out/local-smoke \
+  --run-id local-smoke
+```
+
+## Deploy to Databricks (DABs + GitHub Actions)
+
+### GitHub Repository Configuration
+Add these in **GitHub Repo Settings -> Secrets and variables -> Actions**:
+- **Secrets**:
+  - `DATABRICKS_HOST` (e.g. `https://dbc-xxxx.cloud.databricks.com`)
+  - `DATABRICKS_TOKEN` (PAT or Service Principal OAuth token)
+- **Variables** (optional):
+  - `DATABRICKS_CATALOG` (defaults to `workspace`; set to your Unity Catalog name, e.g. `medallion_qa`)
+
+### Manual CLI Deploy & Smoke Run
+```bash
+cd medallion-pipeline
+databricks bundle validate -t qa --var="catalog=<your_catalog>"
+databricks bundle deploy -t qa --var="catalog=<your_catalog>"
+
+# Upload synthetic partitions to the Unity Catalog Volume
+databricks fs mkdirs "dbfs:/Volumes/<your_catalog>/synthetic_medallion/raw/smoke-run"
+for f in data/sample_input/partition-*.jsonl; do
+  databricks fs cp --overwrite "$f" "dbfs:/Volumes/<your_catalog>/synthetic_medallion/raw/smoke-run/$(basename "$f")"
+done
+
+# Run the 3-task Serverless workflow
+databricks bundle run medallion_pipeline_job -t qa \
+  --var="catalog=<your_catalog>" \
+  --params="run_id=smoke-run"
+```
