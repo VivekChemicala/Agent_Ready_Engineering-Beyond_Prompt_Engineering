@@ -9,6 +9,7 @@ import json
 import re
 import tempfile
 import time
+import uuid
 from pathlib import Path
 from typing import Any
 
@@ -135,10 +136,11 @@ def build_qa_graph(
                 raise ValueError("databricks_client is required for target_mode='databricks'")
             job_id = databricks_client.find_job_id()
 
+        invocation_nonce = uuid.uuid4().hex[:8]
         for idx, raw_tc in enumerate(state.get("test_cases", []), start=1):
             spec = TestCaseSpec.model_validate(raw_tc)
             safe_slug = re.sub(r"[^A-Za-z0-9_-]+", "-", spec.id).strip("-")[:40] or f"case-{idx}"
-            run_id = f"{run_prefix}-{idx}-{safe_slug}"[:120]
+            run_id = f"{run_prefix}-{invocation_nonce}-{idx}-{safe_slug}"[:120]
 
             try:
                 if target_mode == "databricks":
