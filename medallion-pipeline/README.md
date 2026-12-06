@@ -56,9 +56,9 @@ databricks bundle validate -t qa --var="catalog=<your_catalog>"
 databricks bundle deploy -t qa --var="catalog=<your_catalog>"
 
 # Upload synthetic partitions to the Unity Catalog Volume
-databricks fs mkdirs "dbfs:/Volumes/<your_catalog>/ingestion/raw_landing/smoke-run"
+databricks fs mkdirs "dbfs:/Volumes/<your_catalog>/synthetic_medallion/raw/smoke-run"
 for f in data/sample_input/partition-*.jsonl; do
-  databricks fs cp --overwrite "$f" "dbfs:/Volumes/<your_catalog>/ingestion/raw_landing/smoke-run/$(basename "$f")"
+  databricks fs cp --overwrite "$f" "dbfs:/Volumes/<your_catalog>/synthetic_medallion/raw/smoke-run/$(basename "$f")"
 done
 
 # Run the 3-task Serverless workflow

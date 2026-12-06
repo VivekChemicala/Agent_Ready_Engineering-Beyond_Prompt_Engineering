@@ -6,7 +6,7 @@
 
 | Layer | Schema | Table / Volume | Purpose |
 |---|---|---|---|
-| Landing | `ingestion` | Volume `raw_landing` (`/Volumes/<catalog>/ingestion/raw_landing/<run_id>/`) | Raw synthetic `partition-<N>.jsonl` input files |
+| Landing | `synthetic_medallion` | Volume `raw` (`/Volumes/<catalog>/synthetic_medallion/raw/<run_id>/`) | Raw synthetic `partition-<N>.jsonl` input files |
 | Bronze | `ingestion` | `<catalog>.ingestion.raw_events` | Raw lines captured verbatim with `run_id`, `source_partition`, `line_number` |
 | Silver | `transformation` | `<catalog>.transformation.valid_transactions` | Contract-validated, deduplicated transactions |
 | Quarantine | `quarantine` | `<catalog>.quarantine.rejected_transactions` | Invalid events with `reason_code`, `reason_detail`, `source_offset`, `raw` |
