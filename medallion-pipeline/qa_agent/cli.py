@@ -14,7 +14,7 @@ from qa_agent.graph import (
     load_agent_ready_context,
     load_code_context,
 )
-from qa_agent.llm import DEFAULT_DATABRICKS_MODEL, create_chat_model
+from qa_agent.llm import create_chat_model, resolve_model_name
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,7 +22,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Run the LangGraph QA Agent (local or live Databricks) or Experiment 5 A/B."
     )
     parser.add_argument("--provider", default="databricks", choices=["databricks", "openai"])
-    parser.add_argument("--model", default=DEFAULT_DATABRICKS_MODEL)
+    parser.add_argument("--model", default=None)
     parser.add_argument("--arm", default="agent_ready", choices=["basic", "agent_ready"])
     parser.add_argument("--target", default="local", choices=["local", "databricks"])
     parser.add_argument("--max-cases", type=int, default=6)
@@ -37,13 +37,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    chat_model = create_chat_model(provider=args.provider, model=args.model, temperature=0.0)
+    resolved_model = resolve_model_name(provider=args.provider, model=args.model)
+    chat_model = create_chat_model(provider=args.provider, model=resolved_model, temperature=0.0)
 
     if args.experiment:
         db_client = DatabricksQAClient() if args.live_databricks_verify else None
         summary = run_ab_experiment(
             chat_model=chat_model,
-            model_name=args.model,
+            model_name=resolved_model,
             trials=args.trials,
             max_cases=args.max_cases,
             output_dir=args.output_dir,
@@ -64,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
         {
             "arm": args.arm,
             "target_mode": args.target,
-            "model_name": args.model,
+            "model_name": resolved_model,
             "run_prefix": args.run_prefix,
             "seeded_bug": None,
             "code_context": code_context,
