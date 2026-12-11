@@ -131,6 +131,25 @@ During post-run code review, I also caught a subtle evaluation bug in our own be
 
 ---
 
+## Enterprise Reality Check: Design-Time Coding-Agent Tests vs. Runtime LangGraph QA Agents
+
+A practical question for corporate engineering teams: **most developers have access to a coding agent (such as Devin, Copilot, or Cursor), not necessarily Infosec approval to deploy a new runtime LangGraph + LLM framework into QA/CI.**
+
+Notice that in the live Databricks E2E flow, **uploading synthetic partitions to Unity Catalog Volumes, triggering the Serverless Job, querying Silver/Quarantine/Gold via Serverless SQL, and asserting invariants require zero LLM calls at runtime.** Those steps are plain Python (`tests/test_databricks_e2e.py`, verified live in `1m 51s` against the deployed Serverless Job).
+
+That splits agentic QA into two practical patterns:
+
+| Dimension | Design-Time Coding Agent -> `pytest` E2E Suite | Runtime LangGraph QA Agent |
+|---|---|---|
+| **Enterprise friction** | Low — uses the coding agent developers already have | Higher — needs runtime LLM endpoint + QA Infosec approval |
+| **CI determinism** | 100% deterministic — tests are committed & code-reviewed in git | Non-deterministic — LLM regenerates cases at runtime (risk of false positives) |
+| **Runtime cost** | Zero LLM cost in CI; only Databricks Job + SQL spend | LLM inference cost on every QA run |
+| **Best fit** | Functional & regression E2E suites in corporate CI/CD today | Exploratory QA or automated failure triage |
+
+In both patterns, the leverage comes from the same place: **giving the agent a formal `DATA_CONTRACT.md` and `QA_SKILL.md`**, not just raw source code. For most corporate teams, the fastest, lowest-risk adoption path is **using a coding agent at design time to author deterministic `pytest` E2E functional tests** (like `medallion-pipeline/tests/test_databricks_e2e.py`) and executing them in standard CI/CD.
+
+---
+
 ## Limitations & Reproducibility
 
 - **Sample size:** The numbers above are from an initial `n = 1` paired trial on `databricks-llama-4-maverick` (temperature `0`). Running `--trials 3` or comparing additional Databricks-hosted endpoints (such as `databricks-meta-llama-3-3-70b-instruct`) is supported directly via the CLI.
