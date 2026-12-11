@@ -76,7 +76,14 @@ cd medallion-pipeline
 pip install -r requirements-dev.txt -r requirements-qa.txt
 PYTHONPATH=src:. python -m pytest tests qa_agent/tests
 
-# Run a single live Databricks QA pass
+# Run the plain pytest E2E functional test live on Databricks (zero LLM calls at runtime)
+DATABRICKS_HOST=https://<workspace>.cloud.databricks.com \
+DATABRICKS_TOKEN=<token> \
+DATABRICKS_SQL_WAREHOUSE_ID=<warehouse-id> \
+DATABRICKS_CATALOG=<catalog> \
+PYTHONPATH=src:. python -m pytest -s -v tests/test_databricks_e2e.py
+
+# Run a single live Databricks QA pass via the LangGraph QA Agent
 PYTHONPATH=src:. python -m qa_agent.cli \
   --arm agent_ready --target databricks --model databricks-llama-4-maverick
 
@@ -85,4 +92,4 @@ PYTHONPATH=src:. python -m qa_agent.cli \
   --experiment --trials 1 --model databricks-llama-4-maverick --live-databricks-verify
 ```
 
-See [`qa_agent/runs/RESULTS.md`](qa_agent/runs/RESULTS.md) for the initial paired trial results.
+See [`qa_agent/runs/RESULTS.md`](qa_agent/runs/RESULTS.md) for the initial paired trial results and [`docs/ARTICLE_DEC19.md`](docs/ARTICLE_DEC19.md) for the full Dec 19 article draft.
