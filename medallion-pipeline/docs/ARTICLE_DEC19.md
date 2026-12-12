@@ -155,11 +155,43 @@ To keep evidence distinct from proposals, the table below separates **what we ac
 
 ---
 
+## Actual Databricks Spend (Dec 6–9, 2026)
+
+To ground the cloud-cost discussion in real numbers, here is the actual Databricks usage billed for deploying the medallion pipeline, running live Serverless jobs, executing SQL verification queries, and running the Foundation Model Serving trial:
+
+| Period / Product | DBUs | Cost (USD) |
+|---|---:|---:|
+| Serverless SQL warehouse (Dec 6) | 9.22 | $6.45 |
+| Serverless notebooks (Dec 6) | 1.49 | $1.12 |
+| Serverless jobs (Dec 6) | 1.03 | $0.36 |
+| Predictive optimization (Dec 6–9) | 0.39 | $0.14 |
+| Genie, model serving, storage | ~1.40 | $0.07 |
+| **Current work subtotal** | | **$8.14** |
+
+Notice that the **Serverless SQL warehouse accounted for ~79% of total spend ($6.45 of $8.14)** while Model Serving itself was pennies — a practical reminder to set aggressive SQL warehouse auto-stop timers and run high-volume mutation loops locally before spending cloud compute on focused live E2E checks.
+
+---
+
+## Repository & Artifact Links
+
+All code, deployment bundles, CI/CD workflows, contracts, test suites, and raw Experiment 5 run artifacts are public in [`VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering):
+
+| Artifact | Link |
+|---|---|
+| Medallion app & setup guide | [`medallion-pipeline/README.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/README.md) |
+| Databricks bundle & 3-task Serverless job | [`databricks.yml`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/databricks.yml) · [`resources/medallion_job.yml`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/resources/medallion_job.yml) |
+| GitHub Actions CI/CD workflow | [`.github/workflows/medallion-ci-cd.yml`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/.github/workflows/medallion-ci-cd.yml) |
+| Formal Data Contract & QA Skill | [`docs/DATA_CONTRACT.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/docs/DATA_CONTRACT.md) · [`qa_agent/skills/QA_SKILL.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/skills/QA_SKILL.md) |
+| Plain `pytest` live Databricks E2E & local unit tests | [`tests/test_databricks_e2e.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/tests/test_databricks_e2e.py) · [`tests/test_medallion_pipeline.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/tests/test_medallion_pipeline.py) |
+| 4-Node LangGraph QA Agent & REST/SQL client | [`qa_agent/graph.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/graph.py) · [`qa_agent/databricks_client.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/databricks_client.py) · [`qa_agent/assertions.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/assertions.py) |
+| Six seeded bugs & Experiment 5 A/B results | [`qa_agent/seeded_bugs.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/seeded_bugs.py) · [`qa_agent/runs/RESULTS.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/runs/RESULTS.md) · [`qa_agent/runs/summary.json`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/qa_agent/runs/summary.json) |
+
+---
+
 ## Limitations & Planned Next Iteration
 
 - **Sample size & ablation:** Experiment 5 currently reports a single paired trial (`n = 1`) on `databricks-llama-4-maverick` and bundles `DATA_CONTRACT.md` + `QA_SKILL.md` together. A more rigorous next iteration should run **3–5 trials** across **4 arms** (Basic, Contract-only, QA-Skill-only, Both), add a **human-written test baseline**, and formally benchmark the Stage 1 Claude-vs-Copilot Maker-Checker loop.
 - **Infrastructure failure classification:** Future trials should also inject infrastructure faults (failed Databricks job, SQL query error, missing input partition) to measure whether triage distinguishes `infra_bug` from `code_bug`.
-- **Repository:** Full source code, `DATA_CONTRACT.md`, `QA_SKILL.md`, Declarative Automation Bundle, plain `pytest` E2E test, and LangGraph QA agent live at [VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering).
 
 ---
 
