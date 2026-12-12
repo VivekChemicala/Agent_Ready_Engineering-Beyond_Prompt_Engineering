@@ -73,66 +73,93 @@ Two quick takeaways from that run:
 
 ---
 
-## The Corporate Reality: Three Practical AI QA Execution Patterns
+## The AI-PDLC Testing Maturity Journey: From Maker-Checker Scripts to Autonomous Agentic QA
 
-In a personal sandbox, it is easy to wire up a runtime LangGraph agent with live Databricks Model Serving credentials and full job-execution permissions. **Most corporate developers do not have that flexibility.**
+In a personal sandbox, it is easy to wire up a runtime LangGraph agent with live Databricks Model Serving credentials and full job-execution permissions. **Most corporate engineering organizations cannot start there on Day 1.**
 
 In enterprise environments:
-- Teams typically have access to **coding agents** (Devin, GitHub Copilot, Claude) rather than Infosec approval to deploy a new runtime LangGraph + LLM execution framework inside QA/CI.
-- **Coding agents often cannot execute end-to-end integration tests directly** when testing requires pushing data into external or locked-down systems — publishing messages to authenticated **Kafka** topics, uploading files to governed **Unity Catalog Volumes**, triggering **Databricks/Airflow** jobs across environments, filling **internal UI forms**, or validating multi-module downstream integrations.
-- Asking the **same coding agent** that wrote the feature to also generate and run its own functional tests creates a **maker-checker blind spot**: the agent tends to test *what it implemented* rather than *what the Epic and contract required*.
+- Teams typically have access to **coding and chat LLMs** (Devin, GitHub Copilot, Claude) long before Infosec approves a new runtime LangGraph + LLM execution framework inside QA/CI.
+- **Coding agents often cannot execute end-to-end integration steps autonomously** when testing requires pushing data into external or locked-down systems — publishing messages to authenticated **Kafka** topics, uploading files to governed **Unity Catalog Volumes**, triggering **Databricks/Airflow** jobs across environments, filling **internal UI forms**, or validating multi-module integrations.
+- Asking the **same coding agent** that wrote the feature to also generate its own functional tests creates a **maker-checker blind spot**: the agent tends to test *what it implemented* rather than *what the Epic and contract required*.
 
-### The Cross-Model Maker-Checker + Deterministic Script + Human-in-the-Loop Pattern
+Rather than jumping straight to full autonomy (or falling back to manual testing), organizations can adopt AI-driven QA as a **three-stage maturity journey** that simulates real **Developer and QA roles** first and gradually automates the loop.
 
-A far more practical pattern for most corporate teams separates **building**, **test design**, and **execution**:
+---
+
+### Stage 1 (Start Here): Cross-Model Maker-Checker + Automated Workflows + Human-in-the-Loop
+
+This is **not manual testing** — it is **human-approved, human-triggered test automation** using two separate LLMs to enforce true Developer/QA separation:
 
 ```text
-[Maker: Coding Agent (e.g., Devin)]
-   Implements pipeline code + unit tests from repo context
-        │
-        ▼  (PR / build deployed to QA)
-[Checker: Independent LLM (e.g., Claude / Copilot)]
-   Reads EPIC / acceptance criteria + DATA_CONTRACT.md + QA_SKILL.md
-   Generates independent functional test cases + deterministic automation scripts
-   (pytest / SQL assertions / Volume or Kafka producer helpers)
-        │
-        ▼
-[Execution: CI/CD or Human-in-the-Loop (HITL)]
-   Developer/QA runs the generated scripts (or triggers external steps:
-   UI form submission, Kafka publish, Volume upload + Databricks Job run)
-        │
-        ▼
-[Deterministic Evaluators (Python / SQL)]
-   Exact pass/fail checks on Silver, Quarantine, Gold, or API outputs
+1. [Developer Role — Maker LLM (e.g., Devin)]
+      Builds pipeline code + unit tests and deploys to QA
+            │
+            ▼
+2. [QA Role — Checker LLM (e.g., Claude / Copilot)]
+      Reads EPIC acceptance criteria + DATA_CONTRACT.md + QA_SKILL.md
+      Generates independent functional test cases
+            │
+            ▼
+3. [Human Review & Approval Gate]
+      Engineer / QA reviews and approves the test cases
+            │
+            ▼
+4. [Script & Ordered Workflow Generation — Checker LLM]
+      Turns approved test cases into deterministic automation scripts
+      (pytest, SQL checks, Volume/Kafka helpers) and chains them into
+      an ordered execution workflow
+            │
+            ▼
+5. [Human-Triggered Execution + Deterministic Evaluators]
+      Human executes the automated workflow (bridging external systems:
+      UC Volumes, Databricks Jobs, Kafka, UI forms); deterministic
+      evaluators persist structured pass/fail results to an operational DB
+      or report
+            │
+            ▼
+6. [Closed Feedback Loop -> Maker LLM (e.g., Devin)]
+      Failure report is shared back with the Maker LLM to fix, refine,
+      and redeploy — then execution restarts from Step 5
 ```
 
-Why this works so well in real organizations:
-- **True Maker-Checker with two different LLMs**: Generating functional test cases from the **Epic requirements + Data Contract** using a *second* LLM (e.g., Claude or Copilot checking code written by Devin) prevents one model from repeating its own assumptions.
-- **Zero runtime LLM dependency in QA**: The output is plain, version-controlled, code-reviewed automation scripts (`pytest`, SQL checks, REST/Kafka helpers like `medallion-pipeline/tests/test_databricks_e2e.py`).
-- **Clean Human-in-the-Loop handoff for external systems**: When a coding agent cannot reach a locked-down Kafka broker, internal web UI, or cross-team integration environment, the human triggers the external action (or runs the generated script with their scoped credentials) while deterministic evaluators still automate all verification.
+Why Stage 1 works immediately in corporate environments:
+- **True Maker-Checker with two different LLMs**: Test cases come from **Epic requirements + Data Contract** via an independent LLM, eliminating single-model blind spots.
+- **Automated scripts, not manual QA**: The Checker LLM generates both the individual scripts (like `medallion-pipeline/tests/test_databricks_e2e.py`) and the **ordered workflow** combining them (upload -> trigger job -> query -> assert).
+- **Structured feedback loop**: Storing deterministic pass/fail results in an operational DB or report gives the Maker LLM concrete evidence to fix defects and redeploy without guesswork.
+- **Zero new runtime AI infrastructure**: Uses developer tools already approved by Infosec, while the human bridges locked-down external integrations.
 
-### Side-by-Side Comparison of the Three QA Patterns
+### Stage 2 (Grow Maturity): CI/CD-Automated Execution of Approved Workflows
 
-| Dimension | 1. Single-Agent Self-Test | 2. Cross-Model Maker-Checker + Scripts + HITL (Corporate-Ready) | 3. Full Runtime LangGraph QA Agent |
+Once the team trusts the generated scripts, contracts, and deterministic evaluators — and provisions scoped service principals for QA environments — the ordered test workflows move out of human-triggered runs into **automated CI/CD pipelines** (GitHub Actions, Jenkins, or Databricks Workflows). Humans remain in the loop for **test-case approval** and high-risk releases, while execution, result persistence, and feedback-report generation run automatically on every PR.
+
+### Stage 3 (Target End-State): Full Runtime 4-Node LangGraph Agentic QA Loop
+
+At full maturity — with a dedicated QA sandbox, scoped service principals, and approved runtime LLM serving — the entire loop can run autonomously inside the **4-node LangGraph QA Agent** we built in `medallion-pipeline/qa_agent/` (`design_tests` -> `stage_and_execute` -> `assert_and_triage` -> `report`), automatically designing edge-case suites, staging fixtures, executing live jobs, asserting deterministically, and triaging failures by layer with minimal human intervention.
+
+---
+
+### Side-by-Side Comparison Across the Maturity Journey
+
+| Dimension | Stage 1: Cross-Model Maker-Checker + HITL Workflows | Stage 2: CI/CD-Automated Checker Workflows | Stage 3: Runtime 4-Node LangGraph QA Agent |
 |---|---|---|---|
-| **Who builds vs. who tests** | Same coding agent writes code and tests | **Maker** (e.g., Devin) builds; **Checker** (e.g., Claude/Copilot) designs tests from Epic + Contract | Coding agent builds; runtime LangGraph agent designs, executes, and triages |
-| **Blind-spot protection** | Low (tests mirror implementation) | **High** (independent model + Epic/contract source of truth) | Medium–High (contract + skill driven, separate prompt/workflow) |
-| **External integrations (Kafka, Volumes, Jobs, UI)** | Weak — coding agent rarely has live credentials/access | **Strong** — generated scripts + human-in-the-loop execute against real systems | Strong *only if* QA sandbox grants runtime service-principal access |
-| **Runtime LLM / Infosec bar** | None in CI | **None in CI** — uses developer tools already approved | High — requires runtime LLM endpoint + QA Infosec sign-off |
-| **CI determinism** | Deterministic once committed | **100% deterministic** — scripts are committed & reviewed in git | Non-deterministic if cases are regenerated per run |
-| **Evaluation mechanism** | Unit assertions | **Deterministic evaluators** (Python/SQL contract assertions) | Deterministic evaluators + LLM failure triage |
-| **Best fit today** | Fast local unit tests | **Enterprise functional & integration QA across complex modules** | Dedicated QA sandboxes, exploratory QA, and automated failure triage |
+| **Developer vs. QA separation** | **Maker** (Devin) builds; **Checker** (Claude/Copilot) designs cases, scripts & ordered workflows | Same cross-model Maker-Checker separation | Coding agent builds; LangGraph QA agent designs, executes & triages |
+| **Human role** | Approves test cases; triggers automated script workflow; routes report back to Maker | Approves test cases & release gates; CI triggers execution | Reviews escalated defects & policy/contract updates |
+| **External integrations (Kafka, Volumes, Jobs, UI)** | **Strong** — automated scripts executed with human-scoped access | **Strong** — CI executes with scoped service principals | Strong *once* QA sandbox grants runtime service-principal access |
+| **Runtime LLM / Infosec bar** | **None in QA/CI** — uses existing approved LLMs | **None in QA/CI** — deterministic scripts only | High — requires runtime LLM endpoint + QA Infosec sign-off |
+| **Result persistence & feedback loop** | Operational DB / structured report fed back to Maker LLM to refine & redeploy | Automated CI artifact / operational DB fed back to PR / Maker LLM | Automated JSON/Markdown triage report + layer classification |
+| **Evaluation mechanism** | **Deterministic evaluators** (Python/SQL contract assertions) | **Deterministic evaluators** (Python/SQL contract assertions) | Deterministic evaluators + LLM failure triage |
+| **When to use** | **Day 1 in corporate teams** with strict integration boundaries | Standard regression & functional E2E in maturing CI/CD | Mature sandboxes, exploratory QA & autonomous failure triage |
 
 ---
 
 ## Practical Takeaway
 
-You do not need a runtime LangGraph QA agent to bring AI into the testing phase of the AI-PDLC:
+An organization's AI-PDLC testing journey does not have to be "all-or-nothing":
 
-1. **Invest in `DATA_CONTRACT.md` and `QA_SKILL.md` first** — our Experiment 5 trial (`0/6` -> `5/6`) shows that written contracts and QA skills drive test quality regardless of which execution pattern you choose.
-2. **Use a second LLM as an independent Checker** driven by **Epic acceptance criteria + the Data Contract**, rather than letting the coding agent grade its own homework.
-3. **Generate deterministic automation scripts + deterministic evaluators**, and keep a **human-in-the-loop** wherever enterprise security or complex external integrations (Kafka, Volumes, Jobs, UI forms) block autonomous execution.
-4. **Reserve runtime LangGraph QA agents** for environments where you have a dedicated sandbox, scoped service principals, and a need for dynamic exploratory QA or automated failure triage.
+1. **Start with `DATA_CONTRACT.md` and `QA_SKILL.md`** — our Experiment 5 trial (`0/6` -> `5/6`) confirms that explicit contracts and QA skills drive test quality at every maturity stage.
+2. **Adopt Stage 1 immediately**: Pair two different LLMs as **Maker** (code) and **Checker** (Epic-driven test cases -> human approval -> automated scripts & ordered workflow -> human-triggered execution -> operational DB/report -> Maker refinement loop).
+3. **Keep evaluators deterministic** across all three stages — never rely on an LLM alone to decide pass/fail on financial or data-quality invariants.
+4. **Automate incrementally toward Stage 3**: Move approved workflows into CI/CD first, and graduate to a runtime **4-node LangGraph Agentic QA loop** once sandbox permissions, contracts, and organizational trust are ready.
 
 ---
 
