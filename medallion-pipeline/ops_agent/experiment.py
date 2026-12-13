@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from pathlib import Path
 from typing import Any
@@ -186,8 +187,10 @@ def run_experiment(
 
     for arm in arms:
         if output_dir is not None and output_dir.exists():
-            for stale in output_dir.glob(f"{arm}_t*.json"):
-                stale.unlink()
+            trial_pattern = re.compile(rf"^{re.escape(arm)}_t\d+\.json$")
+            for stale in output_dir.iterdir():
+                if stale.is_file() and trial_pattern.match(stale.name):
+                    stale.unlink()
         all_scores: list[IncidentScore] = []
         trial_dumps: list[list[dict[str, Any]]] = []
         for t in range(1, trials + 1):

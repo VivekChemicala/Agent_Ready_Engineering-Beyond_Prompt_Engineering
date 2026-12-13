@@ -151,7 +151,10 @@ def test_evaluator_checks_exact_runbook_id_and_independent_partial_scoring():
 
 def test_rerun_cleans_stale_trial_files(tmp_path):
     stale = tmp_path / "deterministic_t99.json"
+    backup = tmp_path / "deterministic_t1_backup.json"
     stale.write_text("[]", encoding="utf-8")
+    backup.write_text("[]", encoding="utf-8")
     run_experiment(arms=["deterministic"], trials=1, output_dir=tmp_path)
     assert not stale.exists()
+    assert backup.exists()
     assert (tmp_path / "deterministic_t1.json").exists()
