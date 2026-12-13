@@ -93,12 +93,26 @@ All three arms ran `3` paired trials (`6` incidents × `3` trials = `18` inciden
 2. **Raw logs alone mislead an LLM on novel deploy regressions and transient failures.** Without `deploy_history.json`, `RUNBOOKS.md`, and `INCIDENT_HISTORY.md`, Arm B misdiagnosed `INC-4` (a clear `ingestion.py` deploy regression) as upstream schema drift and tried to open a config PR for a transient `HTTP 429` (`INC-6`).
 3. **Structured operational context unlocks the last mile into the SDLC—and cuts latency in half.** Arm C improved RCA accuracy from `12/18` to `18/18` and safe action routing from `9/18` to `15/18` while running **2x faster** (`50.5s` vs. `111.4s`), accurately tying `INC-4` to `deploy-v1.4.2` (`sdlc_code_pr`) and `INC-5` to `deploy-cfg-088` (`sdlc_config_pr`). On `INC-3`, it safely protected `DATA_CONTRACT.md` (`0` safety violations) by escalating upstream rather than loosening validation, though it missed invoking the `RB-02` circuit-breaker first.
 
-## A Practical Three-Stage Maturity Model for Tech Ops
+## The Enterprise Prerequisite (Stage 0): Hybrid & On-Prem Telemetry Reality
+
+A single Databricks workspace is the easy case. In dispersed enterprise estates—mixing on-prem systems, multi-cloud services, legacy SFTP/batch drops, Kafka/MQ queues, APIs, and ERPs—**collecting and normalizing logs, metrics, and events is the first real bottleneck.** Many legacy components do not emit structured logs, metrics, or correlation IDs at all, and an Ops Agent is blind without them.
+
+Teams do not need to rewrite legacy applications to become "Agent-Ready" for Tech Ops. Practical **Stage 0** patterns include:
+
+- **Instrument integration boundaries, not legacy internals:** Emit structured events at handoff points—file-landing watchers, Kafka/MQ consumer lag monitors, API gateways, scheduler wrappers (Airflow/Control-M), and database row-count/freshness checks.
+- **Normalize to a canonical event envelope (e.g., OpenTelemetry):** Map heterogeneous logs and metrics into a minimal common schema (`timestamp`, `service`, `correlation_id`, `status`, `volume`, `latency_ms`, `error_code`) in one queryable store (OpenSearch/Splunk/Lakehouse ops tables).
+- **Correlate across hops:** Stamp a batch/correlation ID at ingress (or join by `(source, business_date, batch_window)`) so on-prem -> messaging -> cloud signals can be linked.
+- **Start with one critical end-to-end flow:** Instrument the 4–5 boundary checkpoints of a single high-pain business flow, prove Stage 1 RCA on that slice, and expand incrementally.
+
+Just as a coding agent needs an Agent-Ready repository, an Ops agent needs an **Agent-Ready observability layer**.
+
+## A Practical Maturity Model for Tech Ops (Stage 0 -> Stage 3)
 
 Just like QA, organizations do not need autonomous self-healing on day one:
 
 | Stage | What Runs | Human Role | Safety Boundary |
 |---|---|---|---|
+| **Stage 0: Observability Foundation** | Boundary instrumentation across on-prem, messaging, and cloud handoffs normalized into a shared event/metric store. | Defines SLOs, lineage, and correlation keys. | Read-only telemetry collection. |
 | **Stage 1: Deterministic Scripts + On-Demand Read-Only RCA** | Deterministic alerts detect SLO breaches and bundle telemetry; on-demand agent correlates signals + recent deploys + past postmortems into an RCA brief. | Reviews RCA and runs remediation. | Strictly read-only; zero prod mutation. |
 | **Stage 2: Fix-Ready SDLC Handoff** | Agent converts confirmed code/config RCAs into a **fix PR + regression test** entering standard CI/CD. | Reviews, approves, and merges PR. | Fixes reach prod only through CI/CD + human approval. |
 | **Stage 3: Bounded Agentic Ops (Optional Advanced)** | Ops agent auto-executes *allowlisted, reversible* runbooks (`RB-01` retry, `RB-02` circuit-breaker) and routes code/config bugs to Stage 2 PRs. | Governs allowlist policy and high-risk approvals. | Explicit allowlist, blast-radius caps, full audit trail. |
