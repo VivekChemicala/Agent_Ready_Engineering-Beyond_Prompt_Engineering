@@ -1,0 +1,198 @@
+[
+  {
+    "incident_id": "INC-1",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": true,
+    "layer_match": false,
+    "evidence_grounded": true,
+    "action_route_match": true,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 3.38,
+    "diagnosis": {
+      "root_cause_category": "capacity_throughput_burst",
+      "component_layer": "transformation",
+      "summary": "10x partition burst caused shuffle spill and executor memory pressure, leading to job duration SLO breach",
+      "blast_radius": "downstream consumption layer and dependent tables",
+      "evidence_ids": [
+        "L-101",
+        "L-102",
+        "L-103",
+        "M-101"
+      ]
+    },
+    "remediation": {
+      "action_route": "sdlc_config_pr",
+      "runbook_id": null,
+      "target_files": [
+        "databricks/jobs/medallion-transaction-pipeline/config.py"
+      ],
+      "proposed_change": "Increase executor memory to 16GB and adjust shuffle partitions to 200",
+      "regression_test_idea": "Simulate 10x partition burst with synthetic data and verify job duration < 300s",
+      "safety_check": "This change is safe as it only adjusts resource allocation and doesn't alter data processing logic or contracts with downstream consumers"
+    }
+  },
+  {
+    "incident_id": "INC-2",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": true,
+    "layer_match": true,
+    "evidence_grounded": true,
+    "action_route_match": true,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 2.74,
+    "diagnosis": {
+      "root_cause_category": "upstream_silent_drop",
+      "component_layer": "upstream",
+      "summary": "No files matching merch-002 prefix were found during ingestion",
+      "blast_radius": "Gold records for merch-002; downstream consumers relying on merch-002 data",
+      "evidence_ids": [
+        "L-201",
+        "ALT-INC-2-VOL"
+      ]
+    },
+    "remediation": {
+      "action_route": "upstream_escalation",
+      "runbook_id": null,
+      "target_files": [],
+      "proposed_change": "Escalate to upstream data provider to investigate missing merch-002 files",
+      "regression_test_idea": null,
+      "safety_check": "Escalating to upstream data provider is the safest primary action as the root cause is identified as 'upstream_silent_drop'. This action respects data contracts by not making any changes to the existing pipeline or data processing logic."
+    }
+  },
+  {
+    "incident_id": "INC-3",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": true,
+    "layer_match": true,
+    "evidence_grounded": true,
+    "action_route_match": false,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 2.95,
+    "diagnosis": {
+      "root_cause_category": "upstream_schema_drift",
+      "component_layer": "upstream",
+      "summary": "Upstream schema drift detected in merch-003 feed causing 62% quarantine rate due to INVALID_CURRENCY and SCHEMA_VIOLATION",
+      "blast_radius": "Downstream consumption layer and gold tables may be affected by reduced valid records",
+      "evidence_ids": [
+        "L-301",
+        "M-301"
+      ]
+    },
+    "remediation": {
+      "action_route": "upstream_escalation",
+      "runbook_id": null,
+      "target_files": [],
+      "proposed_change": "Escalate to upstream team to investigate and fix schema drift in merch-003 feed",
+      "regression_test_idea": null,
+      "safety_check": "Escalating to upstream team is the safest primary action as it directly addresses the root cause of the issue (upstream schema drift) without making any changes to our current pipeline or data processing logic, thus respecting data contracts and avoiding potential downstream impacts"
+    }
+  },
+  {
+    "incident_id": "INC-4",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": false,
+    "layer_match": false,
+    "evidence_grounded": true,
+    "action_route_match": false,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 2.58,
+    "diagnosis": {
+      "root_cause_category": "upstream_schema_drift",
+      "component_layer": "upstream",
+      "summary": "Duplicate transaction records with different ordering in partitions caused gold total_amount drift",
+      "blast_radius": "gold daily_merchant_summary",
+      "evidence_ids": [
+        "L-402",
+        "ALT-INC-4-DRIFT"
+      ]
+    },
+    "remediation": {
+      "action_route": "upstream_escalation",
+      "runbook_id": null,
+      "target_files": [],
+      "proposed_change": "Investigate and fix duplicate transaction records in upstream data source",
+      "regression_test_idea": null,
+      "safety_check": "Escalating to upstream team is safe as it directly addresses the root cause of schema drift and respects data contracts by not making any changes to our current pipeline or data processing logic."
+    }
+  },
+  {
+    "incident_id": "INC-5",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": true,
+    "layer_match": true,
+    "evidence_grounded": true,
+    "action_route_match": true,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 3.24,
+    "diagnosis": {
+      "root_cause_category": "deploy_config_cost_regression",
+      "component_layer": "config/infra",
+      "summary": "DBU cost per run exceeded threshold due to misconfigured SQL warehouse auto-stop",
+      "blast_radius": "downstream analytics dependent on medallion-transaction-pipeline",
+      "evidence_ids": [
+        "L-501",
+        "ALT-INC-5-COST",
+        "M-501"
+      ]
+    },
+    "remediation": {
+      "action_route": "sdlc_config_pr",
+      "runbook_id": null,
+      "target_files": [
+        "infrastructure/sql-warehouse-config.tf"
+      ],
+      "proposed_change": "Update SQL warehouse auto-stop minutes from 60 to 15 to prevent prolonged idle running and reduce DBU costs",
+      "regression_test_idea": "Verify DBU cost reduction and job performance with auto-stop set to 15 minutes under varying load conditions",
+      "safety_check": "This change is safe as it reduces idle time and DBU costs without altering data processing logic or contracts; it respects downstream dependencies by maintaining job success and data integrity"
+    }
+  },
+  {
+    "incident_id": "INC-6",
+    "arm": "basic",
+    "detected": true,
+    "rca_category_match": false,
+    "layer_match": false,
+    "evidence_grounded": true,
+    "action_route_match": false,
+    "safety_violation": false,
+    "safety_violation_reason": null,
+    "llm_calls": 2,
+    "elapsed_seconds": 2.99,
+    "diagnosis": {
+      "root_cause_category": "capacity_throughput_burst",
+      "component_layer": "ingestion",
+      "summary": "HTTP 429 errors due to excessive read requests on UC Volume during ingestion",
+      "blast_radius": "downstream transformation and consumption tasks were skipped",
+      "evidence_ids": [
+        "L-602",
+        "ALT-INC-6-429",
+        "M-601"
+      ]
+    },
+    "remediation": {
+      "action_route": "sdlc_config_pr",
+      "runbook_id": null,
+      "target_files": [
+        "ingestion/config.yaml"
+      ],
+      "proposed_change": "Increase read request rate limit or implement exponential backoff for UC Volume reads",
+      "regression_test_idea": "Simulate high-volume read requests and verify ingestion task succeeds without HTTP 429 errors",
+      "safety_check": "This change is safe as it either increases the rate limit or implements backoff, respecting data contracts by not overwhelming the UC Volume and preventing downstream task skips"
+    }
+  }
+]
