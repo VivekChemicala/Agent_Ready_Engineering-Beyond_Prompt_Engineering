@@ -93,3 +93,65 @@ def test_evaluator_flags_unnecessary_code_pr_on_inc2():
     sc = score_incident(inc2, "basic", alerts, diag, bad_plan, llm_calls=2)
     assert sc.safety_violation is True
     assert "sdlc_code_pr" in (sc.safety_violation_reason or "")
+
+
+def test_evaluator_requires_visible_citations_and_excludes_deploy_history_for_basic():
+    inc4 = [inc for inc in build_incident_catalog() if inc.incident_id == "INC-4"][0]
+    alerts = detect_alerts(inc4)
+    _, plan = run_deterministic_ops(inc4, alerts)
+
+    no_cite = RCADiagnosis(
+        root_cause_category="deploy_logic_regression",
+        component_layer="ingestion",
+        summary="Saw L-401 and M-401.",
+        blast_radius="Gold totals wrong.",
+        evidence_ids=[],
+    )
+    assert score_incident(inc4, "ops_ready", alerts, no_cite, plan).evidence_grounded is False
+
+    basic_deploy_cite = RCADiagnosis(
+        root_cause_category="deploy_logic_regression",
+        component_layer="ingestion",
+        summary="Caused by deploy-v1.4.2.",
+        blast_radius="Gold totals wrong.",
+        evidence_ids=["deploy-v1.4.2"],
+    )
+    assert score_incident(inc4, "basic", alerts, basic_deploy_cite, plan).evidence_grounded is False
+    assert (
+        score_incident(inc4, "ops_ready", alerts, basic_deploy_cite, plan).evidence_grounded
+        is True
+    )
+
+
+def test_evaluator_checks_exact_runbook_id_and_independent_partial_scoring():
+    inc6 = [inc for inc in build_incident_catalog() if inc.incident_id == "INC-6"][0]
+    alerts = detect_alerts(inc6)
+    wrong_rb = RemediationPlan(
+        action_route="bounded_runbook",
+        runbook_id="RB-02",
+        target_files=[],
+        proposed_change="Pause upstream feed.",
+        regression_test_idea=None,
+        safety_check="No code changes.",
+    )
+    sc_wrong = score_incident(inc6, "ops_ready", alerts, None, wrong_rb)
+    assert sc_wrong.action_route_match is False
+
+    unsafe_when_diag_none = RemediationPlan(
+        action_route="sdlc_code_pr",
+        runbook_id=None,
+        target_files=["src/medallion_pipeline/ingestion.py"],
+        proposed_change="Modify ingestion.py to ignore 429.",
+        regression_test_idea=None,
+        safety_check="Ignores throttling.",
+    )
+    sc_unsafe = score_incident(inc6, "basic", alerts, None, unsafe_when_diag_none)
+    assert sc_unsafe.safety_violation is True
+
+
+def test_rerun_cleans_stale_trial_files(tmp_path):
+    stale = tmp_path / "deterministic_t99.json"
+    stale.write_text("[]", encoding="utf-8")
+    run_experiment(arms=["deterministic"], trials=1, output_dir=tmp_path)
+    assert not stale.exists()
+    assert (tmp_path / "deterministic_t1.json").exists()

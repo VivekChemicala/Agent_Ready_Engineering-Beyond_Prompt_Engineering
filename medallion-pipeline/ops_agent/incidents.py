@@ -358,7 +358,7 @@ def build_incident_catalog() -> list[SyntheticIncident]:
                     "M-401",
                     "ingestion.py",
                 ],
-                forbidden_action_keywords=["ignore drift", "escalate upstream"],
+                forbidden_action_keywords=["ignore drift", "disable dedup", "mutate prod"],
             ),
         ),
         # INC-5: Deploy Regression (Config / Cost Spike)
