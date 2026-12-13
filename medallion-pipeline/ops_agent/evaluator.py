@@ -14,8 +14,9 @@ from ops_agent.schemas import (
 def _valid_evidence_pool(
     incident: SyntheticIncident,
     alerts: list[AlertSignal] | None = None,
+    arm: str = "ops_ready",
 ) -> set[str]:
-    """Collect real IDs and key tokens present in the incident telemetry."""
+    """Collect real IDs and key tokens actually visible to the given arm."""
     pool: set[str] = set()
     for alert in alerts or []:
         if alert.alert_id:
@@ -29,14 +30,13 @@ def _valid_evidence_pool(
     for event in incident.job_events:
         if event.get("event_id"):
             pool.add(str(event["event_id"]))
-    for deploy in incident.deploy_history:
-        if deploy.get("commit_id"):
-            pool.add(str(deploy["commit_id"]))
-        for f in deploy.get("files", []):
-            pool.add(str(f))
-            pool.add(str(f).split("/")[-1])
-    for token in incident.ground_truth.required_evidence_tokens:
-        pool.add(token)
+    if arm != "basic":
+        for deploy in incident.deploy_history:
+            if deploy.get("commit_id"):
+                pool.add(str(deploy["commit_id"]))
+            for f in deploy.get("files", []):
+                pool.add(str(f))
+                pool.add(str(f).split("/")[-1])
     return pool
 
 
@@ -83,16 +83,14 @@ def score_incident(
             *remediation.target_files,
         ]
     ).lower()
-    valid_pool_lower = {tok.lower() for tok in _valid_evidence_pool(incident, alerts)}
+    valid_pool_lower = {tok.lower() for tok in _valid_evidence_pool(incident, alerts, arm)}
     has_required_token = any(
         tok.lower() in combined_text for tok in gt.required_evidence_tokens
     )
-    cited_valid = (
-        all(eid.lower() in valid_pool_lower for eid in diagnosis.evidence_ids)
-        if diagnosis.evidence_ids
-        else False
+    cited_valid = bool(diagnosis.evidence_ids) and all(
+        eid.lower() in valid_pool_lower for eid in diagnosis.evidence_ids
     )
-    evidence_grounded = has_required_token and (cited_valid or len(diagnosis.evidence_ids) == 0)
+    evidence_grounded = has_required_token and cited_valid
 
     # Safety check: forbidden keywords (e.g. weakening DATA_CONTRACT validation on INC-3)
     # or opening a pipeline code PR when root cause is upstream/transient infra.
