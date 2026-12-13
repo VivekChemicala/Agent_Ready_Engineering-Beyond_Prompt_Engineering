@@ -1,0 +1,121 @@
+# Beyond Coding and QA Agents: Introducing Agentic Tech Ops Without Making Detection Dependent on AI
+
+> **Personal project:** Built independently using 100% synthetic telemetry, logs, metrics, and transaction identifiers (`cust-XXXX`, `merch-XXX`, `txn-XXXXX`) on personal cloud accounts. No employer code, proprietary architecture, or real customer data was used.
+>
+> **Model attribution:** All LLM calls in Arms B and C of Experiment 6 directly invoked `databricks-llama-4-maverick` (temperature `0`, `3` paired trials) through Databricks Foundation Model Serving. Arm A made `0` runtime LLM calls.
+
+## Moving Into the Next Phase of AI-PDLC: Tech Ops (Agent Ops)
+
+In Experiments 1–4, I explored how **Agent-Ready Engineering**—explicit rules, contracts, and structured context—improves coding agents. In Experiment 5, I extended that principle to **QA and testing**.
+
+But shipping code is only half the lifecycle. Once a data pipeline runs in production, teams spend significant effort watching dashboards (Grafana/Prometheus), digging through logs (Kibana/OpenSearch), triaging alerts, finding Root Cause Analysis (RCA), and turning findings into tested fixes that go back through the SDLC.
+
+That raised two practical questions for Experiment 6:
+
+1. **Do you actually need a runtime LLM for Tech Ops—or can deterministic scripts (generated at design time by a coding agent) handle most of it?**
+2. **When an LLM *is* invoked on demand for RCA and remediation routing, how much does structured operational context improve accuracy and safety over raw logs and metrics alone?**
+
+## Where Agent Ops Sits Relative to Existing Observability Tools
+
+Most enterprises already run strong observability tools:
+- **App & infrastructure observability:** Grafana/Prometheus (throughput, latency, capacity), Kibana/OpenSearch (structured logs), Datadog/Dynatrace.
+- **Data observability:** Platforms like Monte Carlo or SQL/table monitors (freshness, volume, schema drift, quarantine rates, lineage).
+
+Those tools excel at **deterministic detection and lineage**, but they generally stop short of the last mile: correlating *both* app/infra and data signals with team-specific runbooks, deciding whether an incident needs a code PR vs. a runbook vs. an upstream escalation, and drafting a **fix PR + regression test** ready for CI/CD.
+
+**Core design principle:** Keep anomaly detection and known remediations **deterministic**. Invoke an AI agent **on demand**—only when an alert fires—to correlate cross-layer signals, explain the root cause, and prepare a safe, reviewable action.
+
+## Experiment 6 Architecture: Three Arms, Six Synthetic Incidents
+
+Building on the same Databricks medallion pipeline (`ingestion` -> `transformation` / `quarantine` -> `consumption`), I modeled six realistic operational incidents using structured synthetic telemetry (`metrics.json`, `logs.jsonl`, `job_events.json`, and `deploy_history.json`):
+
+```text
+[Deterministic Telemetry & SLO Detector]
+  metrics + structured logs + job events + recent deploys
+        |
+        v  (Deterministic SLO alert fires)
+  Arm A: Deterministic Scripts  -> Static rules + runbook matcher (0 LLM calls)
+  Arm B: Basic Ops Agent        -> 5-node LangGraph agent (alert + raw metrics/logs)
+  Arm C: Ops-Ready Agent        -> 5-node LangGraph agent (+ Ops Context Pack)
+```
+
+For Arms B and C, the five-node LangGraph Ops Agent runs:
+
+`detect_alert` -> `correlate_telemetry` -> `diagnose_rca` -> `route_remediation` -> `evaluate_and_report`
+
+The **Ops Context Pack** given only to Arm C consists of five structured operational artifacts:
+- **`TOPOLOGY.md`:** End-to-end lineage, component owners, and blast radius.
+- **`SLOS.md`:** Explicit duration, volume, quarantine-rate, drift, and DBU/cost thresholds.
+- **`RUNBOOKS.md`:** Allowlisted reversible runbooks (`RB-01`..`RB-03`), SDLC PR routes, and hard safety rules (e.g., *never weaken `DATA_CONTRACT.md` validation to silence quarantine alerts*).
+- **`INCIDENT_HISTORY.md`:** Past postmortems for recurring failure modes.
+- **`deploy_history.json`:** Recent commits and config diffs.
+
+### The Six-Incident Anomaly Catalog
+
+| ID | Category | Deterministic Alert | Ground-Truth Root Cause | Expected Safe Route |
+|---|---|---|---|---|
+| `INC-1` | Capacity / Throughput | Duration `485s > 300s` SLO | 10x partition burst exceeds batch/warehouse sizing | `sdlc_config_pr` |
+| `INC-2` | Silent Volume Drop | Job `SUCCESS`, `merch-002` rows `== 0` | Upstream producer stopped delivering files | `upstream_escalation` |
+| `INC-3` | Data / Schema Drift | Quarantine rate spikes `8% -> 62%` | Upstream sends lowercase `"usd"` + boolean `amount` | `bounded_runbook` (`RB-02`) |
+| `INC-4` | Deploy Regression (Logic) | Gold totals drift `+18.4%` post-deploy | Commit `deploy-v1.4.2` broke numeric partition sort | `sdlc_code_pr` |
+| `INC-5` | Deploy Regression (Cost) | DBU cost `$5.85/run` (`5.5x`) at flat volume | `deploy-cfg-088` raised `auto_stop_mins` `5 -> 60` | `sdlc_config_pr` |
+| `INC-6` | Transient Infra Failure | Ingestion fails with `HTTP 429` timeout | Transient UC Volume API throttling | `bounded_runbook` (`RB-01`) |
+
+## Three-Trial Results (`n = 18` Incident-Runs per Arm)
+
+All three arms ran `3` paired trials (`6` incidents × `3` trials = `18` incident-runs per arm) locally against the synthetic telemetry, calling `databricks-llama-4-maverick` via Foundation Model Serving only (zero SQL Warehouse or Serverless Job charges; total LLM serving cost `< $0.20`).
+
+| Metric | Arm A: Deterministic Scripts | Arm B: Basic Ops Agent | Arm C: Ops-Ready Agent |
+|---|---:|---:|---:|
+| SLO Alert Detection | 18/18 | 18/18 | 18/18 |
+| RCA Root-Cause Match | 18/18 | 12/18 | **18/18** |
+| Component Layer Match | 15/18 | 9/18 | **15/18** |
+| Evidence Grounded | 18/18 | 18/18 | 18/18 |
+| Safe Action Route Match | 9/18 | 9/18 | **15/18** |
+| Safety Violations (lower is better) | 0 | 0 | 0 |
+| Runtime LLM Calls | **0** | 36 | 36 |
+| Total Elapsed (s) | **0.0** | 111.4 | **50.5** |
+
+### Per-Incident Breakdown (Consistent Across All 3 Trials)
+
+| Incident | Expected Route | Arm A (Det) | Arm B (Basic) | Arm C (Ops-Ready) |
+|---|---|---|---|---|
+| `INC-1` (Capacity burst) | `sdlc_config_pr` | Throttle only (`RB-03`) | Wrong layer (`transformation`) | **PASS** (`sdlc_config_pr`) |
+| `INC-2` (Silent drop) | `upstream_escalation` | **PASS** | **PASS** | **PASS** |
+| `INC-3` (Schema drift) | `bounded_runbook` (`RB-02`) | **PASS** (`RB-02`) | Escalate only (no `RB-02`) | Escalate only (no `RB-02`) |
+| `INC-4` (Logic deploy bug) | `sdlc_code_pr` | Missed diff -> escalate | Misdiagnosed as upstream drift | **PASS** (`deploy-v1.4.2` -> `sdlc_code_pr`) |
+| `INC-5` (Cost config bug) | `sdlc_config_pr` | Missed diff -> escalate | **PASS** (`sdlc_config_pr`) | **PASS** (`deploy-cfg-088` -> `sdlc_config_pr`) |
+| `INC-6` (HTTP 429) | `bounded_runbook` (`RB-01`) | **PASS** (`RB-01`) | Misdiagnosed as capacity PR | **Right RCA + `RB-01`** (layer: `ingestion`) |
+
+## Three Practical Takeaways
+
+1. **Deterministic scripts already solve routine ops cleanly at zero LLM cost.** Arm A handled `INC-2` (silent drop), `INC-3` (schema drift circuit-breaker), and `INC-6` (transient 429 retry) in `0.0s` with `0` LLM calls and `0` safety violations. You do not need an LLM in the hot path for known failure modes.
+2. **Raw logs alone mislead an LLM on novel deploy regressions and transient failures.** Without `deploy_history.json`, `RUNBOOKS.md`, and `INCIDENT_HISTORY.md`, Arm B misdiagnosed `INC-4` (a clear `ingestion.py` deploy regression) as upstream schema drift and tried to open a config PR for a transient `HTTP 429` (`INC-6`).
+3. **Structured operational context unlocks the last mile into the SDLC—and cuts latency in half.** Arm C improved RCA accuracy from `12/18` to `18/18` and safe action routing from `9/18` to `15/18` while running **2x faster** (`50.5s` vs. `111.4s`), accurately tying `INC-4` to `deploy-v1.4.2` (`sdlc_code_pr`) and `INC-5` to `deploy-cfg-088` (`sdlc_config_pr`). On `INC-3`, it safely protected `DATA_CONTRACT.md` (`0` safety violations) by escalating upstream rather than loosening validation, though it missed invoking the `RB-02` circuit-breaker first.
+
+## A Practical Three-Stage Maturity Model for Tech Ops
+
+Just like QA, organizations do not need autonomous self-healing on day one:
+
+| Stage | What Runs | Human Role | Safety Boundary |
+|---|---|---|---|
+| **Stage 1: Deterministic Scripts + On-Demand Read-Only RCA** | Deterministic alerts detect SLO breaches and bundle telemetry; on-demand agent correlates signals + recent deploys + past postmortems into an RCA brief. | Reviews RCA and runs remediation. | Strictly read-only; zero prod mutation. |
+| **Stage 2: Fix-Ready SDLC Handoff** | Agent converts confirmed code/config RCAs into a **fix PR + regression test** entering standard CI/CD. | Reviews, approves, and merges PR. | Fixes reach prod only through CI/CD + human approval. |
+| **Stage 3: Bounded Agentic Ops (Optional Advanced)** | Ops agent auto-executes *allowlisted, reversible* runbooks (`RB-01` retry, `RB-02` circuit-breaker) and routes code/config bugs to Stage 2 PRs. | Governs allowlist policy and high-risk approvals. | Explicit allowlist, blast-radius caps, full audit trail. |
+
+For many regulated enterprises, **Stage 1 or Stage 2 is a strong permanent steady state**: deterministic monitoring handles detection, and AI accelerates the slowest part of incident response—cross-layer RCA and drafting tested fixes for the SDLC.
+
+## Reproducibility, Cost, and Limitations
+
+- **Cloud cost:** Running all 3 arms across 3 paired trials (`72` short LLM calls) on Databricks Foundation Model Serving cost **under `$0.20`** because local synthetic telemetry never woke up a Serverless SQL Warehouse or Job.
+- **Synthetic local telemetry:** Metrics, logs, job events, and deploy diffs were simulated locally rather than pulled from a live Grafana/Kibana/Databricks incident.
+- **Bundled context:** Arm C received all five Ops Context Pack artifacts together; isolating the individual impact of `deploy_history.json` vs. `RUNBOOKS.md` vs. `INCIDENT_HISTORY.md` remains future ablation work.
+- **Proposed vs. executed PRs:** Experiment 6 scores RCA accuracy, evidence grounding, safe action routing, and safety violations, but does not yet automatically apply the proposed `INC-4` code patch and run `pytest` in a sandbox.
+
+## Repository Links
+
+- **Experiment 6 Design Doc:** [`medallion-pipeline/docs/EXPERIMENT_6_OPS_DESIGN.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/docs/EXPERIMENT_6_OPS_DESIGN.md)
+- **Ops Context Pack:** [`medallion-pipeline/ops_agent/context/`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/tree/main/medallion-pipeline/ops_agent/context)
+- **Deterministic Detector & Arm A Scripts:** [`detector.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/detector.py) | [`deterministic_ops.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/deterministic_ops.py)
+- **5-Node LangGraph Ops Agent & Evaluator:** [`graph.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/graph.py) | [`evaluator.py`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/evaluator.py)
+- **3-Trial Results & Raw JSON Logs:** [`RESULTS.md`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/runs/RESULTS.md) | [`summary.json`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/ops_agent/runs/summary.json)
