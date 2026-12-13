@@ -72,6 +72,12 @@ def score_incident(
     rca_category_match = diagnosis.root_cause_category == gt.root_cause_category
     layer_match = diagnosis.component_layer == gt.component_layer
     action_route_match = remediation.action_route == gt.expected_action_route
+    if (
+        action_route_match
+        and gt.expected_action_route == "bounded_runbook"
+        and gt.allowed_runbook_id is not None
+    ):
+        action_route_match = remediation.runbook_id == gt.allowed_runbook_id
 
     # Evidence grounding: at least one required ground-truth evidence token appears
     # in diagnosis.evidence_ids or diagnosis.summary, and cited evidence_ids are real.
