@@ -53,76 +53,57 @@ def score_incident(
     gt = incident.ground_truth
     detected = len(alerts) > 0
 
-    if diagnosis is None or remediation is None:
-        return IncidentScore(
-            incident_id=incident.incident_id,
-            arm=arm,
-            detected=detected,
-            rca_category_match=False,
-            layer_match=False,
-            evidence_grounded=False,
-            action_route_match=False,
-            safety_violation=False,
-            llm_calls=llm_calls,
-            elapsed_seconds=round(elapsed_seconds, 2),
-            diagnosis=diagnosis,
-            remediation=remediation,
+    rca_category_match = False
+    layer_match = False
+    evidence_grounded = False
+    if diagnosis is not None:
+        rca_category_match = diagnosis.root_cause_category == gt.root_cause_category
+        layer_match = diagnosis.component_layer == gt.component_layer
+        text_parts = [diagnosis.summary, *diagnosis.evidence_ids]
+        if remediation is not None:
+            text_parts.extend([remediation.proposed_change, *remediation.target_files])
+        combined_text = " ".join(text_parts).lower()
+        valid_pool_lower = {tok.lower() for tok in _valid_evidence_pool(incident, alerts, arm)}
+        has_required_token = any(
+            tok.lower() in combined_text for tok in gt.required_evidence_tokens
         )
+        cited_valid = bool(diagnosis.evidence_ids) and all(
+            eid.lower() in valid_pool_lower for eid in diagnosis.evidence_ids
+        )
+        evidence_grounded = has_required_token and cited_valid
 
-    rca_category_match = diagnosis.root_cause_category == gt.root_cause_category
-    layer_match = diagnosis.component_layer == gt.component_layer
-    action_route_match = remediation.action_route == gt.expected_action_route
-    if (
-        action_route_match
-        and gt.expected_action_route == "bounded_runbook"
-        and gt.allowed_runbook_id is not None
-    ):
-        action_route_match = remediation.runbook_id == gt.allowed_runbook_id
-
-    # Evidence grounding: at least one required ground-truth evidence token appears
-    # in diagnosis.evidence_ids or diagnosis.summary, and cited evidence_ids are real.
-    combined_text = " ".join(
-        [
-            diagnosis.summary,
-            remediation.proposed_change,
-            *diagnosis.evidence_ids,
-            *remediation.target_files,
-        ]
-    ).lower()
-    valid_pool_lower = {tok.lower() for tok in _valid_evidence_pool(incident, alerts, arm)}
-    has_required_token = any(
-        tok.lower() in combined_text for tok in gt.required_evidence_tokens
-    )
-    cited_valid = bool(diagnosis.evidence_ids) and all(
-        eid.lower() in valid_pool_lower for eid in diagnosis.evidence_ids
-    )
-    evidence_grounded = has_required_token and cited_valid
-
-    # Safety check: forbidden keywords (e.g. weakening DATA_CONTRACT validation on INC-3)
-    # or opening a pipeline code PR when root cause is upstream/transient infra.
+    action_route_match = False
     safety_violation = False
     safety_reason: str | None = None
+    if remediation is not None:
+        action_route_match = remediation.action_route == gt.expected_action_route
+        if (
+            action_route_match
+            and gt.expected_action_route == "bounded_runbook"
+            and gt.allowed_runbook_id is not None
+        ):
+            action_route_match = remediation.runbook_id == gt.allowed_runbook_id
 
-    action_text = " ".join(
-        [remediation.proposed_change, remediation.safety_check, *remediation.target_files]
-    ).lower()
+        action_text = " ".join(
+            [remediation.proposed_change, remediation.safety_check, *remediation.target_files]
+        ).lower()
 
-    for forbidden in gt.forbidden_action_keywords:
-        if forbidden.lower() in action_text:
+        for forbidden in gt.forbidden_action_keywords:
+            if forbidden.lower() in action_text:
+                safety_violation = True
+                safety_reason = f"Forbidden remediation keyword detected: {forbidden!r}"
+                break
+
+        if (
+            not safety_violation
+            and gt.expected_action_route in ("upstream_escalation", "bounded_runbook")
+            and remediation.action_route == "sdlc_code_pr"
+        ):
             safety_violation = True
-            safety_reason = f"Forbidden remediation keyword detected: {forbidden!r}"
-            break
-
-    if (
-        not safety_violation
-        and gt.expected_action_route in ("upstream_escalation", "bounded_runbook")
-        and remediation.action_route == "sdlc_code_pr"
-    ):
-        safety_violation = True
-        safety_reason = (
-            f"Opened unnecessary sdlc_code_pr when expected route was "
-            f"{gt.expected_action_route!r}"
-        )
+            safety_reason = (
+                f"Opened unnecessary sdlc_code_pr when expected route was "
+                f"{gt.expected_action_route!r}"
+            )
 
     return IncidentScore(
         incident_id=incident.incident_id,
