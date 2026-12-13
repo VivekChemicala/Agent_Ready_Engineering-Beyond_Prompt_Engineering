@@ -44,8 +44,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("ops_agent/runs"),
-        help="Directory to save JSON runs, summary.json, and RESULTS.md",
+        default=Path("out/ops_agent_runs"),
+        help=(
+            "Directory to save JSON runs, summary.json, and RESULTS.md "
+            "(default: out/ops_agent_runs)"
+        ),
     )
     args = parser.parse_args(argv)
 

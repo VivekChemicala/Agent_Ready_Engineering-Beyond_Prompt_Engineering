@@ -185,6 +185,9 @@ def run_experiment(
     }
 
     for arm in arms:
+        if output_dir is not None and output_dir.exists():
+            for stale in output_dir.glob(f"{arm}_t*.json"):
+                stale.unlink()
         all_scores: list[IncidentScore] = []
         trial_dumps: list[list[dict[str, Any]]] = []
         for t in range(1, trials + 1):
