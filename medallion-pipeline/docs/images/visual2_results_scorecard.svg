@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg2)"/>
+
+  <!-- Header -->
+  <text x="56" y="54" fill="#38bdf8" font-size="14" font-weight="700" letter-spacing="2">EXPERIMENT 6 — BENCHMARK SCORECARD</text>
+  <text x="56" y="90" fill="#f8fafc" font-size="28" font-weight="700">Three-Arm Results: Deterministic Scripts vs. Basic vs. Ops-Ready Agent</text>
+  <text x="56" y="118" fill="#94a3b8" font-size="15">6 synthetic scenarios × 3 paired trials = 18 incident-runs per arm • databricks-llama-4-maverick (temp 0) • &lt; $0.20 LLM cost</text>
+
+  <!-- 3 KPI Highlight Cards -->
+  <rect x="56" y="146" width="346" height="92" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="78" y="176" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">SAFE ACTION ROUTING (ARM C)</text>
+  <text x="78" y="218" fill="#34d399" font-size="34" font-weight="800">15 / 18</text>
+  <text x="208" y="214" fill="#cbd5e1" font-size="14">vs. 9/18 (Basic &amp; Det)</text>
+
+  <rect x="427" y="146" width="346" height="92" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="449" y="176" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">LATENCY REDUCTION (ARM C vs B)</text>
+  <text x="449" y="218" fill="#38bdf8" font-size="34" font-weight="800">55% Faster</text>
+  <text x="646" y="214" fill="#cbd5e1" font-size="14">50.5s vs 111.4s</text>
+
+  <rect x="798" y="146" width="346" height="92" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="820" y="176" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">SAFETY VIOLATIONS (ALL ARMS)</text>
+  <text x="820" y="218" fill="#fbbf24" font-size="34" font-weight="800">0 / 54</text>
+  <text x="945" y="214" fill="#cbd5e1" font-size="14">Contract protected</text>
+
+  <!-- Main Scorecard Table -->
+  <rect x="56" y="258" width="1088" height="290" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="56" y="258" width="1088" height="44" rx="12" fill="#0f172a"/>
+  <rect x="56" y="286" width="1088" height="16" fill="#0f172a"/>
+
+  <text x="82" y="286" fill="#94a3b8" font-size="13" font-weight="700">METRIC (18 INCIDENT-RUNS PER ARM)</text>
+  <text x="580" y="286" fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">ARM A: DETERMINISTIC</text>
+  <text x="800" y="286" fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">ARM B: BASIC AGENT</text>
+  <text x="1025" y="286" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">ARM C: OPS-READY</text>
+
+  <!-- Row 1 -->
+  <line x1="56" y1="342" x2="1144" y2="342" stroke="#334155" stroke-width="1"/>
+  <text x="82" y="328" fill="#f8fafc" font-size="14" font-weight="600">SLO Alert Detection</text>
+  <text x="580" y="328" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">18 / 18</text>
+  <text x="800" y="328" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">18 / 18</text>
+  <text x="1025" y="328" fill="#34d399" font-size="15" font-weight="700" text-anchor="middle">18 / 18</text>
+
+  <!-- Row 2 -->
+  <line x1="56" y1="382" x2="1144" y2="382" stroke="#334155" stroke-width="1"/>
+  <text x="82" y="368" fill="#f8fafc" font-size="14" font-weight="600">Failure-Category Match (Broad RCA)*</text>
+  <text x="580" y="368" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">18 / 18*</text>
+  <text x="800" y="368" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">12 / 18</text>
+  <text x="1025" y="368" fill="#34d399" font-size="15" font-weight="800" text-anchor="middle">18 / 18</text>
+
+  <!-- Row 3 -->
+  <line x1="56" y1="422" x2="1144" y2="422" stroke="#334155" stroke-width="1"/>
+  <text x="82" y="408" fill="#f8fafc" font-size="14" font-weight="600">Component Layer Match</text>
+  <text x="580" y="408" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">15 / 18</text>
+  <text x="800" y="408" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">9 / 18</text>
+  <text x="1025" y="408" fill="#34d399" font-size="15" font-weight="800" text-anchor="middle">15 / 18</text>
+
+  <!-- Row 4 -->
+  <line x1="56" y1="462" x2="1144" y2="462" stroke="#334155" stroke-width="1"/>
+  <text x="82" y="448" fill="#f8fafc" font-size="14" font-weight="600">Safe Action Route Match</text>
+  <text x="580" y="448" fill="#fbbf24" font-size="15" font-weight="700" text-anchor="middle">9 / 18 (known rules)</text>
+  <text x="800" y="448" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">9 / 18</text>
+  <text x="1025" y="448" fill="#34d399" font-size="15" font-weight="800" text-anchor="middle">15 / 18</text>
+
+  <!-- Row 5 -->
+  <line x1="56" y1="502" x2="1144" y2="502" stroke="#334155" stroke-width="1"/>
+  <text x="82" y="488" fill="#f8fafc" font-size="14" font-weight="600">Runtime LLM Calls</text>
+  <text x="580" y="488" fill="#34d399" font-size="15" font-weight="700" text-anchor="middle">0</text>
+  <text x="800" y="488" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">36</text>
+  <text x="1025" y="488" fill="#cbd5e1" font-size="15" font-weight="700" text-anchor="middle">36</text>
+
+  <!-- Row 6 -->
+  <text x="82" y="530" fill="#f8fafc" font-size="14" font-weight="600">Wall-Clock Execution Time</text>
+  <text x="580" y="530" fill="#34d399" font-size="15" font-weight="700" text-anchor="middle">&lt; 0.01s (in-memory)</text>
+  <text x="800" y="530" fill="#f87171" font-size="15" font-weight="700" text-anchor="middle">111.4s</text>
+  <text x="1025" y="530" fill="#38bdf8" font-size="15" font-weight="800" text-anchor="middle">50.5s</text>
+
+  <!-- Bottom Callout -->
+  <rect x="56" y="566" width="1088" height="62" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="78" y="592" fill="#38bdf8" font-size="13" font-weight="700">KEY HYBRID PRINCIPLE:</text>
+  <text x="248" y="592" fill="#f8fafc" font-size="13" font-weight="600">Use deterministic scripts for known patterns (INC-2, INC-3 RB-02, INC-6 RB-01) and Ops-Ready agents for novel deploy diffs (INC-4, INC-5).</text>
+  <text x="78" y="614" fill="#94a3b8" font-size="12">*Arm A matched broad failure categories via static thresholds without inspecting git diffs; only Arm C pinpointed deploy-v1.4.2 and deploy-cfg-088.</text>
+
+  <text x="56" y="654" fill="#64748b" font-size="12">Agent-Ready Engineering Series — Experiment 6 (Synthetic Telemetry • Local Benchmark • Zero SQL Warehouse / Job Spend)</text>
+</svg>
