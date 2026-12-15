@@ -21,7 +21,7 @@ Most enterprises already run strong observability tools:
 - **App & infrastructure observability:** Grafana/Prometheus (throughput, latency, capacity), Kibana/OpenSearch (structured logs), Datadog/Dynatrace.
 - **Data observability:** Platforms like Monte Carlo or SQL/table monitors (freshness, volume, schema drift, quarantine rates, lineage).
 
-Those tools excel at **deterministic detection and lineage**, but they generally stop short of the last mile: correlating *both* app/infra and data signals with team-specific runbooks, deciding whether an incident needs a code PR vs. a runbook vs. an upstream escalation, and drafting a **fix PR + regression test** ready for CI/CD.
+Existing observability platforms provide strong capabilities for telemetry collection, monitoring, anomaly detection, and AI-assisted investigation. However, in heterogeneous enterprise environments, an additional challenge remains: correlating application, infrastructure, and data signals with team-specific topology, deployment history, runbooks, and incident knowledge—and translating the findings into a safe, reviewable remediation path through the SDLC.
 
 **Core design principle:** Keep anomaly detection and known remediations **deterministic**. Invoke an AI agent **on demand**—only when an alert fires—to correlate cross-layer signals, explain the root cause, and prepare a safe, reviewable action.
 
@@ -86,7 +86,7 @@ All three arms ran `3` paired trials across `6` unique synthetic scenarios (`18`
 
 | Incident | Expected Route | Arm A (Det) | Arm B (Basic) | Arm C (Ops-Ready) |
 |---|---|---|---|---|
-| `INC-1` (Capacity burst) | `sdlc_config_pr` | Throttle only (`RB-03`) | Wrong layer (`transformation`) | **PASS** (`sdlc_config_pr`) |
+| `INC-1` (Capacity burst) | `sdlc_config_pr` | Throttle only (`RB-03`) | Right route (`sdlc_config_pr`), wrong layer (`transformation`) | **PASS** (`sdlc_config_pr`) |
 | `INC-2` (Silent drop) | `upstream_escalation` | **PASS** | **PASS** | **PASS** |
 | `INC-3` (Schema drift) | `bounded_runbook` (`RB-02`) | **PASS** (`RB-02`) | Escalate only (no `RB-02`) | Escalate only (no `RB-02`) |
 | `INC-4` (Logic deploy bug) | `sdlc_code_pr` | Missed diff -> escalate | Misdiagnosed as upstream drift | **PASS** (`deploy-v1.4.2` -> `sdlc_code_pr`) |
@@ -101,12 +101,12 @@ All three arms ran `3` paired trials across `6` unique synthetic scenarios (`18`
 
 ## The Enterprise Prerequisite (Stage 0): Hybrid & On-Prem Telemetry Reality
 
-A single Databricks workspace is the easy case. In dispersed enterprise estates—mixing on-prem systems, multi-cloud services, legacy SFTP/batch drops, Kafka/MQ queues, APIs, and ERPs—**collecting and normalizing logs, metrics, and events is the first real bottleneck.** Many legacy components do not emit structured logs, metrics, or correlation IDs at all, and an Ops Agent is blind without them.
+A single Databricks workspace is the easy case. In dispersed enterprise estates—mixing on-prem systems, multi-cloud services, legacy SFTP/batch drops, Kafka/MQ queues, APIs, and ERPs—**collecting and normalizing logs, metrics, and events is the first real bottleneck.** Many legacy components do not emit structured logs, metrics, or correlation IDs at all, and an Ops Agent is blind without them. *(Note: Stage 0 below is a proposed enterprise architecture pattern rather than something validated by Experiment 6's locally simulated telemetry.)*
 
 Teams do not need to rewrite legacy applications to become "Agent-Ready" for Tech Ops. Practical **Stage 0** patterns include:
 
 - **Instrument integration boundaries, not legacy internals:** Emit structured events at handoff points—file-landing watchers, Kafka/MQ consumer lag monitors, API gateways, scheduler wrappers (Airflow/Control-M), and database row-count/freshness checks.
-- **Normalize to a canonical event envelope (e.g., OpenTelemetry):** Map heterogeneous logs and metrics into a minimal common schema (`timestamp`, `service`, `correlation_id`, `status`, `volume`, `latency_ms`, `error_code`) in one queryable store (OpenSearch/Splunk/Lakehouse ops tables).
+- **Normalize to a canonical operational schema, using OpenTelemetry where supported:** Use OpenTelemetry for instrumentation, collection, and standard telemetry attributes; map source-specific events into a common operational schema (`timestamp`, `service`, `correlation_id`, `status`, `volume`, `latency_ms`, `error_code`) exported to one queryable store (OpenSearch, Splunk, or lakehouse operational tables).
 - **Correlate across hops:** Stamp a batch/correlation ID at ingress (or join by `(source, business_date, batch_window)`) so on-prem -> messaging -> cloud signals can be linked.
 - **Start with one critical end-to-end flow:** Instrument the 4–5 boundary checkpoints of a single high-pain business flow, prove Stage 1 RCA on that slice, and expand incrementally.
 
