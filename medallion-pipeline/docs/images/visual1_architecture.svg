@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+
+  <!-- Header -->
+  <text x="56" y="56" fill="#38bdf8" font-size="14" font-weight="700" letter-spacing="2">EXPERIMENT 6 — ARCHITECTURE</text>
+  <text x="56" y="92" fill="#f8fafc" font-size="28" font-weight="700">Agentic TechOps: Deterministic Detection + On-Demand AI Investigation</text>
+  <text x="56" y="120" fill="#94a3b8" font-size="15">Keep monitoring and known remediations deterministic; invoke an LLM only when an alert fires to correlate context and route safe SDLC fixes.</text>
+
+  <!-- Column 1: Deterministic Telemetry & Detection -->
+  <rect x="56" y="152" width="275" height="450" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="56" y="152" width="275" height="44" rx="14" fill="#0369a1"/>
+  <rect x="56" y="180" width="275" height="16" fill="#0369a1"/>
+  <text x="193" y="180" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">1. DETERMINISTIC DETECTION</text>
+
+  <rect x="76" y="216" width="235" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="92" y="241" fill="#f8fafc" font-size="14" font-weight="600">Metrics (Grafana / Prometheus)</text>
+  <text x="92" y="261" fill="#94a3b8" font-size="12">Duration, volume, quarantine, DBUs</text>
+
+  <rect x="76" y="288" width="235" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="92" y="313" fill="#f8fafc" font-size="14" font-weight="600">Logs (Kibana / OpenSearch)</text>
+  <text x="92" y="333" fill="#94a3b8" font-size="12">Structured Bronze / Silver / Gold logs</text>
+
+  <rect x="76" y="360" width="235" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="92" y="385" fill="#f8fafc" font-size="13" font-weight="600">Data Monitors (Monte Carlo / SQL)</text>
+  <text x="92" y="405" fill="#94a3b8" font-size="12">Freshness, silent drops, schema drift</text>
+
+  <rect x="76" y="432" width="235" height="58" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+  <text x="92" y="457" fill="#f8fafc" font-size="14" font-weight="600">Deploy &amp; Job Events</text>
+  <text x="92" y="477" fill="#94a3b8" font-size="12">Git commits, DAB diffs, task status</text>
+
+  <rect x="76" y="512" width="235" height="70" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="193" y="541" fill="#e0f2fe" font-size="14" font-weight="700" text-anchor="middle">SLO Alert Detector</text>
+  <text x="193" y="563" fill="#bae6fd" font-size="12" text-anchor="middle">0 LLM calls • 100% deterministic</text>
+
+  <!-- Arrow Col 1 -> Col 2 -->
+  <line x1="331" y1="365" x2="386" y2="365" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="358" y="352" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">Alert</text>
+
+  <!-- Column 2: On-Demand 5-Node LangGraph Ops Agent + Ops Context Pack -->
+  <rect x="394" y="152" width="410" height="450" rx="14" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+  <rect x="394" y="152" width="410" height="44" rx="14" fill="#4f46e5"/>
+  <rect x="394" y="180" width="410" height="16" fill="#4f46e5"/>
+  <text x="599" y="180" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">2. ON-DEMAND INVESTIGATION (5-NODE LANGGRAPH)</text>
+
+  <!-- 5 Nodes -->
+  <rect x="416" y="214" width="175" height="46" rx="8" fill="#0f172a" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="503" y="235" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">1. detect_alert</text>
+  <text x="503" y="251" fill="#94a3b8" font-size="11" text-anchor="middle">Deterministic SLO check</text>
+
+  <rect x="607" y="214" width="175" height="46" rx="8" fill="#0f172a" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="694" y="235" fill="#f8fafc" font-size="13" font-weight="700" text-anchor="middle">2. correlate_telemetry</text>
+  <text x="694" y="251" fill="#94a3b8" font-size="11" text-anchor="middle">Slice window + deploys</text>
+
+  <line x1="591" y1="237" x2="604" y2="237" stroke="#818cf8" stroke-width="2"/>
+
+  <rect x="416" y="280" width="175" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" stroke-width="1.5"/>
+  <text x="503" y="303" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">3. diagnose_rca (LLM)</text>
+  <text x="503" y="321" fill="#c7d2fe" font-size="11" text-anchor="middle">Cause, layer, blast radius</text>
+
+  <rect x="607" y="280" width="175" height="54" rx="8" fill="#312e81" stroke="#a5b4fc" stroke-width="1.5"/>
+  <text x="694" y="303" fill="#ffffff" font-size="13" font-weight="700" text-anchor="middle">4. route_remediation</text>
+  <text x="694" y="321" fill="#c7d2fe" font-size="11" text-anchor="middle">PR vs Runbook vs Escalate</text>
+
+  <line x1="591" y1="307" x2="604" y2="307" stroke="#a5b4fc" stroke-width="2"/>
+
+  <rect x="416" y="352" width="366" height="44" rx="8" fill="#0f172a" stroke="#34d399" stroke-width="1.2"/>
+  <text x="599" y="378" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">5. evaluate_and_report (Deterministic Rubric &amp; Safety Gate)</text>
+
+  <!-- Ops Context Pack Box -->
+  <rect x="416" y="416" width="366" height="166" rx="10" fill="#0f172a" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="599" y="442" fill="#fbbf24" font-size="13" font-weight="700" text-anchor="middle">AGENT-READY OPS CONTEXT PACK (ARM C)</text>
+
+  <rect x="432" y="458" width="160" height="32" rx="6" fill="#1e293b"/>
+  <text x="512" y="479" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">TOPOLOGY.md</text>
+
+  <rect x="606" y="458" width="160" height="32" rx="6" fill="#1e293b"/>
+  <text x="686" y="479" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">SLOS.md</text>
+
+  <rect x="432" y="498" width="160" height="32" rx="6" fill="#1e293b"/>
+  <text x="512" y="519" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">RUNBOOKS.md</text>
+
+  <rect x="606" y="498" width="160" height="32" rx="6" fill="#1e293b"/>
+  <text x="686" y="519" fill="#f8fafc" font-size="12" font-weight="600" text-anchor="middle">INCIDENT_HISTORY.md</text>
+
+  <rect x="488" y="538" width="222" height="32" rx="6" fill="#1e293b"/>
+  <text x="599" y="559" fill="#fde68a" font-size="12" font-weight="600" text-anchor="middle">deploy_history.json (Git diffs)</text>
+
+  <!-- Arrows Col 2 -> Col 3 -->
+  <line x1="804" y1="265" x2="862" y2="265" stroke="#34d399" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+  <line x1="804" y1="390" x2="862" y2="390" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <line x1="804" y1="515" x2="862" y2="515" stroke="#fbbf24" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+  <!-- Column 3: Safe Action Routes -->
+  <rect x="870" y="152" width="274" height="450" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <rect x="870" y="152" width="274" height="44" rx="14" fill="#047857"/>
+  <rect x="870" y="180" width="274" height="16" fill="#047857"/>
+  <text x="1007" y="180" fill="#f8fafc" font-size="14" font-weight="700" text-anchor="middle">3. SAFE ACTION ROUTES</text>
+
+  <rect x="890" y="216" width="234" height="106" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="908" y="244" fill="#ecfdf5" font-size="14" font-weight="700">Bounded Runbook</text>
+  <text x="908" y="266" fill="#a7f3d0" font-size="12">Known, reversible ops actions:</text>
+  <text x="908" y="286" fill="#d1fae5" font-size="12">• RB-01: Retry HTTP 429</text>
+  <text x="908" y="304" fill="#d1fae5" font-size="12">• RB-02: Circuit-break drift</text>
+
+  <rect x="890" y="340" width="234" height="108" rx="10" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="908" y="368" fill="#f0f9ff" font-size="14" font-weight="700">SDLC Fix PR + Test</text>
+  <text x="908" y="390" fill="#bae6fd" font-size="12">Code / config regressions:</text>
+  <text x="908" y="410" fill="#e0f2fe" font-size="12">• Code patch + pytest repro</text>
+  <text x="908" y="428" fill="#e0f2fe" font-size="12">• CI/CD + human approval</text>
+
+  <rect x="890" y="466" width="234" height="108" rx="10" fill="#451a03" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="908" y="494" fill="#fffbeb" font-size="14" font-weight="700">Upstream Escalation</text>
+  <text x="908" y="516" fill="#fde68a" font-size="12">External producer failures:</text>
+  <text x="908" y="536" fill="#fef3c7" font-size="12">• Silent merchant drops</text>
+  <text x="908" y="554" fill="#fef3c7" font-size="12">• Zero pipeline code edits</text>
+
+  <!-- Footer -->
+  <text x="56" y="642" fill="#64748b" font-size="12">Agent-Ready Engineering Series — Experiment 6 (Synthetic Medallion Pipeline Telemetry • databricks-llama-4-maverick)</text>
+</svg>

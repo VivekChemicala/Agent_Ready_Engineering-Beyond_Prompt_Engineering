@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <marker id="arrowWhite" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg3)"/>
+
+  <!-- Header -->
+  <text x="56" y="54" fill="#38bdf8" font-size="14" font-weight="700" letter-spacing="2">EXPERIMENT 6 — ENTERPRISE ROADMAP</text>
+  <text x="56" y="90" fill="#f8fafc" font-size="28" font-weight="700">Agentic TechOps Maturity Model (Stage 0 → Stage 3)</text>
+  <text x="56" y="118" fill="#94a3b8" font-size="15">Start with boundary observability and read-only RCA; many regulated enterprises deliberately stay at Stage 1 or Stage 2.</text>
+
+  <!-- Stage 0 -->
+  <rect x="56" y="158" width="252" height="410" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="56" y="158" width="252" height="52" rx="14" fill="#334155"/>
+  <rect x="56" y="194" width="252" height="16" fill="#334155"/>
+  <text x="76" y="182" fill="#94a3b8" font-size="11" font-weight="700" letter-spacing="1">PREREQUISITE</text>
+  <text x="76" y="200" fill="#f8fafc" font-size="16" font-weight="700">Stage 0: Foundation</text>
+
+  <text x="76" y="242" fill="#38bdf8" font-size="12" font-weight="700">WHAT RUNS</text>
+  <text x="76" y="264" fill="#e2e8f0" font-size="13">Boundary instrumentation</text>
+  <text x="76" y="282" fill="#e2e8f0" font-size="13">across on-prem, Kafka,</text>
+  <text x="76" y="300" fill="#e2e8f0" font-size="13">APIs &amp; cloud handoffs.</text>
+  <text x="76" y="324" fill="#cbd5e1" font-size="12">• Canonical OTel schema</text>
+  <text x="76" y="344" fill="#cbd5e1" font-size="12">• Shared correlation IDs</text>
+
+  <text x="76" y="388" fill="#fbbf24" font-size="12" font-weight="700">HUMAN ROLE</text>
+  <text x="76" y="410" fill="#e2e8f0" font-size="13">Defines SLOs, lineage,</text>
+  <text x="76" y="428" fill="#e2e8f0" font-size="13">and 1 critical flow first.</text>
+
+  <rect x="74" y="476" width="216" height="72" rx="8" fill="#0f172a" stroke="#475569" stroke-width="1"/>
+  <text x="182" y="502" fill="#94a3b8" font-size="11" font-weight="700" text-anchor="middle">SAFETY BOUNDARY</text>
+  <text x="182" y="524" fill="#f8fafc" font-size="13" font-weight="600" text-anchor="middle">Read-only telemetry</text>
+  <text x="182" y="540" fill="#94a3b8" font-size="11" text-anchor="middle">No legacy app rewrites</text>
+
+  <line x1="308" y1="360" x2="332" y2="360" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Stage 1 -->
+  <rect x="336" y="158" width="252" height="410" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <rect x="336" y="158" width="252" height="52" rx="14" fill="#0369a1"/>
+  <rect x="336" y="194" width="252" height="16" fill="#0369a1"/>
+  <text x="356" y="182" fill="#bae6fd" font-size="11" font-weight="700" letter-spacing="1">START HERE</text>
+  <text x="356" y="200" fill="#f8fafc" font-size="16" font-weight="700">Stage 1: Read-Only RCA</text>
+
+  <text x="356" y="242" fill="#38bdf8" font-size="12" font-weight="700">WHAT RUNS</text>
+  <text x="356" y="264" fill="#e2e8f0" font-size="13">Deterministic alerts fire</text>
+  <text x="356" y="282" fill="#e2e8f0" font-size="13">and bundle telemetry.</text>
+  <text x="356" y="300" fill="#e2e8f0" font-size="13">On-demand agent drafts</text>
+  <text x="356" y="318" fill="#e2e8f0" font-size="13">an evidence-backed RCA.</text>
+  <text x="356" y="344" fill="#cbd5e1" font-size="12">• Correlates deploys + logs</text>
+
+  <text x="356" y="388" fill="#fbbf24" font-size="12" font-weight="700">HUMAN ROLE</text>
+  <text x="356" y="410" fill="#e2e8f0" font-size="13">Reviews RCA brief and</text>
+  <text x="356" y="428" fill="#e2e8f0" font-size="13">executes remediation.</text>
+
+  <rect x="354" y="476" width="216" height="72" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1"/>
+  <text x="462" y="502" fill="#bae6fd" font-size="11" font-weight="700" text-anchor="middle">SAFETY BOUNDARY</text>
+  <text x="462" y="524" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">Strictly read-only</text>
+  <text x="462" y="540" fill="#bae6fd" font-size="11" text-anchor="middle">Zero prod mutation</text>
+
+  <line x1="588" y1="360" x2="612" y2="360" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Stage 2 -->
+  <rect x="616" y="158" width="252" height="410" rx="14" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+  <rect x="616" y="158" width="252" height="52" rx="14" fill="#047857"/>
+  <rect x="616" y="194" width="252" height="16" fill="#047857"/>
+  <text x="636" y="182" fill="#a7f3d0" font-size="11" font-weight="700" letter-spacing="1">STRONG STEADY STATE</text>
+  <text x="636" y="200" fill="#f8fafc" font-size="16" font-weight="700">Stage 2: SDLC Fix PR</text>
+
+  <text x="636" y="242" fill="#34d399" font-size="12" font-weight="700">WHAT RUNS</text>
+  <text x="636" y="264" fill="#e2e8f0" font-size="13">Agent converts confirmed</text>
+  <text x="636" y="282" fill="#e2e8f0" font-size="13">code/config RCAs into a</text>
+  <text x="636" y="300" fill="#e2e8f0" font-size="13">fix PR + regression test</text>
+  <text x="636" y="318" fill="#e2e8f0" font-size="13">entering normal CI/CD.</text>
+  <text x="636" y="344" fill="#cbd5e1" font-size="12">• Closes Ops → SDLC loop</text>
+
+  <text x="636" y="388" fill="#fbbf24" font-size="12" font-weight="700">HUMAN ROLE</text>
+  <text x="636" y="410" fill="#e2e8f0" font-size="13">Reviews, approves, and</text>
+  <text x="636" y="428" fill="#e2e8f0" font-size="13">merges PR through CI/CD.</text>
+
+  <rect x="634" y="476" width="216" height="72" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+  <text x="742" y="502" fill="#a7f3d0" font-size="11" font-weight="700" text-anchor="middle">SAFETY BOUNDARY</text>
+  <text x="742" y="524" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">CI/CD + human gate</text>
+  <text x="742" y="540" fill="#a7f3d0" font-size="11" text-anchor="middle">Auditable Git history</text>
+
+  <line x1="868" y1="360" x2="892" y2="360" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrowWhite)"/>
+
+  <!-- Stage 3 -->
+  <rect x="896" y="158" width="248" height="410" rx="14" fill="#1e293b" stroke="#818cf8" stroke-width="1.5"/>
+  <rect x="896" y="158" width="248" height="52" rx="14" fill="#4f46e5"/>
+  <rect x="896" y="194" width="248" height="16" fill="#4f46e5"/>
+  <text x="916" y="182" fill="#c7d2fe" font-size="11" font-weight="700" letter-spacing="1">OPTIONAL ADVANCED</text>
+  <text x="916" y="200" fill="#f8fafc" font-size="16" font-weight="700">Stage 3: Bounded Ops</text>
+
+  <text x="916" y="242" fill="#a5b4fc" font-size="12" font-weight="700">WHAT RUNS</text>
+  <text x="916" y="264" fill="#e2e8f0" font-size="13">Auto-executes allowlisted,</text>
+  <text x="916" y="282" fill="#e2e8f0" font-size="13">reversible runbooks (retry,</text>
+  <text x="916" y="300" fill="#e2e8f0" font-size="13">circuit-breaker) and routes</text>
+  <text x="916" y="318" fill="#e2e8f0" font-size="13">code bugs to Stage 2 PRs.</text>
+  <text x="916" y="344" fill="#cbd5e1" font-size="12">• Strict blast-radius caps</text>
+
+  <text x="916" y="388" fill="#fbbf24" font-size="12" font-weight="700">HUMAN ROLE</text>
+  <text x="916" y="410" fill="#e2e8f0" font-size="13">Governs allowlist policy</text>
+  <text x="916" y="428" fill="#e2e8f0" font-size="13">and high-risk approvals.</text>
+
+  <rect x="914" y="476" width="212" height="72" rx="8" fill="#312e81" stroke="#818cf8" stroke-width="1"/>
+  <text x="1020" y="502" fill="#c7d2fe" font-size="11" font-weight="700" text-anchor="middle">SAFETY BOUNDARY</text>
+  <text x="1020" y="524" fill="#ffffff" font-size="13" font-weight="600" text-anchor="middle">Allowlist + audit log</text>
+  <text x="1020" y="540" fill="#c7d2fe" font-size="11" text-anchor="middle">Not a mandatory end-state</text>
+
+  <!-- Footer -->
+  <text x="56" y="612" fill="#cbd5e1" font-size="14" font-weight="600">More autonomy is not automatically more engineering maturity — match the stage to your governance and risk profile.</text>
+  <text x="56" y="646" fill="#64748b" font-size="12">Agent-Ready Engineering Series — Experiment 6 (Agentic TechOps)</text>
+</svg>
