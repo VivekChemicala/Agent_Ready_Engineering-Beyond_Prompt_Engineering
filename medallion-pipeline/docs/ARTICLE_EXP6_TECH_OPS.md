@@ -29,21 +29,12 @@ Existing observability platforms provide strong capabilities for telemetry colle
 
 ## Experiment 6 Architecture: Three Arms, Six Synthetic Incidents
 
-Building on the same Databricks medallion pipeline (`ingestion` -> `transformation` / `quarantine` -> `consumption`), I modeled six realistic operational incidents using structured synthetic telemetry (`metrics.json`, `logs.jsonl`, and `job_events.json`), with recent git/config diffs (`deploy_history.json`) supplied inside Arm C's Ops Context Pack:
+Building on the same Databricks medallion pipeline (`ingestion` -> `transformation` / `quarantine` -> `consumption`), I modeled six realistic operational incidents using structured synthetic telemetry (`metrics.json`, `logs.jsonl`, and `job_events.json`), with recent git/config diffs (`deploy_history.json`) supplied inside Arm C's Ops Context Pack.
 
-```text
-[Deterministic Telemetry & Shared SLO Detector]
-  metrics + structured logs + job events
-        |
-        v  (Deterministic SLO alert fires)
-  Arm A: Deterministic Scripts  -> Static anticipated-failure rules + runbook matcher (0 LLM calls)
-  Arm B: Basic Ops Agent        -> 5-node LangGraph agent (alert + raw metrics/logs/job events)
-  Arm C: Ops-Ready Agent        -> 5-node LangGraph agent (+ Ops Context Pack & deploy_history.json)
-```
-
-For Arms B and C, the five-node LangGraph Ops Agent runs:
-
-`detect_alert` -> `correlate_telemetry` -> `diagnose_rca` -> `route_remediation` -> `evaluate_and_report`
+When the shared deterministic SLO detector fires an alert, three arms run side by side:
+- **Arm A (Deterministic Scripts):** Static anticipated-failure rules and runbook matcher (`0` LLM calls).
+- **Arm B (Basic Ops Agent):** 5-node LangGraph agent given only the alert + raw metrics, logs, and job events.
+- **Arm C (Ops-Ready Agent):** Same 5-node LangGraph agent plus the **Ops Context Pack** and `deploy_history.json`.
 
 ![Agentic TechOps Architecture](images/visual1_architecture.png)
 
