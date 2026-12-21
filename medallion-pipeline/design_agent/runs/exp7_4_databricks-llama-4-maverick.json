@@ -1,0 +1,386 @@
+{
+  "stage": "exp7_4_closed_loop",
+  "model": "databricks-llama-4-maverick",
+  "samples_per_arm": 3,
+  "handwritten_baseline": {
+    "label": "handwritten-baseline",
+    "cases_generated": 6,
+    "clean_false_positives": 1,
+    "bugs_detected_count": 5,
+    "bugs_total": 6,
+    "bugs_detected": [
+      "BUG-1",
+      "BUG-2",
+      "BUG-4",
+      "BUG-5",
+      "BUG-6"
+    ],
+    "bug_details": {
+      "BUG-1": true,
+      "BUG-2": true,
+      "BUG-3": false,
+      "BUG-4": true,
+      "BUG-5": true,
+      "BUG-6": true
+    },
+    "retries": 0
+  },
+  "arm_summary": {
+    "Epic-Only": {
+      "samples": 3,
+      "avg_bugs_detected": 4.0,
+      "min_bugs_detected": 0,
+      "max_bugs_detected": 6,
+      "avg_false_positives": 0.0,
+      "per_sample_detected": [
+        6,
+        0,
+        6
+      ],
+      "per_sample_fp": [
+        0,
+        0,
+        0
+      ]
+    },
+    "Flat-Rules": {
+      "samples": 3,
+      "avg_bugs_detected": 6.0,
+      "min_bugs_detected": 6,
+      "max_bugs_detected": 6,
+      "avg_false_positives": 0.33,
+      "per_sample_detected": [
+        6,
+        6,
+        6
+      ],
+      "per_sample_fp": [
+        1,
+        0,
+        0
+      ]
+    },
+    "Design-Ready": {
+      "samples": 3,
+      "avg_bugs_detected": 5.33,
+      "min_bugs_detected": 5,
+      "max_bugs_detected": 6,
+      "avg_false_positives": 0.0,
+      "per_sample_detected": [
+        6,
+        5,
+        5
+      ],
+      "per_sample_fp": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "arm_runs": {
+    "Epic-Only": [
+      {
+        "arm": "Epic-Only",
+        "sample": 1,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_epic_only_s1.md",
+        "draft_telemetry": {
+          "latency_s": 18.231,
+          "input_tokens": 395,
+          "output_tokens": 824
+        },
+        "qa_score": {
+          "label": "Epic-Only-s1",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Epic-Only",
+        "sample": 2,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_epic_only_s2.md",
+        "draft_telemetry": {
+          "latency_s": 16.575,
+          "input_tokens": 395,
+          "output_tokens": 828
+        },
+        "qa_score": {
+          "label": "Epic-Only-s2",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 0,
+          "bugs_total": 6,
+          "bugs_detected": [],
+          "bug_details": {
+            "BUG-1": false,
+            "BUG-2": false,
+            "BUG-3": false,
+            "BUG-4": false,
+            "BUG-5": false,
+            "BUG-6": false
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Epic-Only",
+        "sample": 3,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_epic_only_s3.md",
+        "draft_telemetry": {
+          "latency_s": 18.844,
+          "input_tokens": 395,
+          "output_tokens": 810
+        },
+        "qa_score": {
+          "label": "Epic-Only-s3",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      }
+    ],
+    "Flat-Rules": [
+      {
+        "arm": "Flat-Rules",
+        "sample": 1,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_flat_rules_s1.md",
+        "draft_telemetry": {
+          "latency_s": 13.7,
+          "input_tokens": 1636,
+          "output_tokens": 901
+        },
+        "qa_score": {
+          "label": "Flat-Rules-s1",
+          "cases_generated": 6,
+          "clean_false_positives": 1,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Flat-Rules",
+        "sample": 2,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_flat_rules_s2.md",
+        "draft_telemetry": {
+          "latency_s": 11.935,
+          "input_tokens": 1636,
+          "output_tokens": 972
+        },
+        "qa_score": {
+          "label": "Flat-Rules-s2",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Flat-Rules",
+        "sample": 3,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_flat_rules_s3.md",
+        "draft_telemetry": {
+          "latency_s": 11.008,
+          "input_tokens": 1636,
+          "output_tokens": 906
+        },
+        "qa_score": {
+          "label": "Flat-Rules-s3",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      }
+    ],
+    "Design-Ready": [
+      {
+        "arm": "Design-Ready",
+        "sample": 1,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_design_ready_s1.md",
+        "draft_telemetry": {
+          "latency_s": 12.537,
+          "input_tokens": 2322,
+          "output_tokens": 1091
+        },
+        "qa_score": {
+          "label": "Design-Ready-s1",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 6,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-1",
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": true,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Design-Ready",
+        "sample": 2,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_design_ready_s2.md",
+        "draft_telemetry": {
+          "latency_s": 12.211,
+          "input_tokens": 2322,
+          "output_tokens": 1032
+        },
+        "qa_score": {
+          "label": "Design-Ready-s2",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 5,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": false,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      },
+      {
+        "arm": "Design-Ready",
+        "sample": 3,
+        "contract_path": "design_agent/runs/drafted_contracts/DATA_CONTRACT_design_ready_s3.md",
+        "draft_telemetry": {
+          "latency_s": 12.683,
+          "input_tokens": 2322,
+          "output_tokens": 981
+        },
+        "qa_score": {
+          "label": "Design-Ready-s3",
+          "cases_generated": 6,
+          "clean_false_positives": 0,
+          "bugs_detected_count": 5,
+          "bugs_total": 6,
+          "bugs_detected": [
+            "BUG-2",
+            "BUG-3",
+            "BUG-4",
+            "BUG-5",
+            "BUG-6"
+          ],
+          "bug_details": {
+            "BUG-1": false,
+            "BUG-2": true,
+            "BUG-3": true,
+            "BUG-4": true,
+            "BUG-5": true,
+            "BUG-6": true
+          },
+          "retries": 0
+        }
+      }
+    ]
+  }
+}

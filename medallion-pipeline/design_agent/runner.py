@@ -264,19 +264,40 @@ def run_7_4_closed_loop(
 
     def _score_contract(label: str, contract_text: str) -> dict[str, Any]:
         run_prefix = f"exp74-{re.sub(r'[^a-zA-Z0-9_-]+', '-', label.lower())}"
-        clean_state = qa_graph.invoke(
-            {
-                "arm": "agent_ready",
-                "target_mode": "local",
-                "model_name": model_name,
-                "run_prefix": f"{run_prefix}-clean",
-                "seeded_bug": None,
-                "code_context": code_context,
-                "contract_context": contract_text,
-                "skill_context": skill_context,
-                "started_at": time.monotonic(),
+        last_err: Exception | None = None
+        clean_state: dict[str, Any] | None = None
+        retries = 0
+        for attempt in range(3):
+            try:
+                clean_state = qa_graph.invoke(
+                    {
+                        "arm": "agent_ready",
+                        "target_mode": "local",
+                        "model_name": model_name,
+                        "run_prefix": f"{run_prefix}-clean",
+                        "seeded_bug": None,
+                        "code_context": code_context,
+                        "contract_context": contract_text,
+                        "skill_context": skill_context,
+                        "started_at": time.monotonic(),
+                    }
+                )
+                break
+            except Exception as exc:  # noqa: BLE001
+                last_err = exc
+                retries += 1
+        if clean_state is None:
+            return {
+                "label": label,
+                "cases_generated": 0,
+                "clean_false_positives": 0,
+                "bugs_detected_count": 0,
+                "bugs_total": len(SEEDED_BUGS),
+                "bugs_detected": [],
+                "bug_details": {b.bug_id: False for b in SEEDED_BUGS},
+                "qa_error": f"{type(last_err).__name__}: {last_err}",
+                "retries": retries,
             }
-        )
         generated_cases = clean_state["test_cases"]
         clean_report = clean_state["report"]
         false_positives = clean_report["tests_failed"]
@@ -322,6 +343,7 @@ def run_7_4_closed_loop(
             "bugs_total": len(SEEDED_BUGS),
             "bugs_detected": bugs_detected,
             "bug_details": bug_details,
+            "retries": retries,
         }
 
     # 1. Fresh same-session rerun of hand-written DATA_CONTRACT.md baseline
