@@ -311,7 +311,7 @@ def evaluate_design(
             continue
         if nfr.source == "open_question":
             continue
-        nums = _extract_numeric_tokens(nfr.value)
+        nums = _extract_numeric_tokens(str(nfr.value or ""))
         for num in nums:
             if num not in allowed_nums:
                 invented_details.append(f"{nfr.metric}={nfr.value} (source={nfr.source})")

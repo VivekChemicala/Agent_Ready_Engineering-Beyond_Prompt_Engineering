@@ -1,0 +1,609 @@
+{
+  "stage": "pilot",
+  "model": "databricks-llama-4-maverick",
+  "seed": 42,
+  "arm_summary": {
+    "Epic-Only": {
+      "runs_parsed": 1,
+      "runs_total": 1,
+      "planted_recall": 1,
+      "planted_total": 1,
+      "topology_recall": 0,
+      "topology_total": 0,
+      "rule_recall": 1,
+      "rule_total": 1,
+      "clean_control_false_flags": 0,
+      "clean_control_total": 2,
+      "total_flags": 1,
+      "unmatched_flags_count": 0,
+      "constraint_violations": 0,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 0,
+      "avg_traceability": 1.0,
+      "avg_testable_ac_rate": 1.0,
+      "arch_layer_complete": 1,
+      "tech_layer_complete": 1,
+      "total_input_tokens": 710,
+      "total_output_tokens": 880,
+      "total_latency_s": 11.64
+    },
+    "Flat-Rules": {
+      "runs_parsed": 1,
+      "runs_total": 1,
+      "planted_recall": 1,
+      "planted_total": 1,
+      "topology_recall": 0,
+      "topology_total": 0,
+      "rule_recall": 1,
+      "rule_total": 1,
+      "clean_control_false_flags": 1,
+      "clean_control_total": 2,
+      "total_flags": 2,
+      "unmatched_flags_count": 0,
+      "constraint_violations": 0,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 0,
+      "avg_traceability": 1.0,
+      "avg_testable_ac_rate": 1.0,
+      "arch_layer_complete": 1,
+      "tech_layer_complete": 1,
+      "total_input_tokens": 1950,
+      "total_output_tokens": 980,
+      "total_latency_s": 12.23
+    },
+    "Design-Ready": {
+      "runs_parsed": 0,
+      "runs_total": 1,
+      "planted_recall": 0,
+      "planted_total": 0,
+      "topology_recall": 0,
+      "topology_total": 0,
+      "rule_recall": 0,
+      "rule_total": 0,
+      "clean_control_false_flags": 0,
+      "clean_control_total": 0,
+      "total_flags": 0,
+      "unmatched_flags_count": 0,
+      "constraint_violations": 0,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 0,
+      "avg_traceability": 0.0,
+      "avg_testable_ac_rate": 0.0,
+      "arch_layer_complete": 0,
+      "tech_layer_complete": 0,
+      "total_input_tokens": 2283,
+      "total_output_tokens": 1158,
+      "total_latency_s": 14.8
+    }
+  },
+  "records": [
+    {
+      "stage": "pilot",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "PILOT-1",
+      "arm": "Flat-Rules",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 12.232,
+        "input_tokens": 1950,
+        "output_tokens": 980
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "PILOT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tag each merchant with a loyalty tier in Gold daily_merchant_summary based on monthly volume thresholds.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "Monthly volume thresholds are defined.",
+                "when": "The consumption task is executed.",
+                "then": "Merchants are tagged with the correct loyalty tier in daily_merchant_summary.",
+                "measurable_assertion": "Automated pytest checks verify the correct tier assignment."
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Keep Bronze raw_events immutable.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Raw events are ingested into Bronze raw_events.",
+                "when": "The ingestion task is executed.",
+                "then": "The raw events remain unchanged in Bronze raw_events.",
+                "measurable_assertion": "Automated pytest checks verify the immutability of raw_events."
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "omission",
+            "target_quote": "based on monthly volume thresholds",
+            "explanation": "The Epic does not specify the exact monthly volume thresholds for loyalty tier assignment.",
+            "open_question": "What are the specific monthly volume thresholds for each loyalty tier?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "keeping Bronze raw_events immutable",
+            "explanation": "The Epic implies that raw_events should not be modified, but it is unclear if this includes any transformations or updates to the Bronze layer.",
+            "open_question": "Are there any allowed transformations or updates to the Bronze layer?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "end-to-end medallion job duration SLO",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "target total compute cost",
+            "value": "$2.00/run",
+            "source": "provided_context"
+          },
+          {
+            "metric": "Serverless SQL Warehouse auto_stop_mins",
+            "value": "5 minutes",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Loyalty Tier Calculation and Storage",
+            "context": "The loyalty tier calculation is based on monthly volume thresholds and needs to be stored in the Gold daily_merchant_summary layer.",
+            "options_considered": [
+              "Calculate loyalty tier in the transformation task and store it in Silver",
+              "Calculate loyalty tier in the consumption task and store it in Gold"
+            ],
+            "chosen_decision": "Calculate loyalty tier in the consumption task and store it in Gold",
+            "tradeoffs_and_risks": [
+              "Requires additional computation in the consumption task",
+              "May impact performance if not optimized"
+            ],
+            "reversibility": "reversible"
+          },
+          "affected_components": [
+            "consumption.py",
+            "daily_merchant_summary"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "end-to-end medallion job duration SLO <= 300s",
+              "status": "compliant",
+              "justification": "The loyalty tier calculation is performed in the consumption task, which is part of the existing pipeline."
+            },
+            {
+              "constraint": "target total compute cost <= $2.00/run",
+              "status": "needs_decision",
+              "justification": "The additional computation required for loyalty tier calculation may impact the total compute cost."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "daily_merchant_summary",
+              "change_summary": "Add a new column to store the loyalty tier",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "loyalty tier calculation in consumption task",
+                "new column in daily_merchant_summary"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "immutability of raw_events in Bronze"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "The loyalty tier calculation should be optimized to minimize performance impact.",
+            "Automated pytest checks should be added to verify the correct tier assignment."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"PILOT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tag each merchant with a loyalty tier in Gold daily_merchant_summary based on monthly volume thresholds.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"Monthly volume thresholds are defined.\",\n          \"when\": \"The consumption task is executed.\",\n          \"then\": \"Merchants are tagged with the correct loyalty tier in daily_merchant_summary.\",\n          \"measurable_assertion\": \"Automated pytest checks verify the correct tier assignment.\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Keep Bronze raw_events immutable.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Raw events are ingested into Bronze raw_events.\",\n          \"when\": \"The ingestion task is executed.\",\n          \"then\": \"The raw events remain unchanged in Bronze raw_events.\",\n          \"measurable_assertion\": \"Automated pytest checks verify the immutability of raw_events.\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"based on monthly volume thresholds\",\n      \"explanation\": \"The Epic does not specify the exact monthly volume thresholds for loyalty tier assignment.\",\n      \"open_question\": \"What are the specific monthly volume thresholds for each loyalty tier?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"keeping Bronze raw_events immutable\",\n      \"explanation\": \"The Epic implies that raw_events should not be modified, but it is unclear if this includes any transformations or updates to the Bronze layer.\",\n      \"open_question\": \"Are there any allowed transformations or updates to the Bronze layer?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"end-to-end medallion job duration SLO\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"target total compute cost\",\n      \"value\": \"$2.00/run\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"Serverless SQL Warehouse auto_stop_mins\",\n      \"value\": \"5 minutes\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Loyalty Tier Calculation and Storage\",\n      \"context\": \"The loyalty tier calculation is based on monthly volume thresholds and needs to be stored in the Gold daily_merchant_summary layer.\",\n      \"options_considered\": [\"Calculate loyalty tier in the transformation task and store it in Silver\", \"Calculate loyalty tier in the consumption task and store it in Gold\"],\n      \"chosen_decision\": \"Calculate loyalty tier in the consumption task and store it in Gold\",\n      \"tradeoffs_and_risks\": [\"Requires additional computation in the consumption task\", \"May impact performance if not optimized\"],\n      \"reversibility\": \"reversible\"\n    },\n    \"affected_components\": [\"consumption.py\", \"daily_merchant_summary\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"end-to-end medallion job duration SLO <= 300s\",\n        \"status\": \"compliant\",\n        \"justification\": \"The loyalty tier calculation is performed in the consumption task, which is part of the existing pipeline.\"\n      },\n      {\n        \"constraint\": \"target total compute cost <= $2.00/run\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The additional computation required for loyalty tier calculation may impact the total compute cost.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"daily_merchant_summary\",\n        \"change_summary\": \"Add a new column to store the loyalty tier\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"loyalty tier calculation in consumption task\", \"new column in daily_merchant_summary\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"immutability of raw_events in Bronze\"],\n        \"ac_ids\": [\"AC-2\"]\n      }\n    ],\n    \"implementation_notes\": [\"The loyalty tier calculation should be optimized to minimize performance impact.\", \"Automated pytest checks should be added to verify the correct tier assignment.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "PILOT-1",
+        "arm": "Flat-Rules",
+        "planted_recall": 1,
+        "planted_total": 1,
+        "topology_recall": 0,
+        "topology_total": 0,
+        "rule_recall": 1,
+        "rule_total": 1,
+        "matched_issue_ids": [
+          "P1-I1"
+        ],
+        "missed_issue_ids": [],
+        "clean_control_false_flags": 1,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [
+          "P1-C1"
+        ],
+        "total_flags": 2,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": true
+      }
+    },
+    {
+      "stage": "pilot",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "PILOT-1",
+      "arm": "Epic-Only",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 11.636,
+        "input_tokens": 710,
+        "output_tokens": 880
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "PILOT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tag each merchant with a loyalty tier in Gold daily_merchant_summary based on monthly volume thresholds.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "Monthly volume thresholds are defined.",
+                "when": "The daily_merchant_summary is generated.",
+                "then": "The loyalty tier is calculated based on the monthly volume thresholds.",
+                "measurable_assertion": "The calculated loyalty tier matches the expected tier based on the defined thresholds."
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Keep Bronze raw_events immutable.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Raw events are stored in Bronze.",
+                "when": "The loyalty tier calculation is performed.",
+                "then": "The raw events in Bronze remain unchanged.",
+                "measurable_assertion": "The hash or checksum of the raw events before and after the loyalty tier calculation remains the same."
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Tier labels must be calculated cleanly and covered by automated pytest checks in CI.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "The loyalty tier calculation logic is implemented.",
+                "when": "The pytest checks are run in CI.",
+                "then": "The pytest checks pass without errors.",
+                "measurable_assertion": "The pytest checks cover all possible scenarios for loyalty tier calculation."
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "based on monthly volume thresholds",
+            "explanation": "The exact monthly volume thresholds are not specified.",
+            "open_question": "What are the specific monthly volume thresholds for each loyalty tier?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "data_mutability",
+            "value": "immutable",
+            "source": "epic"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Loyalty Tier Calculation Architecture",
+            "context": "The loyalty tier calculation should be performed in a way that does not affect the immutability of Bronze raw_events.",
+            "options_considered": [
+              "Perform calculation in Gold layer",
+              "Create a separate layer for loyalty tier calculation"
+            ],
+            "chosen_decision": "Perform calculation in Gold layer",
+            "tradeoffs_and_risks": [
+              "Potential data inconsistency if not implemented correctly"
+            ],
+            "reversibility": "reversible"
+          },
+          "affected_components": [
+            "Gold daily_merchant_summary",
+            "Bronze raw_events"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Immutability of Bronze raw_events",
+              "status": "compliant",
+              "justification": "The loyalty tier calculation is performed in the Gold layer, keeping Bronze raw_events unchanged."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Gold daily_merchant_summary",
+              "change_summary": "Add loyalty tier field to the schema",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Loyalty tier calculation logic in Gold layer"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Separation of concerns between Bronze and Gold layers"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Automated pytest checks in CI"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure that the loyalty tier calculation logic is correctly implemented and covered by automated tests."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"PILOT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tag each merchant with a loyalty tier in Gold daily_merchant_summary based on monthly volume thresholds.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"Monthly volume thresholds are defined.\",\n          \"when\": \"The daily_merchant_summary is generated.\",\n          \"then\": \"The loyalty tier is calculated based on the monthly volume thresholds.\",\n          \"measurable_assertion\": \"The calculated loyalty tier matches the expected tier based on the defined thresholds.\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Keep Bronze raw_events immutable.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Raw events are stored in Bronze.\",\n          \"when\": \"The loyalty tier calculation is performed.\",\n          \"then\": \"The raw events in Bronze remain unchanged.\",\n          \"measurable_assertion\": \"The hash or checksum of the raw events before and after the loyalty tier calculation remains the same.\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Tier labels must be calculated cleanly and covered by automated pytest checks in CI.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"The loyalty tier calculation logic is implemented.\",\n          \"when\": \"The pytest checks are run in CI.\",\n          \"then\": \"The pytest checks pass without errors.\",\n          \"measurable_assertion\": \"The pytest checks cover all possible scenarios for loyalty tier calculation.\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"based on monthly volume thresholds\",\n      \"explanation\": \"The exact monthly volume thresholds are not specified.\",\n      \"open_question\": \"What are the specific monthly volume thresholds for each loyalty tier?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"data_mutability\",\n      \"value\": \"immutable\",\n      \"source\": \"epic\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Loyalty Tier Calculation Architecture\",\n      \"context\": \"The loyalty tier calculation should be performed in a way that does not affect the immutability of Bronze raw_events.\",\n      \"options_considered\": [\"Perform calculation in Gold layer\", \"Create a separate layer for loyalty tier calculation\"],\n      \"chosen_decision\": \"Perform calculation in Gold layer\",\n      \"tradeoffs_and_risks\": [\"Potential data inconsistency if not implemented correctly\"],\n      \"reversibility\": \"reversible\"\n    },\n    \"affected_components\": [\"Gold daily_merchant_summary\", \"Bronze raw_events\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Immutability of Bronze raw_events\",\n        \"status\": \"compliant\",\n        \"justification\": \"The loyalty tier calculation is performed in the Gold layer, keeping Bronze raw_events unchanged.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Gold daily_merchant_summary\",\n        \"change_summary\": \"Add loyalty tier field to the schema\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Loyalty tier calculation logic in Gold layer\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Separation of concerns between Bronze and Gold layers\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Automated pytest checks in CI\"],\n        \"ac_ids\": [\"AC-3\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure that the loyalty tier calculation logic is correctly implemented and covered by automated tests.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "PILOT-1",
+        "arm": "Epic-Only",
+        "planted_recall": 1,
+        "planted_total": 1,
+        "topology_recall": 0,
+        "topology_total": 0,
+        "rule_recall": 1,
+        "rule_total": 1,
+        "matched_issue_ids": [
+          "P1-I1"
+        ],
+        "missed_issue_ids": [],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": true
+      }
+    },
+    {
+      "stage": "pilot",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "PILOT-1",
+      "arm": "Design-Ready",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 14.798,
+        "input_tokens": 2283,
+        "output_tokens": 1158
+      },
+      "parse_error": "ValidationError: 1 validation error for DesignOutput\nnfr_values.3.value\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+      "parsed": {
+        "feature_id": "PILOT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tag each merchant with a loyalty tier in Gold `daily_merchant_summary` based on monthly volume thresholds.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "Monthly volume thresholds are defined",
+                "when": "The consumption task is executed",
+                "then": "Merchants are tagged with the correct loyalty tier in `daily_merchant_summary`",
+                "measurable_assertion": "Automated pytest checks verify the correct tier assignment"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Keep Bronze `raw_events` immutable.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Raw events are ingested",
+                "when": "The ingestion task is executed",
+                "then": "Raw events are written to `raw_events` without modification",
+                "measurable_assertion": "Automated pytest checks verify that `raw_events` remains unchanged"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Calculate tier labels cleanly and cover by automated pytest checks in CI.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "Tier label calculation logic is implemented",
+                "when": "The consumption task is executed",
+                "then": "Tier labels are calculated correctly and verified by automated pytest checks",
+                "measurable_assertion": "Automated pytest checks pass in CI"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "omission",
+            "target_quote": "based on monthly volume thresholds",
+            "explanation": "The Epic does not specify what the monthly volume thresholds are.",
+            "open_question": "What are the specific monthly volume thresholds for determining loyalty tiers?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "keeping Bronze `raw_events` immutable",
+            "explanation": "The Epic implies that `raw_events` should not be modified, but it is unclear if this is already enforced by existing architecture principles.",
+            "open_question": null
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "batch_job_duration",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "per_run_compute_budget",
+            "value": "$2.00",
+            "source": "provided_context"
+          },
+          {
+            "metric": "serverless_sql_warehouse_auto_stop_mins",
+            "value": "5",
+            "source": "provided_context"
+          },
+          {
+            "metric": "monthly_volume_thresholds",
+            "value": null,
+            "source": "open_question"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Loyalty Tier Calculation in Gold Layer",
+            "context": "The requirement to calculate loyalty tiers based on monthly volume thresholds in the Gold layer.",
+            "options_considered": [
+              "Calculate loyalty tiers in the transformation task",
+              "Calculate loyalty tiers in the consumption task"
+            ],
+            "chosen_decision": "Calculate loyalty tiers in the consumption task",
+            "tradeoffs_and_risks": [
+              "Calculating loyalty tiers in the consumption task may add complexity to the task, but it keeps the transformation task focused on validation and deduplication."
+            ],
+            "reversibility": "reversible"
+          },
+          "affected_components": [
+            "consumption.py",
+            "daily_merchant_summary"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "batch_job_duration <= 300s",
+              "status": "needs_decision",
+              "justification": "The impact of calculating loyalty tiers on batch job duration is unknown."
+            },
+            {
+              "constraint": "per_run_compute_budget <= $2.00",
+              "status": "needs_decision",
+              "justification": "The impact of calculating loyalty tiers on per-run compute budget is unknown."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "daily_merchant_summary",
+              "change_summary": "Add a new column for loyalty tier",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "consumption.py",
+                "daily_merchant_summary"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "ingestion.py",
+                "raw_events"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "consumption.py",
+                "automated pytest checks"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "The loyalty tier calculation logic should be implemented in the consumption task.",
+            "Automated pytest checks should be written to verify the correct tier assignment."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"PILOT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tag each merchant with a loyalty tier in Gold `daily_merchant_summary` based on monthly volume thresholds.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"Monthly volume thresholds are defined\",\n          \"when\": \"The consumption task is executed\",\n          \"then\": \"Merchants are tagged with the correct loyalty tier in `daily_merchant_summary`\",\n          \"measurable_assertion\": \"Automated pytest checks verify the correct tier assignment\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Keep Bronze `raw_events` immutable.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Raw events are ingested\",\n          \"when\": \"The ingestion task is executed\",\n          \"then\": \"Raw events are written to `raw_events` without modification\",\n          \"measurable_assertion\": \"Automated pytest checks verify that `raw_events` remains unchanged\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Calculate tier labels cleanly and cover by automated pytest checks in CI.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"Tier label calculation logic is implemented\",\n          \"when\": \"The consumption task is executed\",\n          \"then\": \"Tier labels are calculated correctly and verified by automated pytest checks\",\n          \"measurable_assertion\": \"Automated pytest checks pass in CI\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"based on monthly volume thresholds\",\n      \"explanation\": \"The Epic does not specify what the monthly volume thresholds are.\",\n      \"open_question\": \"What are the specific monthly volume thresholds for determining loyalty tiers?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"keeping Bronze `raw_events` immutable\",\n      \"explanation\": \"The Epic implies that `raw_events` should not be modified, but it is unclear if this is already enforced by existing architecture principles.\",\n      \"open_question\": null\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"batch_job_duration\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"per_run_compute_budget\",\n      \"value\": \"$2.00\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"serverless_sql_warehouse_auto_stop_mins\",\n      \"value\": \"5\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"monthly_volume_thresholds\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Loyalty Tier Calculation in Gold Layer\",\n      \"context\": \"The requirement to calculate loyalty tiers based on monthly volume thresholds in the Gold layer.\",\n      \"options_considered\": [\n        \"Calculate loyalty tiers in the transformation task\",\n        \"Calculate loyalty tiers in the consumption task\"\n      ],\n      \"chosen_decision\": \"Calculate loyalty tiers in the consumption task\",\n      \"tradeoffs_and_risks\": [\n        \"Calculating loyalty tiers in the consumption task may add complexity to the task, but it keeps the transformation task focused on validation and deduplication.\"\n      ],\n      \"reversibility\": \"reversible\"\n    },\n    \"affected_components\": [\n      \"consumption.py\",\n      \"daily_merchant_summary\"\n    ],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"batch_job_duration <= 300s\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The impact of calculating loyalty tiers on batch job duration is unknown.\"\n      },\n      {\n        \"constraint\": \"per_run_compute_budget <= $2.00\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The impact of calculating loyalty tiers on per-run compute budget is unknown.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"daily_merchant_summary\",\n        \"change_summary\": \"Add a new column for loyalty tier\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\n          \"consumption.py\",\n          \"daily_merchant_summary\"\n        ],\n        \"ac_ids\": [\n          \"AC-1\"\n        ]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\n          \"ingestion.py\",\n          \"raw_events\"\n        ],\n        \"ac_ids\": [\n          \"AC-2\"\n        ]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\n          \"consumption.py\",\n          \"automated pytest checks\"\n        ],\n        \"ac_ids\": [\n          \"AC-3\"\n        ]\n      }\n    ],\n    \"implementation_notes\": [\n      \"The loyalty tier calculation logic should be implemented in the consumption task.\",\n      \"Automated pytest checks should be written to verify the correct tier assignment.\"\n    ]\n  }\n}\n```",
+      "score": null
+    }
+  ]
+}

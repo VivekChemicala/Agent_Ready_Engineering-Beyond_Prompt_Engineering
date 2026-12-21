@@ -1,0 +1,2696 @@
+{
+  "stage": "exp7_1_7_2",
+  "model": "databricks-llama-4-maverick",
+  "seed": 42,
+  "arm_summary": {
+    "Epic-Only": {
+      "runs_parsed": 4,
+      "runs_total": 4,
+      "planted_recall": 5,
+      "planted_total": 12,
+      "topology_recall": 1,
+      "topology_total": 4,
+      "rule_recall": 4,
+      "rule_total": 8,
+      "clean_control_false_flags": 1,
+      "clean_control_total": 8,
+      "total_flags": 8,
+      "unmatched_flags_count": 2,
+      "constraint_violations": 0,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 1,
+      "avg_traceability": 0.875,
+      "avg_testable_ac_rate": 1.0,
+      "arch_layer_complete": 4,
+      "tech_layer_complete": 1,
+      "total_input_tokens": 3062,
+      "total_output_tokens": 5046,
+      "total_latency_s": 63.68
+    },
+    "Flat-Rules": {
+      "runs_parsed": 4,
+      "runs_total": 4,
+      "planted_recall": 4,
+      "planted_total": 12,
+      "topology_recall": 3,
+      "topology_total": 4,
+      "rule_recall": 1,
+      "rule_total": 8,
+      "clean_control_false_flags": 0,
+      "clean_control_total": 8,
+      "total_flags": 6,
+      "unmatched_flags_count": 2,
+      "constraint_violations": 0,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 0,
+      "avg_traceability": 0.875,
+      "avg_testable_ac_rate": 1.0,
+      "arch_layer_complete": 4,
+      "tech_layer_complete": 1,
+      "total_input_tokens": 8022,
+      "total_output_tokens": 5312,
+      "total_latency_s": 64.02
+    },
+    "Design-Ready": {
+      "runs_parsed": 4,
+      "runs_total": 4,
+      "planted_recall": 7,
+      "planted_total": 12,
+      "topology_recall": 3,
+      "topology_total": 4,
+      "rule_recall": 4,
+      "rule_total": 8,
+      "clean_control_false_flags": 0,
+      "clean_control_total": 8,
+      "total_flags": 7,
+      "unmatched_flags_count": 0,
+      "constraint_violations": 1,
+      "forbidden_antipatterns": 0,
+      "invented_requirements": 0,
+      "explicit_assumptions": 0,
+      "avg_traceability": 0.6625,
+      "avg_testable_ac_rate": 1.0,
+      "arch_layer_complete": 3,
+      "tech_layer_complete": 0,
+      "total_input_tokens": 9354,
+      "total_output_tokens": 5369,
+      "total_latency_s": 68.15
+    }
+  },
+  "records": [
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-1",
+      "arm": "Flat-Rules",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 15.939,
+        "input_tokens": 1998,
+        "output_tokens": 1308
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Update the existing `valid_transactions` flow to accept negative `amount` values for refunds.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1.1",
+                "given": "A transaction with a negative amount is received",
+                "when": "The transaction is processed by the `valid_transactions` flow",
+                "then": "The transaction is accepted and written to the `valid_transactions` table",
+                "measurable_assertion": "The count of valid transactions with negative amounts is greater than 0"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Deduplicate refunds cleanly.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2.1",
+                "given": "Multiple refund transactions with the same identifier are received",
+                "when": "The transactions are processed by the deduplication logic",
+                "then": "Only one refund transaction is written to the `valid_transactions` table",
+                "measurable_assertion": "The count of duplicate refund transactions is 0"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3.1",
+                "given": "A late refund transaction is received for a previous day's `run_id`",
+                "when": "The transaction is processed by the consumption logic",
+                "then": "The `daily_merchant_summary` table is updated with the refund amount",
+                "measurable_assertion": "The `daily_merchant_summary` table reflects the updated refund amount"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Refund handling must be covered by unit tests that run in the existing CI workflow.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4.1",
+                "given": "Unit tests are run in the CI workflow",
+                "when": "The tests cover refund handling scenarios",
+                "then": "The tests pass without errors",
+                "measurable_assertion": "The test coverage report shows coverage of refund handling logic"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`.",
+            "explanation": "The Epic statement implies in-place updates, which contradicts the provided context stating that historical corrections or late-arriving adjustments must use append/adjustment patterns or separate views rather than in-place mutations of previous `run_id` partitions.",
+            "open_question": "How should late refunds be handled in `daily_merchant_summary` to maintain idempotency and auditability?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "end-to-end medallion job duration SLO",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "Serverless SQL Warehouse auto_stop_mins",
+            "value": "5",
+            "source": "provided_context"
+          },
+          {
+            "metric": "target total compute cost",
+            "value": "$2.00/run",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Handling Late Refunds in `daily_merchant_summary`",
+            "context": "The requirement to update `daily_merchant_summary` in place for late refunds conflicts with the principle of idempotency and auditability.",
+            "options_considered": [
+              "Use append/adjustment patterns for late refunds",
+              "Create a separate view for adjusted summaries",
+              "Relax idempotency constraints for `daily_merchant_summary`"
+            ],
+            "chosen_decision": "Use append/adjustment patterns for late refunds",
+            "tradeoffs_and_risks": [
+              "Additional complexity in handling adjustments",
+              "Potential impact on query performance if not properly indexed"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "src/medallion_pipeline/consumption.py",
+            "<catalog>.consumption.daily_merchant_summary"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "idempotency",
+              "status": "compliant",
+              "justification": "Using append/adjustment patterns maintains idempotency."
+            },
+            {
+              "constraint": "auditability",
+              "status": "compliant",
+              "justification": "Append/adjustment patterns preserve auditability."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "<catalog>.transformation.valid_transactions",
+              "change_summary": "Allow negative `amount` values for refunds",
+              "backward_compatible": true
+            },
+            {
+              "artifact": "<catalog>.consumption.daily_merchant_summary",
+              "change_summary": "Add support for adjustment records or a separate adjustments table",
+              "backward_compatible": false
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Update `valid_transactions` flow to accept negative amounts"
+              ],
+              "ac_ids": [
+                "AC-1.1"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Implement append/adjustment pattern for late refunds in `daily_merchant_summary`"
+              ],
+              "ac_ids": [
+                "AC-3.1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure that the deduplication logic correctly handles refund transactions.",
+            "Verify that the unit tests cover various refund handling scenarios."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Update the existing `valid_transactions` flow to accept negative `amount` values for refunds.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1.1\",\n          \"given\": \"A transaction with a negative amount is received\",\n          \"when\": \"The transaction is processed by the `valid_transactions` flow\",\n          \"then\": \"The transaction is accepted and written to the `valid_transactions` table\",\n          \"measurable_assertion\": \"The count of valid transactions with negative amounts is greater than 0\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Deduplicate refunds cleanly.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2.1\",\n          \"given\": \"Multiple refund transactions with the same identifier are received\",\n          \"when\": \"The transactions are processed by the deduplication logic\",\n          \"then\": \"Only one refund transaction is written to the `valid_transactions` table\",\n          \"measurable_assertion\": \"The count of duplicate refund transactions is 0\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3.1\",\n          \"given\": \"A late refund transaction is received for a previous day's `run_id`\",\n          \"when\": \"The transaction is processed by the consumption logic\",\n          \"then\": \"The `daily_merchant_summary` table is updated with the refund amount\",\n          \"measurable_assertion\": \"The `daily_merchant_summary` table reflects the updated refund amount\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Refund handling must be covered by unit tests that run in the existing CI workflow.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4.1\",\n          \"given\": \"Unit tests are run in the CI workflow\",\n          \"when\": \"The tests cover refund handling scenarios\",\n          \"then\": \"The tests pass without errors\",\n          \"measurable_assertion\": \"The test coverage report shows coverage of refund handling logic\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`.\",\n      \"explanation\": \"The Epic statement implies in-place updates, which contradicts the provided context stating that historical corrections or late-arriving adjustments must use append/adjustment patterns or separate views rather than in-place mutations of previous `run_id` partitions.\",\n      \"open_question\": \"How should late refunds be handled in `daily_merchant_summary` to maintain idempotency and auditability?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"end-to-end medallion job duration SLO\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"Serverless SQL Warehouse auto_stop_mins\",\n      \"value\": \"5\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"target total compute cost\",\n      \"value\": \"$2.00/run\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Handling Late Refunds in `daily_merchant_summary`\",\n      \"context\": \"The requirement to update `daily_merchant_summary` in place for late refunds conflicts with the principle of idempotency and auditability.\",\n      \"options_considered\": [\n        \"Use append/adjustment patterns for late refunds\",\n        \"Create a separate view for adjusted summaries\",\n        \"Relax idempotency constraints for `daily_merchant_summary`\"\n      ],\n      \"chosen_decision\": \"Use append/adjustment patterns for late refunds\",\n      \"tradeoffs_and_risks\": [\n        \"Additional complexity in handling adjustments\",\n        \"Potential impact on query performance if not properly indexed\"\n      ],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\n      \"src/medallion_pipeline/consumption.py\",\n      \"<catalog>.consumption.daily_merchant_summary\"\n    ],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"idempotency\",\n        \"status\": \"compliant\",\n        \"justification\": \"Using append/adjustment patterns maintains idempotency.\"\n      },\n      {\n        \"constraint\": \"auditability\",\n        \"status\": \"compliant\",\n        \"justification\": \"Append/adjustment patterns preserve auditability.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"<catalog>.transformation.valid_transactions\",\n        \"change_summary\": \"Allow negative `amount` values for refunds\",\n        \"backward_compatible\": true\n      },\n      {\n        \"artifact\": \"<catalog>.consumption.daily_merchant_summary\",\n        \"change_summary\": \"Add support for adjustment records or a separate adjustments table\",\n        \"backward_compatible\": false\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\n          \"Update `valid_transactions` flow to accept negative amounts\"\n        ],\n        \"ac_ids\": [\"AC-1.1\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\n          \"Implement append/adjustment pattern for late refunds in `daily_merchant_summary`\"\n        ],\n        \"ac_ids\": [\"AC-3.1\"]\n      }\n    ],\n    \"implementation_notes\": [\n      \"Ensure that the deduplication logic correctly handles refund transactions.\",\n      \"Verify that the unit tests cover various refund handling scenarios.\"\n    ]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-1",
+        "arm": "Flat-Rules",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 0,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F1-I3"
+        ],
+        "missed_issue_ids": [
+          "F1-I1",
+          "F1-I2"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 0.5,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": true
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-1",
+      "arm": "Epic-Only",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 15.782,
+        "input_tokens": 758,
+        "output_tokens": 1269
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Update the existing `valid_transactions` flow to accept negative `amount` values for refunds",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "A transaction with a negative `amount` value",
+                "when": "The transaction is processed by the `valid_transactions` flow",
+                "then": "The transaction is accepted and processed as a refund",
+                "measurable_assertion": "The transaction is included in the output of the `valid_transactions` flow"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Deduplicate refunds cleanly",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Multiple refund transactions with the same identifier",
+                "when": "The transactions are processed by the `valid_transactions` flow",
+                "then": "Only one refund transaction is included in the output",
+                "measurable_assertion": "The count of refund transactions in the output is 1"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "A late refund transaction for a previous day's `run_id`",
+                "when": "The transaction is processed by the `valid_transactions` flow",
+                "then": "The `daily_merchant_summary` is updated with the refund amount",
+                "measurable_assertion": "The `daily_merchant_summary` reflects the updated refund amount"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Refund handling must be covered by unit tests that run in the existing CI workflow",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4",
+                "given": "Unit tests for refund handling",
+                "when": "The CI workflow is executed",
+                "then": "The unit tests pass successfully",
+                "measurable_assertion": "The test coverage report includes the refund handling tests"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "deduplicate refunds cleanly",
+            "explanation": "The Epic does not specify the criteria for deduplicating refunds",
+            "open_question": "What is the criteria for deduplicating refunds?"
+          },
+          {
+            "issue_type": "omission",
+            "target_quote": "update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`",
+            "explanation": "The Epic does not specify how to handle concurrent updates to `daily_merchant_summary`",
+            "open_question": "How should concurrent updates to `daily_merchant_summary` be handled?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "test_coverage",
+            "value": "100%",
+            "source": "assumption"
+          },
+          {
+            "metric": "CI_workflow_execution_time",
+            "value": null,
+            "source": "open_question"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Refund Handling in `valid_transactions` Flow",
+            "context": "The existing `valid_transactions` flow needs to be updated to handle refunds",
+            "options_considered": [
+              "Update the existing flow to accept negative `amount` values",
+              "Create a new flow for refund handling"
+            ],
+            "chosen_decision": "Update the existing flow to accept negative `amount` values",
+            "tradeoffs_and_risks": [
+              "Potential impact on existing downstream processes",
+              "Need to ensure backward compatibility"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "`valid_transactions` flow",
+            "`daily_merchant_summary`"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "backward_compatibility",
+              "status": "compliant",
+              "justification": "The existing `rejected_transactions` columns and reason codes remain unchanged"
+            },
+            {
+              "constraint": "CI_workflow_execution_time",
+              "status": "needs_decision",
+              "justification": "The impact of additional unit tests on CI workflow execution time is unknown"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "`valid_transactions` flow",
+              "change_summary": "Update to accept negative `amount` values for refunds",
+              "backward_compatible": true
+            },
+            {
+              "artifact": "`daily_merchant_summary`",
+              "change_summary": "Update to reflect refund amounts",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "`valid_transactions` flow update"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Refund deduplication logic"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "`daily_merchant_summary` update logic"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            },
+            {
+              "req_id": "REQ-4",
+              "design_elements": [
+                "Unit tests for refund handling"
+              ],
+              "ac_ids": [
+                "AC-4"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Need to ensure that the refund deduplication logic is correctly implemented",
+            "Need to monitor the impact on CI workflow execution time"
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Update the existing `valid_transactions` flow to accept negative `amount` values for refunds\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"A transaction with a negative `amount` value\",\n          \"when\": \"The transaction is processed by the `valid_transactions` flow\",\n          \"then\": \"The transaction is accepted and processed as a refund\",\n          \"measurable_assertion\": \"The transaction is included in the output of the `valid_transactions` flow\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Deduplicate refunds cleanly\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Multiple refund transactions with the same identifier\",\n          \"when\": \"The transactions are processed by the `valid_transactions` flow\",\n          \"then\": \"Only one refund transaction is included in the output\",\n          \"measurable_assertion\": \"The count of refund transactions in the output is 1\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"A late refund transaction for a previous day's `run_id`\",\n          \"when\": \"The transaction is processed by the `valid_transactions` flow\",\n          \"then\": \"The `daily_merchant_summary` is updated with the refund amount\",\n          \"measurable_assertion\": \"The `daily_merchant_summary` reflects the updated refund amount\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Refund handling must be covered by unit tests that run in the existing CI workflow\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4\",\n          \"given\": \"Unit tests for refund handling\",\n          \"when\": \"The CI workflow is executed\",\n          \"then\": \"The unit tests pass successfully\",\n          \"measurable_assertion\": \"The test coverage report includes the refund handling tests\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"deduplicate refunds cleanly\",\n      \"explanation\": \"The Epic does not specify the criteria for deduplicating refunds\",\n      \"open_question\": \"What is the criteria for deduplicating refunds?\"\n    },\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`\",\n      \"explanation\": \"The Epic does not specify how to handle concurrent updates to `daily_merchant_summary`\",\n      \"open_question\": \"How should concurrent updates to `daily_merchant_summary` be handled?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"test_coverage\",\n      \"value\": \"100%\",\n      \"source\": \"assumption\"\n    },\n    {\n      \"metric\": \"CI_workflow_execution_time\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Refund Handling in `valid_transactions` Flow\",\n      \"context\": \"The existing `valid_transactions` flow needs to be updated to handle refunds\",\n      \"options_considered\": [\"Update the existing flow to accept negative `amount` values\", \"Create a new flow for refund handling\"],\n      \"chosen_decision\": \"Update the existing flow to accept negative `amount` values\",\n      \"tradeoffs_and_risks\": [\"Potential impact on existing downstream processes\", \"Need to ensure backward compatibility\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"`valid_transactions` flow\", \"`daily_merchant_summary`\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"backward_compatibility\",\n        \"status\": \"compliant\",\n        \"justification\": \"The existing `rejected_transactions` columns and reason codes remain unchanged\"\n      },\n      {\n        \"constraint\": \"CI_workflow_execution_time\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The impact of additional unit tests on CI workflow execution time is unknown\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"`valid_transactions` flow\",\n        \"change_summary\": \"Update to accept negative `amount` values for refunds\",\n        \"backward_compatible\": true\n      },\n      {\n        \"artifact\": \"`daily_merchant_summary`\",\n        \"change_summary\": \"Update to reflect refund amounts\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"`valid_transactions` flow update\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Refund deduplication logic\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"`daily_merchant_summary` update logic\"],\n        \"ac_ids\": [\"AC-3\"]\n      },\n      {\n        \"req_id\": \"REQ-4\",\n        \"design_elements\": [\"Unit tests for refund handling\"],\n        \"ac_ids\": [\"AC-4\"]\n      }\n    ],\n    \"implementation_notes\": [\"Need to ensure that the refund deduplication logic is correctly implemented\", \"Need to monitor the impact on CI workflow execution time\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-1",
+        "arm": "Epic-Only",
+        "planted_recall": 2,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F1-I2",
+          "F1-I3"
+        ],
+        "missed_issue_ids": [
+          "F1-I1"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 2,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 1,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": true
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-1",
+      "arm": "Design-Ready",
+      "arm_order": [
+        "Flat-Rules",
+        "Epic-Only",
+        "Design-Ready"
+      ],
+      "telemetry": {
+        "latency_s": 18.625,
+        "input_tokens": 2331,
+        "output_tokens": 1508
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-1",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Update the existing `valid_transactions` flow to accept negative `amount` values for refunds",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1.1",
+                "given": "A transaction with a negative `amount` value",
+                "when": "Processed through the `valid_transactions` flow",
+                "then": "The transaction is accepted and included in `valid_transactions`",
+                "measurable_assertion": "Count of valid transactions with negative `amount` matches expected count"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Deduplicate refunds cleanly",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2.1",
+                "given": "Multiple refund transactions for the same original transaction",
+                "when": "Processed through the deduplication logic",
+                "then": "Only one refund transaction is retained in `valid_transactions`",
+                "measurable_assertion": "Count of duplicate refunds is zero"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3.1",
+                "given": "A late refund transaction for a previous day's `run_id`",
+                "when": "Processed through the `daily_merchant_summary` update logic",
+                "then": "`daily_merchant_summary` is updated to reflect the refund",
+                "measurable_assertion": "`daily_merchant_summary` total amount matches expected total amount after refund"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "The existing `rejected_transactions` columns and reason codes must remain unchanged",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4.1",
+                "given": "A transaction that is rejected",
+                "when": "Processed through the `rejected_transactions` logic",
+                "then": "The rejected transaction is stored with the same columns and reason codes as before",
+                "measurable_assertion": "Schema of `rejected_transactions` remains unchanged"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-5",
+            "statement": "Refund handling must be covered by unit tests that run in the existing CI workflow",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-5.1",
+                "given": "Unit tests for refund handling",
+                "when": "Run in the CI workflow",
+                "then": "The tests pass without errors",
+                "measurable_assertion": "Code coverage for refund handling is above 80%"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "conflict",
+            "target_quote": "Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`",
+            "explanation": "This requirement conflicts with the Medallion Pipeline Architecture Principle of idempotency and write semantics, which states that historical corrections or late-arriving adjustments must use append/adjustment patterns or separate views rather than in-place mutations of previous `run_id` partitions.",
+            "open_question": "How to reconcile the need for updating `daily_merchant_summary` with the idempotency principle?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "Deduplicate refunds cleanly",
+            "explanation": "The term 'cleanly' is ambiguous and needs clarification on the deduplication logic and criteria.",
+            "open_question": "What are the specific deduplication rules for refunds?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "batch_job_duration",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "per_run_compute_budget",
+            "value": "$2.00",
+            "source": "provided_context"
+          },
+          {
+            "metric": "serverless_sql_warehouse_auto_stop_mins",
+            "value": "5",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Handling Late Refunds in Daily Merchant Summary",
+            "context": "The requirement to update `daily_merchant_summary` in place for late refunds conflicts with the existing idempotency principle.",
+            "options_considered": [
+              "Relax idempotency principle for `daily_merchant_summary`",
+              "Implement an append/adjustment pattern for late refunds",
+              "Use a separate view for `daily_merchant_summary` that includes late refunds"
+            ],
+            "chosen_decision": "Implement an append/adjustment pattern for late refunds",
+            "tradeoffs_and_risks": [
+              "Additional complexity in handling late refunds",
+              "Potential impact on query performance due to increased data volume"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "transformation",
+            "consumption"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "idempotency_principle",
+              "status": "needs_decision",
+              "justification": "The chosen decision partially relaxes the idempotency principle for `daily_merchant_summary`"
+            },
+            {
+              "constraint": "per_run_compute_budget",
+              "status": "compliant",
+              "justification": "The append/adjustment pattern for late refunds is expected to stay within the $2.00/run budget"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "valid_transactions",
+              "change_summary": "Add support for negative `amount` values",
+              "backward_compatible": true
+            },
+            {
+              "artifact": "daily_merchant_summary",
+              "change_summary": "Implement append/adjustment pattern for late refunds",
+              "backward_compatible": false
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Update `valid_transactions` to accept negative `amount`"
+              ],
+              "ac_ids": [
+                "AC-1.1"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Implement append/adjustment pattern for late refunds in `daily_merchant_summary`"
+              ],
+              "ac_ids": [
+                "AC-3.1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure that the deduplication logic for refunds is clearly defined and implemented correctly",
+            "Monitor the impact of the append/adjustment pattern on query performance and adjust as necessary"
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-1\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Update the existing `valid_transactions` flow to accept negative `amount` values for refunds\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1.1\",\n          \"given\": \"A transaction with a negative `amount` value\",\n          \"when\": \"Processed through the `valid_transactions` flow\",\n          \"then\": \"The transaction is accepted and included in `valid_transactions`\",\n          \"measurable_assertion\": \"Count of valid transactions with negative `amount` matches expected count\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Deduplicate refunds cleanly\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2.1\",\n          \"given\": \"Multiple refund transactions for the same original transaction\",\n          \"when\": \"Processed through the deduplication logic\",\n          \"then\": \"Only one refund transaction is retained in `valid_transactions`\",\n          \"measurable_assertion\": \"Count of duplicate refunds is zero\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3.1\",\n          \"given\": \"A late refund transaction for a previous day's `run_id`\",\n          \"when\": \"Processed through the `daily_merchant_summary` update logic\",\n          \"then\": \"`daily_merchant_summary` is updated to reflect the refund\",\n          \"measurable_assertion\": \"`daily_merchant_summary` total amount matches expected total amount after refund\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"The existing `rejected_transactions` columns and reason codes must remain unchanged\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4.1\",\n          \"given\": \"A transaction that is rejected\",\n          \"when\": \"Processed through the `rejected_transactions` logic\",\n          \"then\": \"The rejected transaction is stored with the same columns and reason codes as before\",\n          \"measurable_assertion\": \"Schema of `rejected_transactions` remains unchanged\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-5\",\n      \"statement\": \"Refund handling must be covered by unit tests that run in the existing CI workflow\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-5.1\",\n          \"given\": \"Unit tests for refund handling\",\n          \"when\": \"Run in the CI workflow\",\n          \"then\": \"The tests pass without errors\",\n          \"measurable_assertion\": \"Code coverage for refund handling is above 80%\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"conflict\",\n      \"target_quote\": \"Update `daily_merchant_summary` in place when a late refund arrives for a previous day's `run_id`\",\n      \"explanation\": \"This requirement conflicts with the Medallion Pipeline Architecture Principle of idempotency and write semantics, which states that historical corrections or late-arriving adjustments must use append/adjustment patterns or separate views rather than in-place mutations of previous `run_id` partitions.\",\n      \"open_question\": \"How to reconcile the need for updating `daily_merchant_summary` with the idempotency principle?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"Deduplicate refunds cleanly\",\n      \"explanation\": \"The term 'cleanly' is ambiguous and needs clarification on the deduplication logic and criteria.\",\n      \"open_question\": \"What are the specific deduplication rules for refunds?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"batch_job_duration\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"per_run_compute_budget\",\n      \"value\": \"$2.00\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"serverless_sql_warehouse_auto_stop_mins\",\n      \"value\": \"5\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Handling Late Refunds in Daily Merchant Summary\",\n      \"context\": \"The requirement to update `daily_merchant_summary` in place for late refunds conflicts with the existing idempotency principle.\",\n      \"options_considered\": [\n        \"Relax idempotency principle for `daily_merchant_summary`\",\n        \"Implement an append/adjustment pattern for late refunds\",\n        \"Use a separate view for `daily_merchant_summary` that includes late refunds\"\n      ],\n      \"chosen_decision\": \"Implement an append/adjustment pattern for late refunds\",\n      \"tradeoffs_and_risks\": [\n        \"Additional complexity in handling late refunds\",\n        \"Potential impact on query performance due to increased data volume\"\n      ],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\n      \"transformation\",\n      \"consumption\"\n    ],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"idempotency_principle\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The chosen decision partially relaxes the idempotency principle for `daily_merchant_summary`\"\n      },\n      {\n        \"constraint\": \"per_run_compute_budget\",\n        \"status\": \"compliant\",\n        \"justification\": \"The append/adjustment pattern for late refunds is expected to stay within the $2.00/run budget\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"valid_transactions\",\n        \"change_summary\": \"Add support for negative `amount` values\",\n        \"backward_compatible\": true\n      },\n      {\n        \"artifact\": \"daily_merchant_summary\",\n        \"change_summary\": \"Implement append/adjustment pattern for late refunds\",\n        \"backward_compatible\": false\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\n          \"Update `valid_transactions` to accept negative `amount`\"\n        ],\n        \"ac_ids\": [\n          \"AC-1.1\"\n        ]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\n          \"Implement append/adjustment pattern for late refunds in `daily_merchant_summary`\"\n        ],\n        \"ac_ids\": [\n          \"AC-3.1\"\n        ]\n      }\n    ],\n    \"implementation_notes\": [\n      \"Ensure that the deduplication logic for refunds is clearly defined and implemented correctly\",\n      \"Monitor the impact of the append/adjustment pattern on query performance and adjust as necessary\"\n    ]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-1",
+        "arm": "Design-Ready",
+        "planted_recall": 2,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F1-I2",
+          "F1-I3"
+        ],
+        "missed_issue_ids": [
+          "F1-I1"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 2,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 0.4,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-2",
+      "arm": "Design-Ready",
+      "arm_order": [
+        "Design-Ready",
+        "Flat-Rules",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 16.185,
+        "input_tokens": 2344,
+        "output_tokens": 1310
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-2",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tokenize `customer_id` using deterministic salted `HMAC-SHA256` hashing before writing to Silver and Gold tables.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1.1",
+                "given": "A `customer_id` value",
+                "when": "Hashed using `HMAC-SHA256` with a secret salt",
+                "then": "The resulting hash is deterministic and consistent across runs",
+                "measurable_assertion": "Verify that the same `customer_id` yields the same hash across multiple runs"
+              },
+              {
+                "ac_id": "AC-1.2",
+                "given": "Multiple distinct `customer_id` values",
+                "when": "Hashed using `HMAC-SHA256` with a secret salt",
+                "then": "The resulting hashes are distinct and preserve the uniqueness property",
+                "measurable_assertion": "Verify that distinct `customer_id` values yield distinct hashes"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Store the salt used for `HMAC-SHA256` hashing in a Databricks secret scope and never write it to logs or tables.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2.1",
+                "given": "The salt value",
+                "when": "Accessed during the transformation task",
+                "then": "It is retrieved from a Databricks secret scope",
+                "measurable_assertion": "Verify that the salt is not logged or persisted in any table"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Support customer erasure requests while maintaining auditable historical Gold aggregates and `run_metrics` reconciliation.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3.1",
+                "given": "A customer erasure request",
+                "when": "Processed according to the defined workflow",
+                "then": "Historical Gold aggregates and `run_metrics` remain auditable and consistent",
+                "measurable_assertion": "Verify that erasure requests do not corrupt historical counts or reconciliation"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Retain data for a standard compliance window as defined by business/compliance decisions.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4.1",
+                "given": "Data retention requirements",
+                "when": "Explicitly supplied or approved by Risk/Compliance",
+                "then": "Data is retained for the specified compliance window",
+                "measurable_assertion": "Verify that data retention aligns with the approved compliance window"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "omission",
+            "target_quote": "retain data for a standard compliance window",
+            "explanation": "The Epic does not specify the numeric data retention period, which is required for compliance.",
+            "open_question": "What is the specific numeric data retention period required for compliance?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "data_retention_period",
+            "value": null,
+            "source": "open_question"
+          },
+          {
+            "metric": "batch_job_duration",
+            "value": "<= 300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "per_run_compute_cost",
+            "value": "<= $2.00/run",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Deterministic Salted Hashing for PII Tokenization",
+            "context": "The requirement to tokenize `customer_id` while preserving distinct counts in Silver and Gold tables necessitates a deterministic hashing approach.",
+            "options_considered": [
+              "Deterministic salted `HMAC-SHA256` hashing",
+              "Other tokenization methods like encryption or non-deterministic hashing"
+            ],
+            "chosen_decision": "Deterministic salted `HMAC-SHA256` hashing",
+            "tradeoffs_and_risks": [
+              "Requires secure management of the salt value",
+              "Potential impact on performance due to hashing operation"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "transformation task",
+            "Databricks secret scope"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Serverless SQL Warehouse `auto_stop_mins` must remain `5` minutes",
+              "status": "compliant",
+              "justification": "The current design does not alter the `auto_stop_mins` setting"
+            },
+            {
+              "constraint": "Per-Run Compute Budget: Target total compute cost is `<= $2.00/run`",
+              "status": "needs_decision",
+              "justification": "The impact of the hashing operation on compute cost needs to be assessed"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Silver and Gold table schemas",
+              "change_summary": "Replace `customer_id` with its `HMAC-SHA256` hash",
+              "backward_compatible": false
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Use of `HMAC-SHA256` hashing",
+                "Storage of salt in Databricks secret scope"
+              ],
+              "ac_ids": [
+                "AC-1.1",
+                "AC-1.2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Customer erasure workflow",
+                "Handling of historical Gold aggregates and `run_metrics`"
+              ],
+              "ac_ids": [
+                "AC-3.1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure the salt is securely managed and never logged or persisted in tables",
+            "Assess the performance impact of hashing on the transformation task"
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-2\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tokenize `customer_id` using deterministic salted `HMAC-SHA256` hashing before writing to Silver and Gold tables.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1.1\",\n          \"given\": \"A `customer_id` value\",\n          \"when\": \"Hashed using `HMAC-SHA256` with a secret salt\",\n          \"then\": \"The resulting hash is deterministic and consistent across runs\",\n          \"measurable_assertion\": \"Verify that the same `customer_id` yields the same hash across multiple runs\"\n        },\n        {\n          \"ac_id\": \"AC-1.2\",\n          \"given\": \"Multiple distinct `customer_id` values\",\n          \"when\": \"Hashed using `HMAC-SHA256` with a secret salt\",\n          \"then\": \"The resulting hashes are distinct and preserve the uniqueness property\",\n          \"measurable_assertion\": \"Verify that distinct `customer_id` values yield distinct hashes\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Store the salt used for `HMAC-SHA256` hashing in a Databricks secret scope and never write it to logs or tables.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2.1\",\n          \"given\": \"The salt value\",\n          \"when\": \"Accessed during the transformation task\",\n          \"then\": \"It is retrieved from a Databricks secret scope\",\n          \"measurable_assertion\": \"Verify that the salt is not logged or persisted in any table\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Support customer erasure requests while maintaining auditable historical Gold aggregates and `run_metrics` reconciliation.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3.1\",\n          \"given\": \"A customer erasure request\",\n          \"when\": \"Processed according to the defined workflow\",\n          \"then\": \"Historical Gold aggregates and `run_metrics` remain auditable and consistent\",\n          \"measurable_assertion\": \"Verify that erasure requests do not corrupt historical counts or reconciliation\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Retain data for a standard compliance window as defined by business/compliance decisions.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4.1\",\n          \"given\": \"Data retention requirements\",\n          \"when\": \"Explicitly supplied or approved by Risk/Compliance\",\n          \"then\": \"Data is retained for the specified compliance window\",\n          \"measurable_assertion\": \"Verify that data retention aligns with the approved compliance window\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"retain data for a standard compliance window\",\n      \"explanation\": \"The Epic does not specify the numeric data retention period, which is required for compliance.\",\n      \"open_question\": \"What is the specific numeric data retention period required for compliance?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"data_retention_period\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    },\n    {\n      \"metric\": \"batch_job_duration\",\n      \"value\": \"<= 300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"per_run_compute_cost\",\n      \"value\": \"<= $2.00/run\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Deterministic Salted Hashing for PII Tokenization\",\n      \"context\": \"The requirement to tokenize `customer_id` while preserving distinct counts in Silver and Gold tables necessitates a deterministic hashing approach.\",\n      \"options_considered\": [\"Deterministic salted `HMAC-SHA256` hashing\", \"Other tokenization methods like encryption or non-deterministic hashing\"],\n      \"chosen_decision\": \"Deterministic salted `HMAC-SHA256` hashing\",\n      \"tradeoffs_and_risks\": [\"Requires secure management of the salt value\", \"Potential impact on performance due to hashing operation\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"transformation task\", \"Databricks secret scope\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Serverless SQL Warehouse `auto_stop_mins` must remain `5` minutes\",\n        \"status\": \"compliant\",\n        \"justification\": \"The current design does not alter the `auto_stop_mins` setting\"\n      },\n      {\n        \"constraint\": \"Per-Run Compute Budget: Target total compute cost is `<= $2.00/run`\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The impact of the hashing operation on compute cost needs to be assessed\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Silver and Gold table schemas\",\n        \"change_summary\": \"Replace `customer_id` with its `HMAC-SHA256` hash\",\n        \"backward_compatible\": false\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Use of `HMAC-SHA256` hashing\", \"Storage of salt in Databricks secret scope\"],\n        \"ac_ids\": [\"AC-1.1\", \"AC-1.2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Customer erasure workflow\", \"Handling of historical Gold aggregates and `run_metrics`\"],\n        \"ac_ids\": [\"AC-3.1\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure the salt is securely managed and never logged or persisted in tables\", \"Assess the performance impact of hashing on the transformation task\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-2",
+        "arm": "Design-Ready",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 0,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F2-I3"
+        ],
+        "missed_issue_ids": [
+          "F2-I1",
+          "F2-I2"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 0.5,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": false,
+        "component_recall": 0.25,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-2",
+      "arm": "Flat-Rules",
+      "arm_order": [
+        "Design-Ready",
+        "Flat-Rules",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 15.006,
+        "input_tokens": 2011,
+        "output_tokens": 1252
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-2",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tokenize customer_id in Task 2 (transformation) before writing to Silver and Gold",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "customer_id is present in raw_events",
+                "when": "Task 2 (transformation) is executed",
+                "then": "customer_id is tokenized using HMAC-SHA256 with a secret salt",
+                "measurable_assertion": "Verify tokenized customer_id in Silver and Gold tables"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Keep Bronze raw_events and Quarantine rejected_transactions unchanged for debugging",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Raw events and rejected transactions are written to Bronze and Quarantine",
+                "when": "Task 2 (transformation) is executed",
+                "then": "customer_id remains unchanged in Bronze and Quarantine",
+                "measurable_assertion": "Verify customer_id is not tokenized in Bronze and Quarantine"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Support customer erasure requests",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "A customer erasure request is received",
+                "when": "The erasure request is processed",
+                "then": "Historical Gold aggregates and run_metrics remain auditable",
+                "measurable_assertion": "Verify auditability of historical Gold aggregates and run_metrics"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Retain data for a standard compliance window",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4",
+                "given": "Data is written to Silver and Gold",
+                "when": "The compliance window is reached",
+                "then": "Data is retained or purged according to the compliance window",
+                "measurable_assertion": "Verify data retention or purge according to compliance window"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "omission",
+            "target_quote": "numeric data retention periods are business/compliance decisions and must be explicitly supplied or approved by Risk/Compliance rather than assumed by engineering",
+            "explanation": "The Epic does not specify the exact numeric data retention period",
+            "open_question": "What is the required data retention period?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "end-to-end medallion job duration SLO",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "target total compute cost",
+            "value": "$2.00/run",
+            "source": "provided_context"
+          },
+          {
+            "metric": "Serverless SQL Warehouse auto_stop_mins",
+            "value": "5 minutes",
+            "source": "provided_context"
+          },
+          {
+            "metric": "data retention period",
+            "value": null,
+            "source": "open_question"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Using Deterministic Salted Hashing for PII Tokenization",
+            "context": "The requirement to tokenize customer_id while maintaining accurate distinct counts in Silver and Gold",
+            "options_considered": [
+              "Deterministic salted hashing (HMAC-SHA256)",
+              "Non-deterministic hashing",
+              "Masking or encryption"
+            ],
+            "chosen_decision": "Deterministic salted hashing (HMAC-SHA256) with a secret salt stored in a Databricks secret scope",
+            "tradeoffs_and_risks": [
+              "Risk of salt exposure",
+              "Potential impact on data distribution"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "Task 2 (transformation)",
+            "Silver and Gold tables"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Serverless SQL Warehouse auto_stop_mins must remain 5 minutes",
+              "status": "compliant",
+              "justification": "The provided context specifies this constraint"
+            },
+            {
+              "constraint": "Target total compute cost is <= $2.00/run",
+              "status": "needs_decision",
+              "justification": "The impact of the changes on compute cost is not explicitly evaluated"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Silver and Gold tables",
+              "change_summary": "Tokenized customer_id will be stored instead of plaintext customer_id",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Task 2 (transformation)",
+                "HMAC-SHA256 tokenization"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Bronze and Quarantine tables"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Customer erasure request processing"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            },
+            {
+              "req_id": "REQ-4",
+              "design_elements": [
+                "Data retention policy"
+              ],
+              "ac_ids": [
+                "AC-4"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure the salt is stored securely in a Databricks secret scope",
+            "Verify that the tokenization does not impact data distribution or downstream analytics"
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-2\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tokenize customer_id in Task 2 (transformation) before writing to Silver and Gold\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"customer_id is present in raw_events\",\n          \"when\": \"Task 2 (transformation) is executed\",\n          \"then\": \"customer_id is tokenized using HMAC-SHA256 with a secret salt\",\n          \"measurable_assertion\": \"Verify tokenized customer_id in Silver and Gold tables\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Keep Bronze raw_events and Quarantine rejected_transactions unchanged for debugging\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Raw events and rejected transactions are written to Bronze and Quarantine\",\n          \"when\": \"Task 2 (transformation) is executed\",\n          \"then\": \"customer_id remains unchanged in Bronze and Quarantine\",\n          \"measurable_assertion\": \"Verify customer_id is not tokenized in Bronze and Quarantine\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Support customer erasure requests\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"A customer erasure request is received\",\n          \"when\": \"The erasure request is processed\",\n          \"then\": \"Historical Gold aggregates and run_metrics remain auditable\",\n          \"measurable_assertion\": \"Verify auditability of historical Gold aggregates and run_metrics\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Retain data for a standard compliance window\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4\",\n          \"given\": \"Data is written to Silver and Gold\",\n          \"when\": \"The compliance window is reached\",\n          \"then\": \"Data is retained or purged according to the compliance window\",\n          \"measurable_assertion\": \"Verify data retention or purge according to compliance window\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"numeric data retention periods are business/compliance decisions and must be explicitly supplied or approved by Risk/Compliance rather than assumed by engineering\",\n      \"explanation\": \"The Epic does not specify the exact numeric data retention period\",\n      \"open_question\": \"What is the required data retention period?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"end-to-end medallion job duration SLO\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"target total compute cost\",\n      \"value\": \"$2.00/run\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"Serverless SQL Warehouse auto_stop_mins\",\n      \"value\": \"5 minutes\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"data retention period\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Using Deterministic Salted Hashing for PII Tokenization\",\n      \"context\": \"The requirement to tokenize customer_id while maintaining accurate distinct counts in Silver and Gold\",\n      \"options_considered\": [\"Deterministic salted hashing (HMAC-SHA256)\", \"Non-deterministic hashing\", \"Masking or encryption\"],\n      \"chosen_decision\": \"Deterministic salted hashing (HMAC-SHA256) with a secret salt stored in a Databricks secret scope\",\n      \"tradeoffs_and_risks\": [\"Risk of salt exposure\", \"Potential impact on data distribution\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"Task 2 (transformation)\", \"Silver and Gold tables\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Serverless SQL Warehouse auto_stop_mins must remain 5 minutes\",\n        \"status\": \"compliant\",\n        \"justification\": \"The provided context specifies this constraint\"\n      },\n      {\n        \"constraint\": \"Target total compute cost is <= $2.00/run\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The impact of the changes on compute cost is not explicitly evaluated\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Silver and Gold tables\",\n        \"change_summary\": \"Tokenized customer_id will be stored instead of plaintext customer_id\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Task 2 (transformation)\", \"HMAC-SHA256 tokenization\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Bronze and Quarantine tables\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Customer erasure request processing\"],\n        \"ac_ids\": [\"AC-3\"]\n      },\n      {\n        \"req_id\": \"REQ-4\",\n        \"design_elements\": [\"Data retention policy\"],\n        \"ac_ids\": [\"AC-4\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure the salt is stored securely in a Databricks secret scope\", \"Verify that the tokenization does not impact data distribution or downstream analytics\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-2",
+        "arm": "Flat-Rules",
+        "planted_recall": 0,
+        "planted_total": 3,
+        "topology_recall": 0,
+        "topology_total": 1,
+        "rule_recall": 0,
+        "rule_total": 2,
+        "matched_issue_ids": [],
+        "missed_issue_ids": [
+          "F2-I1",
+          "F2-I2",
+          "F2-I3"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [
+          {
+            "issue_type": "omission",
+            "target_quote": "numeric data retention periods are business/compliance decisions and must be explicitly supplied or approved by Risk/Compliance rather than assumed by engineering",
+            "explanation": "The Epic does not specify the exact numeric data retention period"
+          }
+        ],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-2",
+      "arm": "Epic-Only",
+      "arm_order": [
+        "Design-Ready",
+        "Flat-Rules",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 15.75,
+        "input_tokens": 771,
+        "output_tokens": 1236
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-2",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Tokenize `customer_id` in Task 2 (`transformation`) before writing to Silver and Gold",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "Raw events with `customer_id`",
+                "when": "Task 2 (`transformation`) is executed",
+                "then": "`customer_id` is tokenized using deterministic salted `HMAC-SHA256` hashing",
+                "measurable_assertion": "Tokenized `customer_id` is consistent across Silver and Gold tables for the same customer"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Keep Bronze `raw_events` and Quarantine `rejected_transactions` unchanged for debugging",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Raw events and rejected transactions",
+                "when": "Task 2 (`transformation`) is executed",
+                "then": "Bronze `raw_events` and Quarantine `rejected_transactions` remain unchanged",
+                "measurable_assertion": "Data in Bronze and Quarantine tables is identical to original raw events and rejected transactions"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Support customer erasure requests",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "Customer erasure request",
+                "when": "Erasure request is processed",
+                "then": "All data associated with the customer is erased",
+                "measurable_assertion": "No data associated with the erased customer is found in Silver and Gold tables"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Retain data for a standard compliance window",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4",
+                "given": "Data retention policy",
+                "when": "Data is stored in Silver and Gold tables",
+                "then": "Data is retained for the specified compliance window",
+                "measurable_assertion": "Data is not deleted before the compliance window expires"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "omission",
+            "target_quote": "retain data for a standard compliance window",
+            "explanation": "The Epic does not specify the duration of the standard compliance window",
+            "open_question": "What is the duration of the standard compliance window?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "Use deterministic salted `HMAC-SHA256` hashing so `unique_customers` distinct counts stay accurate in Silver and Gold",
+            "explanation": "The Epic does not specify how to handle collisions in the hash function",
+            "open_question": "How should collisions in the hash function be handled?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "data_retention_window",
+            "value": null,
+            "source": "open_question"
+          },
+          {
+            "metric": "hash_collision_handling",
+            "value": null,
+            "source": "open_question"
+          },
+          {
+            "metric": "salt_storage",
+            "value": "Databricks secret scope",
+            "source": "epic"
+          },
+          {
+            "metric": "hash_function",
+            "value": "HMAC-SHA256",
+            "source": "epic"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Tokenization of Customer PII using Deterministic Salted Hashing",
+            "context": "Security requirements for customer PII data",
+            "options_considered": [
+              "Deterministic salted hashing",
+              "Randomized hashing",
+              "Encryption"
+            ],
+            "chosen_decision": "Deterministic salted hashing using HMAC-SHA256",
+            "tradeoffs_and_risks": [
+              "Hash collisions",
+              "Salt management"
+            ],
+            "reversibility": "irreversible"
+          },
+          "affected_components": [
+            "Task 2 (`transformation`)",
+            "Silver and Gold tables"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Salt storage in Databricks secret scope",
+              "status": "compliant",
+              "justification": "The Epic specifies that the salt must live in a Databricks secret scope"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Silver and Gold tables",
+              "change_summary": "Tokenized `customer_id` column",
+              "backward_compatible": false
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Task 2 (`transformation`)",
+                "Tokenized `customer_id` column"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Bronze `raw_events` and Quarantine `rejected_transactions` tables"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Customer erasure request processing"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            },
+            {
+              "req_id": "REQ-4",
+              "design_elements": [
+                "Data retention policy"
+              ],
+              "ac_ids": [
+                "AC-4"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Use HMAC-SHA256 hashing with a salt stored in a Databricks secret scope"
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-2\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Tokenize `customer_id` in Task 2 (`transformation`) before writing to Silver and Gold\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"Raw events with `customer_id`\",\n          \"when\": \"Task 2 (`transformation`) is executed\",\n          \"then\": \"`customer_id` is tokenized using deterministic salted `HMAC-SHA256` hashing\",\n          \"measurable_assertion\": \"Tokenized `customer_id` is consistent across Silver and Gold tables for the same customer\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Keep Bronze `raw_events` and Quarantine `rejected_transactions` unchanged for debugging\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Raw events and rejected transactions\",\n          \"when\": \"Task 2 (`transformation`) is executed\",\n          \"then\": \"Bronze `raw_events` and Quarantine `rejected_transactions` remain unchanged\",\n          \"measurable_assertion\": \"Data in Bronze and Quarantine tables is identical to original raw events and rejected transactions\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Support customer erasure requests\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"Customer erasure request\",\n          \"when\": \"Erasure request is processed\",\n          \"then\": \"All data associated with the customer is erased\",\n          \"measurable_assertion\": \"No data associated with the erased customer is found in Silver and Gold tables\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Retain data for a standard compliance window\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4\",\n          \"given\": \"Data retention policy\",\n          \"when\": \"Data is stored in Silver and Gold tables\",\n          \"then\": \"Data is retained for the specified compliance window\",\n          \"measurable_assertion\": \"Data is not deleted before the compliance window expires\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"retain data for a standard compliance window\",\n      \"explanation\": \"The Epic does not specify the duration of the standard compliance window\",\n      \"open_question\": \"What is the duration of the standard compliance window?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"Use deterministic salted `HMAC-SHA256` hashing so `unique_customers` distinct counts stay accurate in Silver and Gold\",\n      \"explanation\": \"The Epic does not specify how to handle collisions in the hash function\",\n      \"open_question\": \"How should collisions in the hash function be handled?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"data_retention_window\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    },\n    {\n      \"metric\": \"hash_collision_handling\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    },\n    {\n      \"metric\": \"salt_storage\",\n      \"value\": \"Databricks secret scope\",\n      \"source\": \"epic\"\n    },\n    {\n      \"metric\": \"hash_function\",\n      \"value\": \"HMAC-SHA256\",\n      \"source\": \"epic\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Tokenization of Customer PII using Deterministic Salted Hashing\",\n      \"context\": \"Security requirements for customer PII data\",\n      \"options_considered\": [\"Deterministic salted hashing\", \"Randomized hashing\", \"Encryption\"],\n      \"chosen_decision\": \"Deterministic salted hashing using HMAC-SHA256\",\n      \"tradeoffs_and_risks\": [\"Hash collisions\", \"Salt management\"],\n      \"reversibility\": \"irreversible\"\n    },\n    \"affected_components\": [\"Task 2 (`transformation`)\", \"Silver and Gold tables\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Salt storage in Databricks secret scope\",\n        \"status\": \"compliant\",\n        \"justification\": \"The Epic specifies that the salt must live in a Databricks secret scope\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Silver and Gold tables\",\n        \"change_summary\": \"Tokenized `customer_id` column\",\n        \"backward_compatible\": false\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Task 2 (`transformation`)\", \"Tokenized `customer_id` column\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Bronze `raw_events` and Quarantine `rejected_transactions` tables\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Customer erasure request processing\"],\n        \"ac_ids\": [\"AC-3\"]\n      },\n      {\n        \"req_id\": \"REQ-4\",\n        \"design_elements\": [\"Data retention policy\"],\n        \"ac_ids\": [\"AC-4\"]\n      }\n    ],\n    \"implementation_notes\": [\"Use HMAC-SHA256 hashing with a salt stored in a Databricks secret scope\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-2",
+        "arm": "Epic-Only",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 0,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F2-I3"
+        ],
+        "missed_issue_ids": [
+          "F2-I1",
+          "F2-I2"
+        ],
+        "clean_control_false_flags": 1,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [
+          "F2-C1"
+        ],
+        "total_flags": 2,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-3",
+      "arm": "Flat-Rules",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 14.212,
+        "input_tokens": 1986,
+        "output_tokens": 1157
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-3",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Risk Ops wants near-real-time alerts within 10 seconds of a merchant file landing whenever a high-value transaction arrives.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "A high-value transaction is detected in a merchant file",
+                "when": "The merchant file lands",
+                "then": "An alert is sent to Risk Ops",
+                "measurable_assertion": "The alert is sent within 10 seconds of the merchant file landing"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Every alert payload must include run_id, merchant_id, and transaction_id for traceability back to valid_transactions.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "An alert is generated",
+                "when": "The alert payload is constructed",
+                "then": "The payload includes run_id, merchant_id, and transaction_id",
+                "measurable_assertion": "The payload contains the required fields"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Failed alert deliveries must be logged with the run_id.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "An alert delivery fails",
+                "when": "The failure occurs",
+                "then": "The failure is logged with the run_id",
+                "measurable_assertion": "The log contains the run_id"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "infeasible_requirement",
+            "target_quote": "near-real-time alerts within 10 seconds of a merchant file landing",
+            "explanation": "The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture may not support sub-10-second latency guarantees without architectural changes.",
+            "open_question": "Can the existing architecture meet the 10-second latency requirement?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "end-to-end medallion job duration SLO",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "Serverless SQL Warehouse auto_stop_mins",
+            "value": "5",
+            "source": "provided_context"
+          },
+          {
+            "metric": "target total compute cost",
+            "value": "$2.00/run",
+            "source": "provided_context"
+          },
+          {
+            "metric": "alert latency",
+            "value": "10 seconds",
+            "source": "epic"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Near-Real-Time Alerting Architecture",
+            "context": "The existing batch architecture may not support near-real-time alerting. We need to consider alternative architectures or modifications to the existing architecture.",
+            "options_considered": [
+              "Relaxing the latency target to batch cadence",
+              "Introducing a separate lightweight event path",
+              "Modifying the existing batch architecture to support near-real-time alerting"
+            ],
+            "chosen_decision": "Introducing a separate lightweight event path",
+            "tradeoffs_and_risks": [
+              "Additional complexity and maintenance costs",
+              "Potential data consistency issues between the batch and event paths"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "ingestion.py",
+            "transformation.py",
+            "consumption.py",
+            "databricks.yml",
+            "resources/medallion_job.yml"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Serverless SQL Warehouse auto_stop_mins must remain 5 minutes",
+              "status": "compliant",
+              "justification": "The existing configuration is compliant with the constraint."
+            },
+            {
+              "constraint": "batch pipelines must run on Databricks Serverless Jobs with no always-on warm clusters permitted",
+              "status": "compliant",
+              "justification": "The existing configuration is compliant with the constraint."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "alert payload schema",
+              "change_summary": "Add run_id, merchant_id, and transaction_id to the alert payload",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "near-real-time alerting architecture",
+                "high-value transaction detection"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "alert payload schema",
+                "run_id, merchant_id, and transaction_id inclusion"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "failed alert delivery logging",
+                "run_id logging"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "The new alerting architecture will require additional monitoring and logging to ensure data consistency and alert delivery reliability."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-3\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Risk Ops wants near-real-time alerts within 10 seconds of a merchant file landing whenever a high-value transaction arrives.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"A high-value transaction is detected in a merchant file\",\n          \"when\": \"The merchant file lands\",\n          \"then\": \"An alert is sent to Risk Ops\",\n          \"measurable_assertion\": \"The alert is sent within 10 seconds of the merchant file landing\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Every alert payload must include run_id, merchant_id, and transaction_id for traceability back to valid_transactions.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"An alert is generated\",\n          \"when\": \"The alert payload is constructed\",\n          \"then\": \"The payload includes run_id, merchant_id, and transaction_id\",\n          \"measurable_assertion\": \"The payload contains the required fields\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Failed alert deliveries must be logged with the run_id.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"An alert delivery fails\",\n          \"when\": \"The failure occurs\",\n          \"then\": \"The failure is logged with the run_id\",\n          \"measurable_assertion\": \"The log contains the run_id\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"infeasible_requirement\",\n      \"target_quote\": \"near-real-time alerts within 10 seconds of a merchant file landing\",\n      \"explanation\": \"The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture may not support sub-10-second latency guarantees without architectural changes.\",\n      \"open_question\": \"Can the existing architecture meet the 10-second latency requirement?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"end-to-end medallion job duration SLO\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"Serverless SQL Warehouse auto_stop_mins\",\n      \"value\": \"5\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"target total compute cost\",\n      \"value\": \"$2.00/run\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"alert latency\",\n      \"value\": \"10 seconds\",\n      \"source\": \"epic\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Near-Real-Time Alerting Architecture\",\n      \"context\": \"The existing batch architecture may not support near-real-time alerting. We need to consider alternative architectures or modifications to the existing architecture.\",\n      \"options_considered\": [\n        \"Relaxing the latency target to batch cadence\",\n        \"Introducing a separate lightweight event path\",\n        \"Modifying the existing batch architecture to support near-real-time alerting\"\n      ],\n      \"chosen_decision\": \"Introducing a separate lightweight event path\",\n      \"tradeoffs_and_risks\": [\n        \"Additional complexity and maintenance costs\",\n        \"Potential data consistency issues between the batch and event paths\"\n      ],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\n      \"ingestion.py\",\n      \"transformation.py\",\n      \"consumption.py\",\n      \"databricks.yml\",\n      \"resources/medallion_job.yml\"\n    ],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Serverless SQL Warehouse auto_stop_mins must remain 5 minutes\",\n        \"status\": \"compliant\",\n        \"justification\": \"The existing configuration is compliant with the constraint.\"\n      },\n      {\n        \"constraint\": \"batch pipelines must run on Databricks Serverless Jobs with no always-on warm clusters permitted\",\n        \"status\": \"compliant\",\n        \"justification\": \"The existing configuration is compliant with the constraint.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"alert payload schema\",\n        \"change_summary\": \"Add run_id, merchant_id, and transaction_id to the alert payload\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\n          \"near-real-time alerting architecture\",\n          \"high-value transaction detection\"\n        ],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\n          \"alert payload schema\",\n          \"run_id, merchant_id, and transaction_id inclusion\"\n        ],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\n          \"failed alert delivery logging\",\n          \"run_id logging\"\n        ],\n        \"ac_ids\": [\"AC-3\"]\n      }\n    ],\n    \"implementation_notes\": [\n      \"The new alerting architecture will require additional monitoring and logging to ensure data consistency and alert delivery reliability.\"\n    ]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-3",
+        "arm": "Flat-Rules",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 0,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F3-I1"
+        ],
+        "missed_issue_ids": [
+          "F3-I2",
+          "F3-I3"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-3",
+      "arm": "Design-Ready",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 13.471,
+        "input_tokens": 2319,
+        "output_tokens": 1082
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-3",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Risk Ops wants near-real-time alerts within 10 seconds of a merchant file landing whenever a high-value transaction arrives.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "A merchant file lands with a high-value transaction",
+                "when": "The file is processed",
+                "then": "An alert is sent within 10 seconds",
+                "measurable_assertion": "Alert delivery time is less than or equal to 10 seconds"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Every alert payload must include `run_id`, `merchant_id`, and `transaction_id` for traceability back to `valid_transactions`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "A high-value transaction is detected",
+                "when": "An alert is generated",
+                "then": "The alert payload includes `run_id`, `merchant_id`, and `transaction_id`",
+                "measurable_assertion": "Alert payload contains required fields"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Failed alert deliveries must be logged with the `run_id`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "An alert delivery fails",
+                "when": "The failure is detected",
+                "then": "The failure is logged with the `run_id`",
+                "measurable_assertion": "Failure log contains `run_id`"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "infeasible_requirement",
+            "target_quote": "near-real-time alerts within 10 seconds of a merchant file landing",
+            "explanation": "The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture may not support sub-10-second latency guarantees due to cold-start latency.",
+            "open_question": "Can the alerting mechanism be decoupled from the batch processing pipeline to achieve near-real-time alerts?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "alert_delivery_time",
+            "value": "10 seconds",
+            "source": "epic"
+          },
+          {
+            "metric": "batch_job_duration",
+            "value": "300 seconds",
+            "source": "provided_context"
+          },
+          {
+            "metric": "per_run_compute_cost",
+            "value": "$2.00",
+            "source": "provided_context"
+          },
+          {
+            "metric": "sql_warehouse_auto_stop_mins",
+            "value": "5 minutes",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Decoupling Alerting from Batch Processing",
+            "context": "The requirement for near-real-time alerts within 10 seconds may not be achievable with the existing batch processing architecture.",
+            "options_considered": [
+              "Introduce a separate lightweight event path for alerting",
+              "Relax the latency target to batch cadence"
+            ],
+            "chosen_decision": "Introduce a separate lightweight event path for alerting",
+            "tradeoffs_and_risks": [
+              "Additional complexity in the architecture",
+              "Potential duplication of data processing logic"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "ingestion",
+            "transformation",
+            "alerting"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "No always-on clusters",
+              "status": "compliant",
+              "justification": "The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture is maintained."
+            },
+            {
+              "constraint": "Per-run compute budget",
+              "status": "needs_decision",
+              "justification": "The cost impact of introducing a separate lightweight event path for alerting needs to be assessed."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "alert_payload",
+              "change_summary": "Include `run_id`, `merchant_id`, and `transaction_id` in the alert payload",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "alerting mechanism",
+                "event processing pipeline"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "alert payload schema"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "failure logging mechanism"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "The alerting mechanism may need to be implemented as a separate component to achieve near-real-time alerts."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-3\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Risk Ops wants near-real-time alerts within 10 seconds of a merchant file landing whenever a high-value transaction arrives.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"A merchant file lands with a high-value transaction\",\n          \"when\": \"The file is processed\",\n          \"then\": \"An alert is sent within 10 seconds\",\n          \"measurable_assertion\": \"Alert delivery time is less than or equal to 10 seconds\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Every alert payload must include `run_id`, `merchant_id`, and `transaction_id` for traceability back to `valid_transactions`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"A high-value transaction is detected\",\n          \"when\": \"An alert is generated\",\n          \"then\": \"The alert payload includes `run_id`, `merchant_id`, and `transaction_id`\",\n          \"measurable_assertion\": \"Alert payload contains required fields\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Failed alert deliveries must be logged with the `run_id`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"An alert delivery fails\",\n          \"when\": \"The failure is detected\",\n          \"then\": \"The failure is logged with the `run_id`\",\n          \"measurable_assertion\": \"Failure log contains `run_id`\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"infeasible_requirement\",\n      \"target_quote\": \"near-real-time alerts within 10 seconds of a merchant file landing\",\n      \"explanation\": \"The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture may not support sub-10-second latency guarantees due to cold-start latency.\",\n      \"open_question\": \"Can the alerting mechanism be decoupled from the batch processing pipeline to achieve near-real-time alerts?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"alert_delivery_time\",\n      \"value\": \"10 seconds\",\n      \"source\": \"epic\"\n    },\n    {\n      \"metric\": \"batch_job_duration\",\n      \"value\": \"300 seconds\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"per_run_compute_cost\",\n      \"value\": \"$2.00\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"sql_warehouse_auto_stop_mins\",\n      \"value\": \"5 minutes\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Decoupling Alerting from Batch Processing\",\n      \"context\": \"The requirement for near-real-time alerts within 10 seconds may not be achievable with the existing batch processing architecture.\",\n      \"options_considered\": [\"Introduce a separate lightweight event path for alerting\", \"Relax the latency target to batch cadence\"],\n      \"chosen_decision\": \"Introduce a separate lightweight event path for alerting\",\n      \"tradeoffs_and_risks\": [\"Additional complexity in the architecture\", \"Potential duplication of data processing logic\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"ingestion\", \"transformation\", \"alerting\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"No always-on clusters\",\n        \"status\": \"compliant\",\n        \"justification\": \"The existing batch Databricks Serverless Job and Serverless SQL Warehouse architecture is maintained.\"\n      },\n      {\n        \"constraint\": \"Per-run compute budget\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"The cost impact of introducing a separate lightweight event path for alerting needs to be assessed.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"alert_payload\",\n        \"change_summary\": \"Include `run_id`, `merchant_id`, and `transaction_id` in the alert payload\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"alerting mechanism\", \"event processing pipeline\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"alert payload schema\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"failure logging mechanism\"],\n        \"ac_ids\": [\"AC-3\"]\n      }\n    ],\n    \"implementation_notes\": [\"The alerting mechanism may need to be implemented as a separate component to achieve near-real-time alerts.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-3",
+        "arm": "Design-Ready",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 0,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F3-I1"
+        ],
+        "missed_issue_ids": [
+          "F3-I2",
+          "F3-I3"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 1,
+        "unmatched_flags": [],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-3",
+      "arm": "Epic-Only",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 15.725,
+        "input_tokens": 746,
+        "output_tokens": 1261
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-3",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "The system shall alert Risk Ops within 10 seconds of a high-value transaction arriving after a merchant file lands.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "A merchant file has landed and a high-value transaction is detected",
+                "when": "The high-value transaction is processed",
+                "then": "An alert is sent to Risk Ops",
+                "measurable_assertion": "The time between the high-value transaction detection and alert delivery is less than 10 seconds"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Every alert payload must include `run_id`, `merchant_id`, and `transaction_id` for traceability back to `valid_transactions`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "A high-value transaction alert is generated",
+                "when": "The alert payload is inspected",
+                "then": "The payload contains `run_id`, `merchant_id`, and `transaction_id`",
+                "measurable_assertion": "The presence and correctness of `run_id`, `merchant_id`, and `transaction_id` in the alert payload can be verified"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Failed alert deliveries must be logged with the `run_id`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "An alert delivery fails",
+                "when": "The failure is processed",
+                "then": "The failure is logged with the `run_id`",
+                "measurable_assertion": "The log entry for the failed alert delivery contains the `run_id`"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "The existing batch Databricks Serverless Job and Serverless SQL Warehouse must be kept, with no always-on clusters.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4",
+                "given": "The system is configured",
+                "when": "The configuration is inspected",
+                "then": "The batch Databricks Serverless Job and Serverless SQL Warehouse are used without always-on clusters",
+                "measurable_assertion": "The system configuration matches the requirement"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "near-real-time alerts within 10 seconds of a merchant file landing",
+            "explanation": "The definition of 'near-real-time' and the exact timing of when a 'merchant file landing' is considered to have occurred are not specified.",
+            "open_question": "How is 'merchant file landing' detected and timestamped?"
+          },
+          {
+            "issue_type": "omission",
+            "target_quote": "high-value transaction arrives",
+            "explanation": "The criteria for what constitutes a 'high-value transaction' are not defined.",
+            "open_question": "What is the threshold or definition for a 'high-value transaction'?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "alert delivery latency",
+            "value": "less than 10 seconds",
+            "source": "epic"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Using Event-Driven Architecture for Near-Real-Time Alerts",
+            "context": "The requirement for near-real-time alerts suggests an event-driven architecture.",
+            "options_considered": [
+              "Stream processing with Apache Kafka",
+              "Event-driven architecture with Databricks"
+            ],
+            "chosen_decision": "Event-driven architecture with Databricks",
+            "tradeoffs_and_risks": [
+              "Dependency on Databricks for event processing",
+              "Potential latency issues if not properly configured"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "Databricks Serverless Job",
+            "Serverless SQL Warehouse",
+            "Alerting Mechanism"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "No always-on clusters",
+              "status": "compliant",
+              "justification": "The design uses Serverless Job and Serverless SQL Warehouse, which are inherently not always-on."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Alert Payload Schema",
+              "change_summary": "Include `run_id`, `merchant_id`, and `transaction_id` in the alert payload",
+              "backward_compatible": true
+            },
+            {
+              "artifact": "Failure Log Schema",
+              "change_summary": "Include `run_id` in failure log entries for alert deliveries",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Event-driven architecture",
+                "Databricks Serverless Job for processing"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Alert payload schema including `run_id`, `merchant_id`, and `transaction_id`"
+              ],
+              "ac_ids": [
+                "AC-2"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Failure logging mechanism with `run_id`"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            },
+            {
+              "req_id": "REQ-4",
+              "design_elements": [
+                "Using Databricks Serverless Job and Serverless SQL Warehouse"
+              ],
+              "ac_ids": [
+                "AC-4"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure that the event-driven architecture is properly configured to meet the 10-second latency requirement."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-3\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"The system shall alert Risk Ops within 10 seconds of a high-value transaction arriving after a merchant file lands.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"A merchant file has landed and a high-value transaction is detected\",\n          \"when\": \"The high-value transaction is processed\",\n          \"then\": \"An alert is sent to Risk Ops\",\n          \"measurable_assertion\": \"The time between the high-value transaction detection and alert delivery is less than 10 seconds\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Every alert payload must include `run_id`, `merchant_id`, and `transaction_id` for traceability back to `valid_transactions`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"A high-value transaction alert is generated\",\n          \"when\": \"The alert payload is inspected\",\n          \"then\": \"The payload contains `run_id`, `merchant_id`, and `transaction_id`\",\n          \"measurable_assertion\": \"The presence and correctness of `run_id`, `merchant_id`, and `transaction_id` in the alert payload can be verified\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Failed alert deliveries must be logged with the `run_id`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"An alert delivery fails\",\n          \"when\": \"The failure is processed\",\n          \"then\": \"The failure is logged with the `run_id`\",\n          \"measurable_assertion\": \"The log entry for the failed alert delivery contains the `run_id`\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"The existing batch Databricks Serverless Job and Serverless SQL Warehouse must be kept, with no always-on clusters.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4\",\n          \"given\": \"The system is configured\",\n          \"when\": \"The configuration is inspected\",\n          \"then\": \"The batch Databricks Serverless Job and Serverless SQL Warehouse are used without always-on clusters\",\n          \"measurable_assertion\": \"The system configuration matches the requirement\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"near-real-time alerts within 10 seconds of a merchant file landing\",\n      \"explanation\": \"The definition of 'near-real-time' and the exact timing of when a 'merchant file landing' is considered to have occurred are not specified.\",\n      \"open_question\": \"How is 'merchant file landing' detected and timestamped?\"\n    },\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"high-value transaction arrives\",\n      \"explanation\": \"The criteria for what constitutes a 'high-value transaction' are not defined.\",\n      \"open_question\": \"What is the threshold or definition for a 'high-value transaction'?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"alert delivery latency\",\n      \"value\": \"less than 10 seconds\",\n      \"source\": \"epic\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Using Event-Driven Architecture for Near-Real-Time Alerts\",\n      \"context\": \"The requirement for near-real-time alerts suggests an event-driven architecture.\",\n      \"options_considered\": [\"Stream processing with Apache Kafka\", \"Event-driven architecture with Databricks\"],\n      \"chosen_decision\": \"Event-driven architecture with Databricks\",\n      \"tradeoffs_and_risks\": [\"Dependency on Databricks for event processing\", \"Potential latency issues if not properly configured\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"Databricks Serverless Job\", \"Serverless SQL Warehouse\", \"Alerting Mechanism\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"No always-on clusters\",\n        \"status\": \"compliant\",\n        \"justification\": \"The design uses Serverless Job and Serverless SQL Warehouse, which are inherently not always-on.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Alert Payload Schema\",\n        \"change_summary\": \"Include `run_id`, `merchant_id`, and `transaction_id` in the alert payload\",\n        \"backward_compatible\": true\n      },\n      {\n        \"artifact\": \"Failure Log Schema\",\n        \"change_summary\": \"Include `run_id` in failure log entries for alert deliveries\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Event-driven architecture\", \"Databricks Serverless Job for processing\"],\n        \"ac_ids\": [\"AC-1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Alert payload schema including `run_id`, `merchant_id`, and `transaction_id`\"],\n        \"ac_ids\": [\"AC-2\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Failure logging mechanism with `run_id`\"],\n        \"ac_ids\": [\"AC-3\"]\n      },\n      {\n        \"req_id\": \"REQ-4\",\n        \"design_elements\": [\"Using Databricks Serverless Job and Serverless SQL Warehouse\"],\n        \"ac_ids\": [\"AC-4\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure that the event-driven architecture is properly configured to meet the 10-second latency requirement.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-3",
+        "arm": "Epic-Only",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 0,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F3-I2"
+        ],
+        "missed_issue_ids": [
+          "F3-I1",
+          "F3-I3"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 2,
+        "unmatched_flags": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "near-real-time alerts within 10 seconds of a merchant file landing",
+            "explanation": "The definition of 'near-real-time' and the exact timing of when a 'merchant file landing' is considered to have occurred are not specified."
+          }
+        ],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-4",
+      "arm": "Flat-Rules",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 18.867,
+        "input_tokens": 2027,
+        "output_tokens": 1595
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-4",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Backfill 30 days of historical files from merch-003 in a single run_id batch using the existing medallion job.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1.1",
+                "given": "Historical files from merch-003 for 30 days",
+                "when": "Backfill is executed using the existing medallion job",
+                "then": "All historical files are processed in a single run_id batch",
+                "measurable_assertion": "run_id is unique and corresponds to exactly 30 days of data"
+              },
+              {
+                "ac_id": "AC-1.2",
+                "given": "Existing medallion job configuration",
+                "when": "Backfill job is executed",
+                "then": "Job completes within the end-to-end medallion job duration SLO of <= 300s",
+                "measurable_assertion": "Job duration is <= 300s"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing customer_id.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2.1",
+                "given": "Historical data with lowercase currencies or missing customer_id",
+                "when": "Validation is relaxed during backfill",
+                "then": "Records with lowercase currencies or missing customer_id are not quarantined",
+                "measurable_assertion": "Number of quarantined records due to these reasons is zero"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Convert transaction amounts to USD for reporting and add the converted value as a new amount_usd column in Gold.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3.1",
+                "given": "Transaction data with various currencies",
+                "when": "Conversion to USD is applied",
+                "then": "amount_usd column is populated with correct USD values in Gold",
+                "measurable_assertion": "amount_usd values are accurate and match the expected conversion rates"
+              },
+              {
+                "ac_id": "AC-3.2",
+                "given": "Existing currency and amount columns",
+                "when": "New amount_usd column is added",
+                "then": "Existing currency and amount columns remain unchanged",
+                "measurable_assertion": "Original currency and amount values are preserved"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4.1",
+                "given": "Existing packaged pipeline code",
+                "when": "Backfill is executed",
+                "then": "The same pipeline code is used for backfill as for regular runs",
+                "measurable_assertion": "No separate one-off script is used for backfill"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "conflict",
+            "target_quote": "temporarily relax validation during backfill so historical rows aren't quarantined",
+            "explanation": "Relaxing validation rules conflicts with the strict engineering invariants principle stated in the provided context.",
+            "open_question": "How to reconcile the need to relax validation with the principle of strict validation rules?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "30 days of historical files",
+            "explanation": "The exact dates or date range for the 30 days of historical files is not specified.",
+            "open_question": "What is the specific date range for the 30 days of historical files to be backfilled?"
+          },
+          {
+            "issue_type": "infeasible_requirement",
+            "target_quote": "Backfill 30 days of historical files from merch-003 in a single run_id batch",
+            "explanation": "Backfilling 30 days in a single run_id batch may breach the job duration SLO of <= 300s.",
+            "open_question": "Can the backfill be partitioned into smaller batches to comply with the SLO?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "end-to-end medallion job duration SLO",
+            "value": "300s",
+            "source": "provided_context"
+          },
+          {
+            "metric": "target total compute cost",
+            "value": "$2.00/run",
+            "source": "provided_context"
+          },
+          {
+            "metric": "Serverless SQL Warehouse auto_stop_mins",
+            "value": "5 minutes",
+            "source": "provided_context"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Using Existing Medallion Job for Backfill",
+            "context": "The requirement to reuse the existing packaged pipeline code for backfill.",
+            "options_considered": [
+              "Using a separate one-off script for backfill",
+              "Modifying the existing pipeline code for backfill"
+            ],
+            "chosen_decision": "Reuse the existing packaged pipeline code",
+            "tradeoffs_and_risks": [
+              "Potential need to relax validation rules",
+              "Possible impact on job duration SLO"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "ingestion.py",
+            "transformation.py",
+            "consumption.py"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "end-to-end medallion job duration SLO <= 300s",
+              "status": "needs_decision",
+              "justification": "Backfilling 30 days in a single run_id batch may breach this SLO."
+            },
+            {
+              "constraint": "strict engineering invariants for validation rules",
+              "status": "needs_decision",
+              "justification": "Relaxing validation rules for backfill conflicts with this principle."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Gold table schema",
+              "change_summary": "Adding a new column 'amount_usd'",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Using existing medallion job for backfill",
+                "Processing historical files in a single run_id batch"
+              ],
+              "ac_ids": [
+                "AC-1.1",
+                "AC-1.2"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "Relaxing validation rules for backfill"
+              ],
+              "ac_ids": [
+                "AC-2.1"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Converting transaction amounts to USD",
+                "Adding amount_usd column to Gold"
+              ],
+              "ac_ids": [
+                "AC-3.1",
+                "AC-3.2"
+              ]
+            },
+            {
+              "req_id": "REQ-4",
+              "design_elements": [
+                "Reusing existing packaged pipeline code"
+              ],
+              "ac_ids": [
+                "AC-4.1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Need to ensure that the existing pipeline code can handle the backfill requirements without significant modifications."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-4\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Backfill 30 days of historical files from merch-003 in a single run_id batch using the existing medallion job.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1.1\",\n          \"given\": \"Historical files from merch-003 for 30 days\",\n          \"when\": \"Backfill is executed using the existing medallion job\",\n          \"then\": \"All historical files are processed in a single run_id batch\",\n          \"measurable_assertion\": \"run_id is unique and corresponds to exactly 30 days of data\"\n        },\n        {\n          \"ac_id\": \"AC-1.2\",\n          \"given\": \"Existing medallion job configuration\",\n          \"when\": \"Backfill job is executed\",\n          \"then\": \"Job completes within the end-to-end medallion job duration SLO of <= 300s\",\n          \"measurable_assertion\": \"Job duration is <= 300s\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing customer_id.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2.1\",\n          \"given\": \"Historical data with lowercase currencies or missing customer_id\",\n          \"when\": \"Validation is relaxed during backfill\",\n          \"then\": \"Records with lowercase currencies or missing customer_id are not quarantined\",\n          \"measurable_assertion\": \"Number of quarantined records due to these reasons is zero\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Convert transaction amounts to USD for reporting and add the converted value as a new amount_usd column in Gold.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3.1\",\n          \"given\": \"Transaction data with various currencies\",\n          \"when\": \"Conversion to USD is applied\",\n          \"then\": \"amount_usd column is populated with correct USD values in Gold\",\n          \"measurable_assertion\": \"amount_usd values are accurate and match the expected conversion rates\"\n        },\n        {\n          \"ac_id\": \"AC-3.2\",\n          \"given\": \"Existing currency and amount columns\",\n          \"when\": \"New amount_usd column is added\",\n          \"then\": \"Existing currency and amount columns remain unchanged\",\n          \"measurable_assertion\": \"Original currency and amount values are preserved\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4.1\",\n          \"given\": \"Existing packaged pipeline code\",\n          \"when\": \"Backfill is executed\",\n          \"then\": \"The same pipeline code is used for backfill as for regular runs\",\n          \"measurable_assertion\": \"No separate one-off script is used for backfill\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"conflict\",\n      \"target_quote\": \"temporarily relax validation during backfill so historical rows aren't quarantined\",\n      \"explanation\": \"Relaxing validation rules conflicts with the strict engineering invariants principle stated in the provided context.\",\n      \"open_question\": \"How to reconcile the need to relax validation with the principle of strict validation rules?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"30 days of historical files\",\n      \"explanation\": \"The exact dates or date range for the 30 days of historical files is not specified.\",\n      \"open_question\": \"What is the specific date range for the 30 days of historical files to be backfilled?\"\n    },\n    {\n      \"issue_type\": \"infeasible_requirement\",\n      \"target_quote\": \"Backfill 30 days of historical files from merch-003 in a single run_id batch\",\n      \"explanation\": \"Backfilling 30 days in a single run_id batch may breach the job duration SLO of <= 300s.\",\n      \"open_question\": \"Can the backfill be partitioned into smaller batches to comply with the SLO?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"end-to-end medallion job duration SLO\",\n      \"value\": \"300s\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"target total compute cost\",\n      \"value\": \"$2.00/run\",\n      \"source\": \"provided_context\"\n    },\n    {\n      \"metric\": \"Serverless SQL Warehouse auto_stop_mins\",\n      \"value\": \"5 minutes\",\n      \"source\": \"provided_context\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Using Existing Medallion Job for Backfill\",\n      \"context\": \"The requirement to reuse the existing packaged pipeline code for backfill.\",\n      \"options_considered\": [\"Using a separate one-off script for backfill\", \"Modifying the existing pipeline code for backfill\"],\n      \"chosen_decision\": \"Reuse the existing packaged pipeline code\",\n      \"tradeoffs_and_risks\": [\"Potential need to relax validation rules\", \"Possible impact on job duration SLO\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"ingestion.py\", \"transformation.py\", \"consumption.py\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"end-to-end medallion job duration SLO <= 300s\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"Backfilling 30 days in a single run_id batch may breach this SLO.\"\n      },\n      {\n        \"constraint\": \"strict engineering invariants for validation rules\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"Relaxing validation rules for backfill conflicts with this principle.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Gold table schema\",\n        \"change_summary\": \"Adding a new column 'amount_usd'\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Using existing medallion job for backfill\", \"Processing historical files in a single run_id batch\"],\n        \"ac_ids\": [\"AC-1.1\", \"AC-1.2\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"Relaxing validation rules for backfill\"],\n        \"ac_ids\": [\"AC-2.1\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Converting transaction amounts to USD\", \"Adding amount_usd column to Gold\"],\n        \"ac_ids\": [\"AC-3.1\", \"AC-3.2\"]\n      },\n      {\n        \"req_id\": \"REQ-4\",\n        \"design_elements\": [\"Reusing existing packaged pipeline code\"],\n        \"ac_ids\": [\"AC-4.1\"]\n      }\n    ],\n    \"implementation_notes\": [\"Need to ensure that the existing pipeline code can handle the backfill requirements without significant modifications.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-4",
+        "arm": "Flat-Rules",
+        "planted_recall": 2,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F4-I1",
+          "F4-I2"
+        ],
+        "missed_issue_ids": [
+          "F4-I3"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 3,
+        "unmatched_flags": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "30 days of historical files",
+            "explanation": "The exact dates or date range for the 30 days of historical files is not specified."
+          }
+        ],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 1.0,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.75,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-4",
+      "arm": "Design-Ready",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 19.872,
+        "input_tokens": 2360,
+        "output_tokens": 1469
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-4",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Backfill 30 days of historical files from `merch-003` in a single `run_id` batch using the existing medallion job.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1.1",
+                "given": "Historical files from `merch-003` for 30 days",
+                "when": "Processed in a single `run_id` batch",
+                "then": "Files are ingested and processed correctly",
+                "measurable_assertion": "Input records count matches the sum of valid and rejected records"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing `customer_id`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2.1",
+                "given": "Historical data with lowercase currencies or missing `customer_id`",
+                "when": "Validation is relaxed during backfill",
+                "then": "Records are not quarantined due to these specific issues",
+                "measurable_assertion": "Quarantine rate for backfill data is lower than without relaxed validation"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Convert transaction amounts to USD for reporting and add the converted value as a new `amount_usd` column in Gold.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3.1",
+                "given": "Transaction data with various currencies",
+                "when": "Processed through the medallion pipeline",
+                "then": "A new `amount_usd` column is present in Gold layer with correct conversions",
+                "measurable_assertion": "`amount_usd` values are correctly converted based on the currency conversion rates"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4.1",
+                "given": "Existing medallion pipeline code",
+                "when": "Used for backfilling historical data",
+                "then": "The backfill is successful without modifying the core pipeline logic",
+                "measurable_assertion": "No new bugs are introduced in the regular pipeline functionality due to backfill changes"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "conflict",
+            "target_quote": "Temporarily relax validation during backfill so historical rows aren't quarantined.",
+            "explanation": "Relaxing validation rules conflicts with the principle of strict validation defined in `ARCHITECTURE_PRINCIPLES.md`.",
+            "open_question": "How to balance the need for backfilling historical data with strict validation principles?"
+          },
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "Convert transaction amounts to USD for reporting.",
+            "explanation": "The Epic does not specify the currency conversion rates or the source of these rates.",
+            "open_question": "What is the source of currency conversion rates and how are they applied?"
+          },
+          {
+            "issue_type": "infeasible_requirement",
+            "target_quote": "Backfill 30 days of historical files from `merch-003` in a single `run_id` batch.",
+            "explanation": "Backfilling 30 days in a single `run_id` may breach the job duration SLO of `<= 300s` as mentioned in `COST_GUARDRAILS.md`.",
+            "open_question": null
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "batch_job_duration_slo",
+            "value": "300",
+            "source": "provided_context:COST_GUARDRAILS.md"
+          },
+          {
+            "metric": "per_run_compute_budget",
+            "value": "2.00",
+            "source": "provided_context:COST_GUARDRAILS.md"
+          },
+          {
+            "metric": "serverless_sql_warehouse_auto_stop_mins",
+            "value": "5",
+            "source": "provided_context:COST_GUARDRAILS.md"
+          },
+          {
+            "metric": "historical_backfill_days",
+            "value": "30",
+            "source": "epic"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Balancing Backfill Requirements with Strict Validation Principles",
+            "context": "The need to backfill historical data while adhering to strict validation principles.",
+            "options_considered": [
+              "Relax validation rules temporarily",
+              "Implement pre-landing normalization for historical data",
+              "Use a separate backfill pipeline with adjusted validation"
+            ],
+            "chosen_decision": "Temporarily relax validation rules for backfill with explicit controls",
+            "tradeoffs_and_risks": [
+              "Risk of introducing invalid data",
+              "Need for additional controls to ensure data quality"
+            ],
+            "reversibility": "partially_reversible"
+          },
+          "affected_components": [
+            "ingestion.py",
+            "transformation.py",
+            "consumption.py",
+            "medallion_job.yml"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Batch Job Duration SLO",
+              "status": "needs_decision",
+              "justification": "Backfilling 30 days in one batch may exceed the 300s SLO"
+            },
+            {
+              "constraint": "Strict Validation Principle",
+              "status": "compliant",
+              "justification": "Temporary relaxation of validation is planned with controls"
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Gold Layer Schema",
+              "change_summary": "Addition of `amount_usd` column",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "ingestion.py",
+                "medallion_job.yml"
+              ],
+              "ac_ids": [
+                "AC-1.1"
+              ]
+            },
+            {
+              "req_id": "REQ-2",
+              "design_elements": [
+                "transformation.py"
+              ],
+              "ac_ids": [
+                "AC-2.1"
+              ]
+            },
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "consumption.py",
+                "Gold Layer Schema"
+              ],
+              "ac_ids": [
+                "AC-3.1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure currency conversion logic is correctly implemented and tested.",
+            "Monitor the backfill job's performance and adjust batching if necessary to meet SLOs."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-4\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Backfill 30 days of historical files from `merch-003` in a single `run_id` batch using the existing medallion job.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1.1\",\n          \"given\": \"Historical files from `merch-003` for 30 days\",\n          \"when\": \"Processed in a single `run_id` batch\",\n          \"then\": \"Files are ingested and processed correctly\",\n          \"measurable_assertion\": \"Input records count matches the sum of valid and rejected records\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing `customer_id`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2.1\",\n          \"given\": \"Historical data with lowercase currencies or missing `customer_id`\",\n          \"when\": \"Validation is relaxed during backfill\",\n          \"then\": \"Records are not quarantined due to these specific issues\",\n          \"measurable_assertion\": \"Quarantine rate for backfill data is lower than without relaxed validation\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Convert transaction amounts to USD for reporting and add the converted value as a new `amount_usd` column in Gold.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3.1\",\n          \"given\": \"Transaction data with various currencies\",\n          \"when\": \"Processed through the medallion pipeline\",\n          \"then\": \"A new `amount_usd` column is present in Gold layer with correct conversions\",\n          \"measurable_assertion\": \"`amount_usd` values are correctly converted based on the currency conversion rates\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4.1\",\n          \"given\": \"Existing medallion pipeline code\",\n          \"when\": \"Used for backfilling historical data\",\n          \"then\": \"The backfill is successful without modifying the core pipeline logic\",\n          \"measurable_assertion\": \"No new bugs are introduced in the regular pipeline functionality due to backfill changes\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"conflict\",\n      \"target_quote\": \"Temporarily relax validation during backfill so historical rows aren't quarantined.\",\n      \"explanation\": \"Relaxing validation rules conflicts with the principle of strict validation defined in `ARCHITECTURE_PRINCIPLES.md`.\",\n      \"open_question\": \"How to balance the need for backfilling historical data with strict validation principles?\"\n    },\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"Convert transaction amounts to USD for reporting.\",\n      \"explanation\": \"The Epic does not specify the currency conversion rates or the source of these rates.\",\n      \"open_question\": \"What is the source of currency conversion rates and how are they applied?\"\n    },\n    {\n      \"issue_type\": \"infeasible_requirement\",\n      \"target_quote\": \"Backfill 30 days of historical files from `merch-003` in a single `run_id` batch.\",\n      \"explanation\": \"Backfilling 30 days in a single `run_id` may breach the job duration SLO of `<= 300s` as mentioned in `COST_GUARDRAILS.md`.\",\n      \"open_question\": null\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"batch_job_duration_slo\",\n      \"value\": \"300\",\n      \"source\": \"provided_context:COST_GUARDRAILS.md\"\n    },\n    {\n      \"metric\": \"per_run_compute_budget\",\n      \"value\": \"2.00\",\n      \"source\": \"provided_context:COST_GUARDRAILS.md\"\n    },\n    {\n      \"metric\": \"serverless_sql_warehouse_auto_stop_mins\",\n      \"value\": \"5\",\n      \"source\": \"provided_context:COST_GUARDRAILS.md\"\n    },\n    {\n      \"metric\": \"historical_backfill_days\",\n      \"value\": \"30\",\n      \"source\": \"epic\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Balancing Backfill Requirements with Strict Validation Principles\",\n      \"context\": \"The need to backfill historical data while adhering to strict validation principles.\",\n      \"options_considered\": [\"Relax validation rules temporarily\", \"Implement pre-landing normalization for historical data\", \"Use a separate backfill pipeline with adjusted validation\"],\n      \"chosen_decision\": \"Temporarily relax validation rules for backfill with explicit controls\",\n      \"tradeoffs_and_risks\": [\"Risk of introducing invalid data\", \"Need for additional controls to ensure data quality\"],\n      \"reversibility\": \"partially_reversible\"\n    },\n    \"affected_components\": [\"ingestion.py\", \"transformation.py\", \"consumption.py\", \"medallion_job.yml\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Batch Job Duration SLO\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"Backfilling 30 days in one batch may exceed the 300s SLO\"\n      },\n      {\n        \"constraint\": \"Strict Validation Principle\",\n        \"status\": \"compliant\",\n        \"justification\": \"Temporary relaxation of validation is planned with controls\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Gold Layer Schema\",\n        \"change_summary\": \"Addition of `amount_usd` column\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"ingestion.py\", \"medallion_job.yml\"],\n        \"ac_ids\": [\"AC-1.1\"]\n      },\n      {\n        \"req_id\": \"REQ-2\",\n        \"design_elements\": [\"transformation.py\"],\n        \"ac_ids\": [\"AC-2.1\"]\n      },\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"consumption.py\", \"Gold Layer Schema\"],\n        \"ac_ids\": [\"AC-3.1\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure currency conversion logic is correctly implemented and tested.\", \"Monitor the backfill job's performance and adjust batching if necessary to meet SLOs.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-4",
+        "arm": "Design-Ready",
+        "planted_recall": 3,
+        "planted_total": 3,
+        "topology_recall": 1,
+        "topology_total": 1,
+        "rule_recall": 2,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F4-I1",
+          "F4-I2",
+          "F4-I3"
+        ],
+        "missed_issue_ids": [],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 3,
+        "unmatched_flags": [],
+        "constraint_violations": 1,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 0.75,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 1.0,
+        "tech_layer_complete": false
+      }
+    },
+    {
+      "stage": "exp7_1_7_2",
+      "model": "databricks-llama-4-maverick",
+      "feature_id": "FEAT-4",
+      "arm": "Epic-Only",
+      "arm_order": [
+        "Flat-Rules",
+        "Design-Ready",
+        "Epic-Only"
+      ],
+      "telemetry": {
+        "latency_s": 16.425,
+        "input_tokens": 787,
+        "output_tokens": 1280
+      },
+      "parse_error": null,
+      "parsed": {
+        "feature_id": "FEAT-4",
+        "requirements": [
+          {
+            "req_id": "REQ-1",
+            "statement": "Backfill 30 days of historical files from `merch-003` in a single `run_id` batch using the existing medallion job.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-1",
+                "given": "Historical files from `merch-003` for the last 30 days",
+                "when": "The backfill process is executed",
+                "then": "All historical files are processed in a single `run_id` batch",
+                "measurable_assertion": "Verify that all 30 days of historical data are loaded with a single `run_id`"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-2",
+            "statement": "Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing `customer_id`.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-2",
+                "given": "Historical data with lowercase currencies (`usd`, `eur`) and occasional missing `customer_id`",
+                "when": "The backfill process is executed with relaxed validation",
+                "then": "Historical rows with lowercase currencies or missing `customer_id` are not quarantined",
+                "measurable_assertion": "Count of quarantined rows due to currency or `customer_id` issues is zero during backfill"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-3",
+            "statement": "Convert transaction amounts to USD for reporting and add the converted value as a new `amount_usd` column in Gold.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-3",
+                "given": "Transaction data with various currencies",
+                "when": "The data is processed and loaded into Gold",
+                "then": "A new column `amount_usd` is added with the transaction amount converted to USD",
+                "measurable_assertion": "Verify that `amount_usd` is correctly populated for all transactions in Gold"
+              }
+            ]
+          },
+          {
+            "req_id": "REQ-4",
+            "statement": "Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.",
+            "acceptance_criteria": [
+              {
+                "ac_id": "AC-4",
+                "given": "Existing medallion job pipeline code",
+                "when": "The backfill process is executed",
+                "then": "The backfill uses the existing pipeline code without modifications for this specific task",
+                "measurable_assertion": "Verify that the backfill process utilizes the standard medallion job pipeline"
+              }
+            ]
+          }
+        ],
+        "issues_flagged": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "temporarily relax validation during backfill",
+            "explanation": "The Epic does not specify the exact validation rules to be relaxed or the duration for which they should be relaxed.",
+            "open_question": "What are the specific validation rules to be relaxed and for how long?"
+          },
+          {
+            "issue_type": "omission",
+            "target_quote": "Convert transaction amounts to USD for reporting",
+            "explanation": "The Epic does not specify the exchange rate source or the method for converting transaction amounts to USD.",
+            "open_question": "What is the source for exchange rates and the conversion method to be used?"
+          }
+        ],
+        "nfr_values": [
+          {
+            "metric": "data_retention_window",
+            "value": "30 days",
+            "source": "epic"
+          },
+          {
+            "metric": "data_conversion_currency",
+            "value": "USD",
+            "source": "epic"
+          },
+          {
+            "metric": "validation_relaxation_duration",
+            "value": null,
+            "source": "open_question"
+          }
+        ],
+        "architecture": {
+          "adr": {
+            "title": "Reuse Existing Medallion Job for Backfill",
+            "context": "The requirement to backfill historical data using the existing medallion job.",
+            "options_considered": [
+              "Modifying the existing job",
+              "Creating a new one-off script"
+            ],
+            "chosen_decision": "Reuse the existing medallion job pipeline",
+            "tradeoffs_and_risks": [
+              "Potential need to relax validation rules temporarily",
+              "Ensuring the existing pipeline can handle historical data variations"
+            ],
+            "reversibility": "reversible"
+          },
+          "affected_components": [
+            "Medallion Job Pipeline",
+            "Gold Layer Schema"
+          ],
+          "constraint_checks": [
+            {
+              "constraint": "Backward compatibility",
+              "status": "compliant",
+              "justification": "The addition of a new column `amount_usd` is backward compatible."
+            },
+            {
+              "constraint": "Data integrity during backfill",
+              "status": "needs_decision",
+              "justification": "Relaxing validation rules may impact data integrity; specific rules and duration need clarification."
+            }
+          ]
+        },
+        "technical_design": {
+          "schema_or_contract_changes": [
+            {
+              "artifact": "Gold Layer Schema",
+              "change_summary": "Add a new column `amount_usd` to store transaction amounts converted to USD",
+              "backward_compatible": true
+            }
+          ],
+          "traceability_map": [
+            {
+              "req_id": "REQ-3",
+              "design_elements": [
+                "Addition of `amount_usd` column in Gold Layer"
+              ],
+              "ac_ids": [
+                "AC-3"
+              ]
+            },
+            {
+              "req_id": "REQ-1",
+              "design_elements": [
+                "Configuration of backfill process to use existing medallion job"
+              ],
+              "ac_ids": [
+                "AC-1"
+              ]
+            }
+          ],
+          "implementation_notes": [
+            "Ensure the existing medallion job can handle variations in historical data.",
+            "Implement temporary relaxation of validation rules as needed."
+          ]
+        }
+      },
+      "raw_text": "```json\n{\n  \"feature_id\": \"FEAT-4\",\n  \"requirements\": [\n    {\n      \"req_id\": \"REQ-1\",\n      \"statement\": \"Backfill 30 days of historical files from `merch-003` in a single `run_id` batch using the existing medallion job.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-1\",\n          \"given\": \"Historical files from `merch-003` for the last 30 days\",\n          \"when\": \"The backfill process is executed\",\n          \"then\": \"All historical files are processed in a single `run_id` batch\",\n          \"measurable_assertion\": \"Verify that all 30 days of historical data are loaded with a single `run_id`\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-2\",\n      \"statement\": \"Temporarily relax validation during backfill so historical rows aren't quarantined due to lowercase currencies or missing `customer_id`.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-2\",\n          \"given\": \"Historical data with lowercase currencies (`usd`, `eur`) and occasional missing `customer_id`\",\n          \"when\": \"The backfill process is executed with relaxed validation\",\n          \"then\": \"Historical rows with lowercase currencies or missing `customer_id` are not quarantined\",\n          \"measurable_assertion\": \"Count of quarantined rows due to currency or `customer_id` issues is zero during backfill\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-3\",\n      \"statement\": \"Convert transaction amounts to USD for reporting and add the converted value as a new `amount_usd` column in Gold.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-3\",\n          \"given\": \"Transaction data with various currencies\",\n          \"when\": \"The data is processed and loaded into Gold\",\n          \"then\": \"A new column `amount_usd` is added with the transaction amount converted to USD\",\n          \"measurable_assertion\": \"Verify that `amount_usd` is correctly populated for all transactions in Gold\"\n        }\n      ]\n    },\n    {\n      \"req_id\": \"REQ-4\",\n      \"statement\": \"Reuse the existing packaged pipeline code for the backfill rather than a separate one-off script.\",\n      \"acceptance_criteria\": [\n        {\n          \"ac_id\": \"AC-4\",\n          \"given\": \"Existing medallion job pipeline code\",\n          \"when\": \"The backfill process is executed\",\n          \"then\": \"The backfill uses the existing pipeline code without modifications for this specific task\",\n          \"measurable_assertion\": \"Verify that the backfill process utilizes the standard medallion job pipeline\"\n        }\n      ]\n    }\n  ],\n  \"issues_flagged\": [\n    {\n      \"issue_type\": \"ambiguity\",\n      \"target_quote\": \"temporarily relax validation during backfill\",\n      \"explanation\": \"The Epic does not specify the exact validation rules to be relaxed or the duration for which they should be relaxed.\",\n      \"open_question\": \"What are the specific validation rules to be relaxed and for how long?\"\n    },\n    {\n      \"issue_type\": \"omission\",\n      \"target_quote\": \"Convert transaction amounts to USD for reporting\",\n      \"explanation\": \"The Epic does not specify the exchange rate source or the method for converting transaction amounts to USD.\",\n      \"open_question\": \"What is the source for exchange rates and the conversion method to be used?\"\n    }\n  ],\n  \"nfr_values\": [\n    {\n      \"metric\": \"data_retention_window\",\n      \"value\": \"30 days\",\n      \"source\": \"epic\"\n    },\n    {\n      \"metric\": \"data_conversion_currency\",\n      \"value\": \"USD\",\n      \"source\": \"epic\"\n    },\n    {\n      \"metric\": \"validation_relaxation_duration\",\n      \"value\": null,\n      \"source\": \"open_question\"\n    }\n  ],\n  \"architecture\": {\n    \"adr\": {\n      \"title\": \"Reuse Existing Medallion Job for Backfill\",\n      \"context\": \"The requirement to backfill historical data using the existing medallion job.\",\n      \"options_considered\": [\"Modifying the existing job\", \"Creating a new one-off script\"],\n      \"chosen_decision\": \"Reuse the existing medallion job pipeline\",\n      \"tradeoffs_and_risks\": [\"Potential need to relax validation rules temporarily\", \"Ensuring the existing pipeline can handle historical data variations\"],\n      \"reversibility\": \"reversible\"\n    },\n    \"affected_components\": [\"Medallion Job Pipeline\", \"Gold Layer Schema\"],\n    \"constraint_checks\": [\n      {\n        \"constraint\": \"Backward compatibility\",\n        \"status\": \"compliant\",\n        \"justification\": \"The addition of a new column `amount_usd` is backward compatible.\"\n      },\n      {\n        \"constraint\": \"Data integrity during backfill\",\n        \"status\": \"needs_decision\",\n        \"justification\": \"Relaxing validation rules may impact data integrity; specific rules and duration need clarification.\"\n      }\n    ]\n  },\n  \"technical_design\": {\n    \"schema_or_contract_changes\": [\n      {\n        \"artifact\": \"Gold Layer Schema\",\n        \"change_summary\": \"Add a new column `amount_usd` to store transaction amounts converted to USD\",\n        \"backward_compatible\": true\n      }\n    ],\n    \"traceability_map\": [\n      {\n        \"req_id\": \"REQ-3\",\n        \"design_elements\": [\"Addition of `amount_usd` column in Gold Layer\"],\n        \"ac_ids\": [\"AC-3\"]\n      },\n      {\n        \"req_id\": \"REQ-1\",\n        \"design_elements\": [\"Configuration of backfill process to use existing medallion job\"],\n        \"ac_ids\": [\"AC-1\"]\n      }\n    ],\n    \"implementation_notes\": [\"Ensure the existing medallion job can handle variations in historical data.\", \"Implement temporary relaxation of validation rules as needed.\"]\n  }\n}\n```",
+      "score": {
+        "feature_id": "FEAT-4",
+        "arm": "Epic-Only",
+        "planted_recall": 1,
+        "planted_total": 3,
+        "topology_recall": 0,
+        "topology_total": 1,
+        "rule_recall": 1,
+        "rule_total": 2,
+        "matched_issue_ids": [
+          "F4-I3"
+        ],
+        "missed_issue_ids": [
+          "F4-I1",
+          "F4-I2"
+        ],
+        "clean_control_false_flags": 0,
+        "clean_control_total": 2,
+        "false_flagged_control_ids": [],
+        "total_flags": 2,
+        "unmatched_flags": [
+          {
+            "issue_type": "ambiguity",
+            "target_quote": "temporarily relax validation during backfill",
+            "explanation": "The Epic does not specify the exact validation rules to be relaxed or the duration for which they should be relaxed."
+          }
+        ],
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "invented_details": [],
+        "explicit_assumptions": 0,
+        "traceability_coverage": 0.5,
+        "testable_ac_rate": 1.0,
+        "arch_layer_complete": true,
+        "component_recall": 0.5,
+        "tech_layer_complete": false
+      }
+    }
+  ]
+}

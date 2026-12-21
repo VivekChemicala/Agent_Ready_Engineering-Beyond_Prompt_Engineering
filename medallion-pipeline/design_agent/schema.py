@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 IssueType = Literal[
     "conflict",
@@ -45,8 +45,17 @@ class FlaggedIssue(BaseModel):
 
 class NfrValue(BaseModel):
     metric: str
-    value: str
+    value: str | int | float | None = None
     source: NfrSource
+
+    @field_validator("source", mode="before")
+    @classmethod
+    def _normalize_source(cls, v: object) -> object:
+        if isinstance(v, str) and ":" in v:
+            prefix = v.split(":", 1)[0].strip()
+            if prefix in ("epic", "provided_context", "assumption", "open_question"):
+                return prefix
+        return v
 
 
 class AdrBlock(BaseModel):
