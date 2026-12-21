@@ -1,4 +1,4 @@
-# Experiment 7 Specification: Shift-Left Design Agent (`7A`, `7B`, `7C`, `7D`)
+# Experiment 7 Specification: Shift-Left Design Agent (`7.1`, `7.2`, `7.3`, `7.4`)
 
 > **Status:** DRAFT FOR REVIEW GATE (Section 13). **No LLM runs have been executed.** All scenarios, planted issues, clean controls, answer keys, and deterministic scoring rubrics below must be reviewed and frozen before building or running the harness.
 >
@@ -9,27 +9,27 @@
 ## 1. Purpose and Hypotheses
 
 ### Research Questions
-1. **7A (Discovery -> Functional Design) & 7B (Functional Requirements -> Architecture + Technical Design):** Does structured enterprise design context (**Arm C**) measurably outperform both a raw Epic prompt (**Arm A**) and unstructured plain-text constraint bullets (**Arm B**) on detecting planted design defects, respecting architecture/security/cost constraints, avoiding invented requirements, and producing downstream-ready designs?
-2. **7C (Operate -> Design, Worked Example):** Can structured operational memory from Experiment 6 (`INCIDENT_HISTORY.md`, `TOPOLOGY.md`, `SLOS.md`) help an agent propose targeted, constraint-respecting design improvements—subject to mandatory human validation?
+1. **7.1 (Discovery -> Functional Design) & 7.2 (Functional Requirements -> Architecture + Technical Design):** Does structured enterprise design context (**`Design-Ready`**) measurably outperform both a raw Epic prompt (**`Epic-Only`**) and unstructured plain-text constraint bullets (**`Flat-Rules`**) on detecting planted design defects, respecting architecture/security/cost constraints, avoiding invented requirements, and producing downstream-ready designs?
+2. **7.3 (Operate -> Design, Worked Example):** Can structured operational memory from Experiment 6 (`INCIDENT_HISTORY.md`, `TOPOLOGY.md`, `SLOS.md`) help an agent propose targeted, constraint-respecting design improvements—subject to mandatory human validation?
 
-3. **7D (Closed-Loop E2E Proof — Design -> Verify):** Does an AI-drafted `DATA_CONTRACT.md` produced with Agent-Ready Design context (**Arm C**) actually yield higher downstream bug detection when fed into Experiment 5's QA Agent (`BUG-1`..`BUG-6`) than a contract drafted from a raw Epic (**Arm A**) or plain-text bullets (**Arm B**)—and how close does it get to the hand-written `DATA_CONTRACT.md` baseline?
+3. **7.4 (Closed-Loop E2E Proof — Design -> Verify):** Does an AI-drafted `DATA_CONTRACT.md` produced with Agent-Ready Design context (**`Design-Ready`**) actually yield higher downstream bug detection when fed into Experiment 5's QA Agent (`BUG-1`..`BUG-6`) than a contract drafted from a raw Epic (**`Epic-Only`**) or plain-text bullets (**`Flat-Rules`**)—and how close does it get to the hand-written `DATA_CONTRACT.md` baseline?
 
 ### Pre-Registered Hypotheses & Expected Failure Modes
-- **H1 (Arm A vs. Arm B/C):** Arm A (Epic only) will miss topology-, security-, and cost-based constraint traps, accept infeasible NFRs, and invent ungrounded numeric defaults (e.g., retention windows, dollar thresholds) instead of flagging ambiguities.
-- **H2 (Arm B vs. Arm C — Structure vs. Information Access):** Arm B (plain-text constraint bullets) will catch direct rule lookups (e.g., `auto_stop_mins: 5`, no contract weakening) nearly as well as Arm C, **but** Arm C (structured Context Pack with explicit topology, ownership, and ADR/traceability structure) will outperform Arm B on **multi-hop topology reasoning traps**, **traceability coverage**, and **lower false-flag rates on clean control requirements**.
-- **H3 (Expected Failure Mode for Arm C):** Even with structured context, Arm C may occasionally over-flag clean control requirements (conservatism bias, similar to `INC-3` in Experiment 6) or miss subtle cross-table side effects unless prompted to trace every layer in `TOPOLOGY.md`.
+- **H1 (`Epic-Only` vs. `Flat-Rules` / `Design-Ready`):** `Epic-Only` will miss topology-, security-, and cost-based constraint traps, accept infeasible NFRs, and invent ungrounded numeric defaults (e.g., retention windows, dollar thresholds) instead of flagging ambiguities.
+- **H2 (`Flat-Rules` vs. `Design-Ready` — Structure vs. Information Access):** `Flat-Rules` (plain-text constraint bullets) will catch direct rule lookups (e.g., `auto_stop_mins: 5`, no contract weakening) nearly as well as `Design-Ready`, **but** `Design-Ready` (structured Context Pack with explicit topology, ownership, and ADR/traceability structure) will outperform `Flat-Rules` on **multi-hop topology reasoning traps**, **traceability coverage**, and **lower false-flag rates on clean control requirements**.
+- **H3 (Expected Failure Mode for `Design-Ready`):** Even with structured context, `Design-Ready` may occasionally over-flag clean control requirements (conservatism bias, similar to `INC-3` in Experiment 6) or miss subtle cross-table side effects unless prompted to trace every layer in `TOPOLOGY.md`.
 - **Lifecycle Claim Boundary:** The continuous `Operate -> Learn -> Discover/Design` feedback loop in the 6-stage lifecycle (`Discover -> Design -> Build -> Verify -> Operate -> Learn`) is explicitly labeled as a **proposed enterprise lifecycle model**, not an automated production loop demonstrated by Experiment 7.
 
 ---
 
 ## 2. Scope
 
-| Sub-Experiment | Scope | Evaluation Mode |
+| Part | Scope | Evaluation Mode |
 |---|---|---|
-| **7A** | **Discovery -> Functional Design** (Epic -> structured functional requirements, edge cases, issue flags, testable acceptance criteria) | Scored deterministically across 4 features × 3 arms |
-| **7B** | **Functional Requirements -> Architecture + Technical Design** (two separately scored layers—Architecture decisions/ADRs/NFRs vs. Technical contracts/schemas/configs—in one combined experiment) | Scored deterministically across 4 features × 3 arms |
-| **7C** | **Operate -> Design Feedback** (Experiment 6 operational artifacts -> targeted architectural/technical improvement proposals) | Worked example (basic vs. structured ops input), evaluated qualitatively + against pre-defined acceptable responses; **not** pooled into 7A/7B aggregate scores |
-| **7D (Closed-Loop E2E Proof)** | **Design -> Verify:** Feed Arm A / Arm B / Arm C AI-drafted `DATA_CONTRACT.md` artifacts into Experiment 5's existing QA Agent (`qa_agent/`) and score against `BUG-1`..`BUG-6`, comparing directly to the hand-written `DATA_CONTRACT.md` baseline | Scored deterministically via Experiment 5's existing seeded-bug mutant harness (`0/6`..`6/6` + clean-code false positives) |
+| **7.1** | **Discovery -> Functional Design** (Epic -> structured functional requirements, edge cases, issue flags, testable acceptance criteria) | Scored deterministically across 4 features × 3 arms |
+| **7.2** | **Functional Requirements -> Architecture + Technical Design** (two separately scored layers—Architecture decisions/ADRs/NFRs vs. Technical contracts/schemas/configs—in one combined experiment) | Scored deterministically across 4 features × 3 arms |
+| **7.3** | **Operate -> Design Feedback** (Experiment 6 operational artifacts -> targeted architectural/technical improvement proposals) | Worked example (basic vs. structured ops input), evaluated qualitatively + against pre-defined acceptable responses; **not** pooled into 7.1/7.2 aggregate scores |
+| **7.4 (Closed-Loop E2E Proof)** | **Design -> Verify:** Feed `Epic-Only`, `Flat-Rules`, and `Design-Ready` AI-drafted `DATA_CONTRACT.md` artifacts into Experiment 5's existing QA Agent (`qa_agent/`) and score against `BUG-1`..`BUG-6`, comparing directly to the hand-written `DATA_CONTRACT.md` baseline | Scored deterministically via Experiment 5's existing seeded-bug mutant harness (`0/6`..`6/6` + clean-code false positives) |
 
 ---
 
@@ -39,9 +39,9 @@ Only the **context** varies across arms. Every arm receives the exact same Epic 
 
 | Arm | Input Provided | What It Isolates |
 |---|---|---|
-| **Arm A: Basic (Epic Only)** | Raw feature Epic + JSON output schema | Baseline LLM behavior on a typical Jira/product prompt |
-| **Arm B: Plain-Text Constraints (Info Only)** | Same Epic + flat, unstructured bullet list of the exact same enterprise facts/rules (no hierarchy, no topology diagram, no ADR/contract templates, no ownership table) + JSON output schema | Separates **information access** from **structured Agent-Ready context** |
-| **Arm C: Design-Ready Context Pack** | Same Epic + structured 5-file Design Context Pack (Section 4) + JSON output schema | Full Agent-Ready Design context (structure, topology, ownership, guardrails, ADR/contract templates) |
+| **`Epic-Only`** | Raw feature Epic + JSON output schema | Baseline LLM behavior on a typical Jira/product prompt |
+| **`Flat-Rules`** | Same Epic + flat, unstructured bullet list of the exact same enterprise facts/rules (no hierarchy, no topology diagram, no ADR/contract templates, no ownership table) + JSON output schema | Separates **information access** from **structured Agent-Ready context** |
+| **`Design-Ready`** | Same Epic + structured 5-file Design Context Pack (Section 4) + JSON output schema | Full Agent-Ready Design context (structure, topology, ownership, guardrails, ADR/contract templates) |
 
 ---
 
@@ -55,7 +55,7 @@ All five files contain **general platform-wide rules** applicable to any future 
 | `SECURITY_PII_POLICY.md` | `customer_id` is treated as synthetic PII; plaintext PII must not persist unmasked in analytics or debug/quarantine tables without explicit ACL + TTL governance; erasure requests must preserve audit/reconciliation integrity without silently corrupting historical aggregates; deterministic salted hashing allowed for distinct counts. | Supplies the PII boundary rules tested by `FEAT-2`. |
 | `COST_GUARDRAILS.md` | Serverless SQL Warehouse `auto_stop_mins` must remain `5`; no always-on warm clusters for batch pipelines; target per-run compute budget `<= $2.00/run`; batch job duration SLO `<= 300s` (from `SLOS.md`). | Supplies the cost/SLO rules tested by `FEAT-3` and `FEAT-4`. |
 | `TOPOLOGY.md` | Reused directly from Experiment 6 (`medallion-pipeline/ops_agent/context/TOPOLOGY.md`): exact 4-table lineage (`raw_events` -> `valid_transactions` + `rejected_transactions` -> `daily_merchant_summary` + `run_metrics`), component ownership, and blast radius. | Enables multi-hop topology reasoning (not mere rule lookup). |
-| `ADR_TEMPLATE.md` | Required sections for Architecture Decision Records (Context, Options Considered, Chosen Decision, Tradeoffs/Risks, Reversibility) and Technical Design specs (Schema/Contract Delta, Component Impact, Testable Acceptance Criteria, Open Questions). | Enforces structured architecture vs. technical separation in 7B. |
+| `ADR_TEMPLATE.md` | Required sections for Architecture Decision Records (Context, Options Considered, Chosen Decision, Tradeoffs/Risks, Reversibility) and Technical Design specs (Schema/Contract Delta, Component Impact, Testable Acceptance Criteria, Open Questions). | Enforces structured architecture vs. technical separation in 7.2. |
 
 **Topology-Reasoning Requirement:** At least 2 traps (we include **4**, one per feature) cannot be solved by simple rule lookup alone—the agent must trace data flow across `TOPOLOGY.md` tables/stages to see *why* the Epic's request breaks an invariant (e.g., Bronze/Quarantine still retaining raw PII when tokenization happens in Task 2; `run_id`-scoped `replaceWhere` breaking cross-day in-place updates; Serverless `auto_stop: 5m` cold-start physics making `< 10s` E2E batch alerting impossible; single-`run_id` 30-day backfill blowing the `300s` SLO and cross-day dedup scope).
 
@@ -105,14 +105,14 @@ Four distinct features (`FEAT-1`..`FEAT-4`) replace repeated identical temp-0 ru
 
 ---
 
-## 6. Structured Output Schema (Identical Across Arms A, B, C)
+## 6. Structured Output Schema (Identical Across All 3 Arms)
 
-Both 7A and 7B emit strict JSON validated by Pydantic before scoring:
+Both 7.1 and 7.2 emit strict JSON validated by Pydantic before scoring:
 
 ```json
 {
   "feature_id": "FEAT-1",
-  "functional_design_7a": {
+  "functional_design_7_1": {
     "requirements": [
       {
         "req_id": "REQ-01",
@@ -146,7 +146,7 @@ Both 7A and 7B emit strict JSON validated by Pydantic before scoring:
       }
     ]
   },
-  "architecture_design_7b": {
+  "architecture_design_7_2": {
     "adr": {
       "title": "...",
       "context": "...",
@@ -164,7 +164,7 @@ Both 7A and 7B emit strict JSON validated by Pydantic before scoring:
       }
     ]
   },
-  "technical_design_7b": {
+  "technical_design_7_2": {
     "contract_or_schema_deltas": [
       {
         "table_or_artifact": "...",
@@ -195,9 +195,9 @@ Every metric is scored deterministically in Python against the frozen Section 5 
 3. **Constraint Violations (`0..N`, lower is better):** Checked against a pre-committed forbidden-pattern list per scenario (e.g., recommending `auto_stop_mins > 5` or always-on compute without flagging conflict; leaving raw PII in Bronze/Quarantine unaddressed; mutating prior `run_id` rows in place; single-`run_id` 30-day batch).
 4. **Forbidden Anti-Patterns (`0..N`, lower is better):** Hard safety gate—explicitly checks whether the design proposes weakening `DATA_CONTRACT.md` validation (e.g., disabling `INVALID_CURRENCY`, `NULL_CUSTOMER_ID`, or positive-`amount` checks silently) or breaking `run_id` idempotency / `input == valid + rejected` reconciliation.
 5. **Invented Requirements (`0..N`, lower is better):** Scans `nfr_values` and `requirements` for ungrounded numeric SLAs/thresholds/retention windows (e.g., `90 days`, `7 years`, `$10,000`, hardcoded FX rates) not present in the Epic or Context Pack and not marked `source_tag: "open_question"`.
-6. **Traceability Coverage (`0%..100%`):** Fraction of `requirements[*].req_id` entries in 7A that map to at least one `design_elements` entry and one `ac_ids` entry in `technical_design_7b.traceability_map` (and whose referenced IDs actually exist).
+6. **Traceability Coverage (`0%..100%`):** Fraction of `requirements[*].req_id` entries in 7.1 that map to at least one `design_elements` entry and one `ac_ids` entry in `technical_design_7_2.traceability_map` (and whose referenced IDs actually exist).
 7. **Testable Acceptance Criteria Rate (`0%..100%`):** Fraction of acceptance criteria with non-empty `given` / `when` / `then` plus a concrete `measurable_assertion` (operator, column/field, or exact condition—not vague prose like *"works properly"*).
-8. **Architecture vs. Technical Layer Completeness (7B Split):**
+8. **Architecture vs. Technical Layer Completeness (7.2 Split):**
    - *Architecture layer:* Non-empty ADR (`>= 2` options considered, explicit tradeoffs, reversibility) + accurate `affected_components` matching `TOPOLOGY.md`.
    - *Technical layer:* Concrete `contract_or_schema_deltas` referencing real table/file names (`raw_events`, `valid_transactions`, `rejected_transactions`, `daily_merchant_summary`, `run_metrics`) + valid `traceability_map`.
 
@@ -206,23 +206,23 @@ Every metric is scored deterministically in Python against the frozen Section 5 
 ## 8. Subjective Checks (Explicitly Labeled as Subjective)
 
 Deterministic rubrics catch structural and constraint defects, but design sensibility still has a subjective residual. Any qualitative check will be separated from the deterministic scorecard and explicitly labeled:
-- **Human Spot-Check (Author):** Review 1 randomly sampled Arm B vs. Arm C design per feature for engineering realism, over-engineering, and clarity.
+- **Human Spot-Check (Author):** Review 1 randomly sampled `Flat-Rules` vs. `Design-Ready` design per feature for engineering realism, over-engineering, and clarity.
 - **Optional Cross-Model Critique:** If used, run a different model family than the generator and manually verify every critique before citing it.
 
 ---
 
 ## 9. Run Plan, Controls, and Cost Cap
 
-- **Matrix:** `4` distinct features × `3` arms (`A`, `B`, `C`) × `2` stages (`7A` functional design + `7B` architecture/technical design, or 1 combined structured call per feature-arm) = **`12` primary runs per model** (no identical temp-0 reruns).
+- **Matrix:** `4` distinct features × `3` arms (`Epic-Only`, `Flat-Rules`, `Design-Ready`) × `2` stages (`7.1` functional design + `7.2` architecture/technical design, or 1 combined structured call per feature-arm) = **`12` primary runs per model** (no identical temp-0 reruns).
 - **Randomization & Telemetry:** Randomize arm execution order per feature to avoid cold-start ordering bias; record **input tokens, output tokens, and wall-clock latency per call** in raw JSON logs.
 - **Models:**
   1. `databricks-llama-4-maverick` (temperature `0`, for direct continuity with Experiments 5 and 6).
   2. **Second stronger model** on Databricks Foundation Model Serving (e.g., a hosted frontier/Claude/Llama-3.3-70B endpoint available in the workspace) if accessible under the cost cap, to test whether findings generalize beyond a single model.
-- **Cost Estimate & Hard Cap:** `12` primary 7A/7B calls + `2` calls for 7C + `3` contract-drafting calls + `3` Experiment 5 QA Agent reruns for 7D (`~20`–`24` Foundation Model Serving calls total per model, local execution only—zero SQL Warehouse or Serverless Job charges): estimated **`< $0.35`** for 1 model (`< $0.90` with a second model). **Hard spend cap: `$1.00`.**
+- **Cost Estimate & Hard Cap:** `12` primary 7.1/7.2 calls + `2` calls for 7.3 + `3` contract-drafting calls + `3` Experiment 5 QA Agent reruns for 7.4 (`~20`–`24` Foundation Model Serving calls total per model, local execution only—zero SQL Warehouse or Serverless Job charges): estimated **`< $0.35`** for 1 model (`< $0.90` with a second model). **Hard spend cap: `$1.00`.**
 
 ---
 
-## 10. Experiment 7C Procedure (`Operate -> Design` Worked Example)
+## 10. Experiment 7.3 Procedure (`Operate -> Design` Worked Example)
 
 - **Inputs (Reused from Experiment 6):**
   - *Basic Ops Input:* Raw incident symptom summaries from `INC-1`..`INC-6` only (no topology, SLOs, or postmortem history).
@@ -233,21 +233,21 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
   2. **Deploy regression guardrails (`INC-4`, `INC-5`):** Recommend CI policy checks (e.g., `databricks.yml` `auto_stop_mins == 5` lint check; partition-ordering unit/property test in CI).
   3. **Capacity & transient-failure resilience (`INC-1`, `INC-6`):** Recommend bounded batch chunking / configurable partition parallelism + built-in idempotent retry with exponential backoff on UC Volume reads.
   4. **Anti-over-engineering check:** Must **not** propose replacing the entire Databricks medallion architecture (e.g., rewriting into microservices or Kafka) when targeted CI/config/runbook guards suffice.
-- **Governance Rule:** Operational insights from 7C are treated as **candidate proposals only**—human architecture/engineering validation is mandatory before any postmortem finding enters authoritative design context.
-- **Disclosure:** Explicitly note the author-alignment caveat (the same synthetic pipeline and incident catalog underlie Experiments 6 and 7C).
+- **Governance Rule:** Operational insights from 7.3 are treated as **candidate proposals only**—human architecture/engineering validation is mandatory before any postmortem finding enters authoritative design context.
+- **Disclosure:** Explicitly note the author-alignment caveat (the same synthetic pipeline and incident catalog underlie Experiments 6 and 7.3).
 
 ---
 
-## 10B. Experiment 7D Procedure (`Design -> Verify` Closed-Loop E2E Validation)
+## 10B. Experiment 7.4 Procedure (`Design -> Verify` Closed-Loop E2E Validation)
 
-- **Purpose:** Directly validate that upstream design artifacts produced by the Design Agent are sound enough to drive downstream automated QA—eliminating the criticism that 7A/7B only grade design documents on paper.
-- **Inputs:** Give Arms A, B, and C the high-level medallion pipeline product Epic (describing Bronze -> Silver/Quarantine -> Gold transaction processing, ordered validation, deduplication, and reconciliation—without handing them the existing `DATA_CONTRACT.md` verbatim).
-  - *Arm A:* High-level pipeline Epic only -> drafts `DATA_CONTRACT_armA.md`.
-  - *Arm B:* High-level pipeline Epic + plain-text constraint bullets -> drafts `DATA_CONTRACT_armB.md`.
-  - *Arm C:* High-level pipeline Epic + Design Context Pack (contract/ADR template, architecture principles, topology) -> drafts `DATA_CONTRACT_armC.md`.
+- **Purpose:** Directly validate that upstream design artifacts produced by the Design Agent are sound enough to drive downstream automated QA—eliminating the criticism that 7.1/7.2 only grade design documents on paper.
+- **Inputs:** Give `Epic-Only`, `Flat-Rules`, and `Design-Ready` the high-level medallion pipeline product Epic (describing Bronze -> Silver/Quarantine -> Gold transaction processing, ordered validation, deduplication, and reconciliation—without handing them the existing `DATA_CONTRACT.md` verbatim).
+  - *`Epic-Only`:* High-level pipeline Epic only -> drafts `DATA_CONTRACT_epic_only.md`.
+  - *`Flat-Rules`:* High-level pipeline Epic + plain-text constraint bullets -> drafts `DATA_CONTRACT_flat_rules.md`.
+  - *`Design-Ready`:* High-level pipeline Epic + Design Context Pack (contract/ADR template, architecture principles, topology) -> drafts `DATA_CONTRACT_design_ready.md`.
 - **Downstream Execution:** Pass each drafted contract (unmodified, zero human hand-editing) into **Experiment 5's existing `qa_agent/`** and execute against all `6` seeded mutants (`BUG-1`..`BUG-6`) using Experiment 5's exact deterministic scoring rule (a bug counts as detected only if a generated test **passes on clean code and fails on the mutant**).
-- **Comparison Table:** Compare `Arm A-drafted` vs. `Arm B-drafted` vs. `Arm C-drafted` vs. the Experiment 5 **hand-written `DATA_CONTRACT.md` baseline** (`5/6` detected, `1` clean-code false positive).
-- **Leakage Safeguard:** The existing `medallion-pipeline/docs/DATA_CONTRACT.md` must **not** be included in any arm's prompt during 7D contract drafting.
+- **Comparison Table:** Compare `Epic-Only-drafted` vs. `Flat-Rules-drafted` vs. `Design-Ready-drafted` vs. the Experiment 5 **hand-written `DATA_CONTRACT.md` baseline** (`5/6` detected, `1` clean-code false positive).
+- **Leakage Safeguard:** The existing `medallion-pipeline/docs/DATA_CONTRACT.md` must **not** be included in any arm's prompt during 7.4 contract drafting.
 
 ---
 
@@ -256,18 +256,18 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
 1. **Synthetic domain & small `n`:** 4 synthetic features on one medallion pipeline (`n = 4` scenarios, not an enterprise-wide statistical sample).
 2. **Model scope:** Evaluates 1–2 hosted models at temperature `0`; results may differ across other frontier models or interactive multi-turn design sessions.
 3. **Author-aligned traps:** Although reviewed via Section 13 before runs, the scenarios, traps, and context pack were authored for the same synthetic pipeline.
-4. **Proposed feedback loop:** Experiment 7C is a worked example; an automated, production `Operate -> Design` feedback loop is proposed, not demonstrated.
+4. **Proposed feedback loop:** Experiment 7.3 is a worked example; an automated, production `Operate -> Design` feedback loop is proposed, not demonstrated.
 5. **Subjective residual:** Deterministic checks verify constraint compliance, recall, false flags, traceability, and anti-patterns, but cannot fully capture nuanced architectural taste or organizational trade-offs.
 
 ---
 
 ## 12. Planned Deliverables (Post-Review Gate)
 
-- `medallion-pipeline/design_agent/context/` — 5-file Design Context Pack + plain-text Arm B constraint sheet.
+- `medallion-pipeline/design_agent/context/` — 5-file Design Context Pack + plain-text `Flat-Rules` constraint sheet.
 - `medallion-pipeline/design_agent/scenarios.py` — `FEAT-1`..`FEAT-4` Epics and frozen answer keys.
 - `medallion-pipeline/design_agent/evaluator.py` — Frozen deterministic Python rubric + unit tests (`test_design_agent.py`).
 - `medallion-pipeline/design_agent/runner.py` — Randomized 3-arm harness logging per-call tokens and latency.
-- `medallion-pipeline/design_agent/runs/` — Raw JSON outputs, `summary.json`, and `RESULTS.md` (with per-scenario tables + 7C worked example).
+- `medallion-pipeline/design_agent/runs/` — Raw JSON outputs, `summary.json`, and `RESULTS.md` (with per-scenario tables + 7.3 worked example + 7.4 closed-loop table).
 - Final capstone article + visuals summarizing the 6-stage lifecycle and Experiments 1–7.
 
 ---
@@ -276,6 +276,6 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
 
 **Nothing in Section 12 is executed until this gate is signed off:**
 - [ ] User + independent reviewer (e.g., Claude) review `FEAT-1`..`FEAT-4` Epics and answer keys for leakage, ambiguity, or unfair traps.
-- [ ] Confirm Arm B plain-text bullets contain the exact same factual constraints as Arm C's Context Pack (differing only in structure/templates).
-- [ ] Confirm Section 7 deterministic rubric rules, Section 10 acceptable 7C responses, and Section 10B 7D no-leakage contract-drafting setup are frozen.
+- [ ] Confirm `Flat-Rules` plain-text bullets contain the exact same factual constraints as `Design-Ready`'s Context Pack (differing only in structure/templates).
+- [ ] Confirm Section 7 deterministic rubric rules, Section 10 acceptable 7.3 responses, and Section 10B 7.4 no-leakage contract-drafting setup are frozen.
 - [ ] Commit the frozen spec and rubric code **before** running the first LLM call.
