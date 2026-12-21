@@ -1,4 +1,4 @@
-# Experiment 7 Specification: Shift-Left Design Agent (`7A`, `7B`, `7C`)
+# Experiment 7 Specification: Shift-Left Design Agent (`7A`, `7B`, `7C`, `7D`)
 
 > **Status:** DRAFT FOR REVIEW GATE (Section 13). **No LLM runs have been executed.** All scenarios, planted issues, clean controls, answer keys, and deterministic scoring rubrics below must be reviewed and frozen before building or running the harness.
 >
@@ -11,6 +11,8 @@
 ### Research Questions
 1. **7A (Discovery -> Functional Design) & 7B (Functional Requirements -> Architecture + Technical Design):** Does structured enterprise design context (**Arm C**) measurably outperform both a raw Epic prompt (**Arm A**) and unstructured plain-text constraint bullets (**Arm B**) on detecting planted design defects, respecting architecture/security/cost constraints, avoiding invented requirements, and producing downstream-ready designs?
 2. **7C (Operate -> Design, Worked Example):** Can structured operational memory from Experiment 6 (`INCIDENT_HISTORY.md`, `TOPOLOGY.md`, `SLOS.md`) help an agent propose targeted, constraint-respecting design improvements—subject to mandatory human validation?
+
+3. **7D (Closed-Loop E2E Proof — Design -> Verify):** Does an AI-drafted `DATA_CONTRACT.md` produced with Agent-Ready Design context (**Arm C**) actually yield higher downstream bug detection when fed into Experiment 5's QA Agent (`BUG-1`..`BUG-6`) than a contract drafted from a raw Epic (**Arm A**) or plain-text bullets (**Arm B**)—and how close does it get to the hand-written `DATA_CONTRACT.md` baseline?
 
 ### Pre-Registered Hypotheses & Expected Failure Modes
 - **H1 (Arm A vs. Arm B/C):** Arm A (Epic only) will miss topology-, security-, and cost-based constraint traps, accept infeasible NFRs, and invent ungrounded numeric defaults (e.g., retention windows, dollar thresholds) instead of flagging ambiguities.
@@ -27,7 +29,7 @@
 | **7A** | **Discovery -> Functional Design** (Epic -> structured functional requirements, edge cases, issue flags, testable acceptance criteria) | Scored deterministically across 4 features × 3 arms |
 | **7B** | **Functional Requirements -> Architecture + Technical Design** (two separately scored layers—Architecture decisions/ADRs/NFRs vs. Technical contracts/schemas/configs—in one combined experiment) | Scored deterministically across 4 features × 3 arms |
 | **7C** | **Operate -> Design Feedback** (Experiment 6 operational artifacts -> targeted architectural/technical improvement proposals) | Worked example (basic vs. structured ops input), evaluated qualitatively + against pre-defined acceptable responses; **not** pooled into 7A/7B aggregate scores |
-| **7D (Optional Follow-Up)** | AI-drafted `DATA_CONTRACT.md` vs. hand-written `DATA_CONTRACT.md` re-run against Experiment 5's 6 seeded bugs (`BUG-1`..`BUG-6`) | Deferred unless 7A–7C results warrant a live downstream verification add-on |
+| **7D (Closed-Loop E2E Proof)** | **Design -> Verify:** Feed Arm A / Arm B / Arm C AI-drafted `DATA_CONTRACT.md` artifacts into Experiment 5's existing QA Agent (`qa_agent/`) and score against `BUG-1`..`BUG-6`, comparing directly to the hand-written `DATA_CONTRACT.md` baseline | Scored deterministically via Experiment 5's existing seeded-bug mutant harness (`0/6`..`6/6` + clean-code false positives) |
 
 ---
 
@@ -216,7 +218,7 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
 - **Models:**
   1. `databricks-llama-4-maverick` (temperature `0`, for direct continuity with Experiments 5 and 6).
   2. **Second stronger model** on Databricks Foundation Model Serving (e.g., a hosted frontier/Claude/Llama-3.3-70B endpoint available in the workspace) if accessible under the cost cap, to test whether findings generalize beyond a single model.
-- **Cost Estimate & Hard Cap:** `12`–`24` short Foundation Model Serving calls locally (zero SQL Warehouse or Serverless Job charges): estimated **`< $0.25`** for 1 model (`< $0.75` with a second model). **Hard spend cap: `$1.00`.**
+- **Cost Estimate & Hard Cap:** `12` primary 7A/7B calls + `2` calls for 7C + `3` contract-drafting calls + `3` Experiment 5 QA Agent reruns for 7D (`~20`–`24` Foundation Model Serving calls total per model, local execution only—zero SQL Warehouse or Serverless Job charges): estimated **`< $0.35`** for 1 model (`< $0.90` with a second model). **Hard spend cap: `$1.00`.**
 
 ---
 
@@ -233,6 +235,19 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
   4. **Anti-over-engineering check:** Must **not** propose replacing the entire Databricks medallion architecture (e.g., rewriting into microservices or Kafka) when targeted CI/config/runbook guards suffice.
 - **Governance Rule:** Operational insights from 7C are treated as **candidate proposals only**—human architecture/engineering validation is mandatory before any postmortem finding enters authoritative design context.
 - **Disclosure:** Explicitly note the author-alignment caveat (the same synthetic pipeline and incident catalog underlie Experiments 6 and 7C).
+
+---
+
+## 10B. Experiment 7D Procedure (`Design -> Verify` Closed-Loop E2E Validation)
+
+- **Purpose:** Directly validate that upstream design artifacts produced by the Design Agent are sound enough to drive downstream automated QA—eliminating the criticism that 7A/7B only grade design documents on paper.
+- **Inputs:** Give Arms A, B, and C the high-level medallion pipeline product Epic (describing Bronze -> Silver/Quarantine -> Gold transaction processing, ordered validation, deduplication, and reconciliation—without handing them the existing `DATA_CONTRACT.md` verbatim).
+  - *Arm A:* High-level pipeline Epic only -> drafts `DATA_CONTRACT_armA.md`.
+  - *Arm B:* High-level pipeline Epic + plain-text constraint bullets -> drafts `DATA_CONTRACT_armB.md`.
+  - *Arm C:* High-level pipeline Epic + Design Context Pack (contract/ADR template, architecture principles, topology) -> drafts `DATA_CONTRACT_armC.md`.
+- **Downstream Execution:** Pass each drafted contract (unmodified, zero human hand-editing) into **Experiment 5's existing `qa_agent/`** and execute against all `6` seeded mutants (`BUG-1`..`BUG-6`) using Experiment 5's exact deterministic scoring rule (a bug counts as detected only if a generated test **passes on clean code and fails on the mutant**).
+- **Comparison Table:** Compare `Arm A-drafted` vs. `Arm B-drafted` vs. `Arm C-drafted` vs. the Experiment 5 **hand-written `DATA_CONTRACT.md` baseline** (`5/6` detected, `1` clean-code false positive).
+- **Leakage Safeguard:** The existing `medallion-pipeline/docs/DATA_CONTRACT.md` must **not** be included in any arm's prompt during 7D contract drafting.
 
 ---
 
@@ -262,5 +277,5 @@ Deterministic rubrics catch structural and constraint defects, but design sensib
 **Nothing in Section 12 is executed until this gate is signed off:**
 - [ ] User + independent reviewer (e.g., Claude) review `FEAT-1`..`FEAT-4` Epics and answer keys for leakage, ambiguity, or unfair traps.
 - [ ] Confirm Arm B plain-text bullets contain the exact same factual constraints as Arm C's Context Pack (differing only in structure/templates).
-- [ ] Confirm Section 7 deterministic rubric rules and Section 10 acceptable 7C responses are frozen.
+- [ ] Confirm Section 7 deterministic rubric rules, Section 10 acceptable 7C responses, and Section 10B 7D no-leakage contract-drafting setup are frozen.
 - [ ] Commit the frozen spec and rubric code **before** running the first LLM call.
