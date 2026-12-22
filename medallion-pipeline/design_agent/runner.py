@@ -255,7 +255,8 @@ def run_7_4_closed_loop(
 ) -> dict[str, Any]:
     """Run Experiment 7.4: Draft DATA_CONTRACT.md per arm & score via Experiment 5 local QA."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    contracts_dir = output_dir / "drafted_contracts"
+    safe_model = re.sub(r"[^a-zA-Z0-9_-]+", "_", model_name)
+    contracts_dir = output_dir / "drafted_contracts" / safe_model
     contracts_dir.mkdir(parents=True, exist_ok=True)
 
     code_context = load_code_context()
