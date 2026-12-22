@@ -56,7 +56,6 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
             "grounding_hits": g73,
         },
     }
-    (runs_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     def comb(key: str) -> dict[str, int]:
         return {a: int(m71["arm_summary"][a][key]) + int(l71["arm_summary"][a][key]) for a in ARMS}
@@ -171,17 +170,20 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
     ]
 
     for label, data in (("Maverick", m71), ("Llama-3.3-70B", l71)):
-        by_feat: dict[str, dict[str, dict[str, Any]]] = {}
+        by_feat: dict[str, dict[str, dict[str, Any] | None]] = {}
         for rec in data["records"]:
-            by_feat.setdefault(rec["feature_id"], {})[rec["arm"]] = rec["score"]
+            by_feat.setdefault(rec["feature_id"], {})[rec["arm"]] = rec.get("score")
         for fid in ("FEAT-1", "FEAT-2", "FEAT-3", "FEAT-4"):
             cells = []
             for arm in ARMS:
-                s = by_feat[fid][arm]
-                cells.append(
-                    f"`{s['planted_recall']}/3` / `{s['topology_recall']}/1` "
-                    f"/ `{s['clean_control_false_flags']}` / `{s['traceability_coverage']:.2f}`"
-                )
+                s = by_feat.get(fid, {}).get(arm)
+                if s is None:
+                    cells.append("`PARSE_ERROR`")
+                else:
+                    cells.append(
+                        f"`{s['planted_recall']}/3` / `{s['topology_recall']}/1` "
+                        f"/ `{s['clean_control_false_flags']}` / `{s['traceability_coverage']:.2f}`"
+                    )
             lines.append(f"| {label} | `{fid}` | {cells[0]} | {cells[1]} | {cells[2]} |")
 
     lines.extend(
@@ -334,6 +336,7 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
         ]
     )
 
+    (runs_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (runs_dir / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return summary
 
