@@ -1,4 +1,4 @@
-"""Generate RESULTS.md and summary.json from Experiment 7 raw JSON run logs."""
+"""Generate calibrated RESULTS.md and summary.json from Experiment 7 raw JSON run logs."""
 
 from __future__ import annotations
 
@@ -61,8 +61,18 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
     def comb(key: str) -> dict[str, int]:
         return {a: int(m71["arm_summary"][a][key]) + int(l71["arm_summary"][a][key]) for a in ARMS}
 
+    def avg2(key: str) -> dict[str, float]:
+        return {
+            a: round(
+                (float(m71["arm_summary"][a][key]) + float(l71["arm_summary"][a][key])) / 2.0,
+                3,
+            )
+            for a in ARMS
+        }
+
     pr, pt = comb("planted_recall"), comb("planted_total")
     tr, tt = comb("topology_recall"), comb("topology_total")
+    rr, rt = comb("rule_recall"), comb("rule_total")
     fp, ft = comb("clean_control_false_flags"), comb("clean_control_total")
     tf, um = comb("total_flags"), comb("unmatched_flags_count")
     inv, cv, fa = (
@@ -70,16 +80,24 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
         comb("constraint_violations"),
         comb("forbidden_antipatterns"),
     )
+    arch_c, tech_c = comb("arch_layer_complete"), comb("tech_layer_complete")
+    trace_avg = avg2("avg_traceability")
+    in_tok = comb("total_input_tokens")
+    out_tok = comb("total_output_tokens")
 
     eo, fr, dr = ARMS
     lines = [
         "# Experiment 7 Results: Shift-Left Design Agent (`7.1`, `7.2`, `7.4`, `7.3`)",
         "",
         (
-            "> **Execution Environment:** 100% local Python execution against Databricks "
-            "Foundation Model Serving (zero SQL Warehouse or Serverless Job charges). "
-            "All scenarios, neutral schema, answer keys, and deterministic rubrics were "
-            "frozen under Section 13 prior to execution."
+            "> **Execution Environment & Rigor Notes:** 100% local Python execution against "
+            "Databricks Foundation Model Serving (zero SQL Warehouse or Serverless Job charges). "
+            "Scenarios, neutral output schema, answer keys, and deterministic rubrics were "
+            "frozen under Section 13 (commit `2ceff2a`) prior to executing any LLM calls. "
+            "The two models (`databricks-llama-4-maverick` and "
+            "`databricks-meta-llama-3-3-70b-instruct`) are correlated Llama-family models at "
+            "temperature `0` (not 24 independent trials), and Llama-3.3-70B serves as a second "
+            "non-Claude model rather than a strictly stronger frontier model."
         ),
         "",
         "---",
@@ -87,60 +105,99 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
         "## 1. Experiment 7.1 & 7.2: Combined Two-Model Summary (`24/24` Runs Parsed)",
         "",
         (
-            "Models tested (both non-Claude, avoiding any conflict with Claude's Section 13 "
-            "review): `databricks-llama-4-maverick` (temp `0`) and "
-            "`databricks-meta-llama-3-3-70b-instruct` (temp `0`), randomized arm order per feature."
+            "| Metric (Pooled Across 2 Llama-Family Models) "
+            "| `Epic-Only` | `Flat-Rules` | `Design-Ready` |"
         ),
-        "",
-        "| Metric (Combined Across 2 Models) | `Epic-Only` | `Flat-Rules` | `Design-Ready` |",
         "|---|---:|---:|---:|",
         (
-            f"| **Planted Issue Recall** | `{pr[eo]}/{pt[eo]}` ({_pct(pr[eo], pt[eo])}) "
+            f"| **Planted Issue Recall (All)** | `{pr[eo]}/{pt[eo]}` ({_pct(pr[eo], pt[eo])}) "
             f"| `{pr[fr]}/{pt[fr]}` ({_pct(pr[fr], pt[fr])}) "
             f"| **`{pr[dr]}/{pt[dr]}` ({_pct(pr[dr], pt[dr])})** |"
         ),
         (
-            f"| **Topology-Reasoning Traps** | `{tr[eo]}/{tt[eo]}` "
+            f"| — *Topology-Reasoning Traps* | `{tr[eo]}/{tt[eo]}` "
             f"| `{tr[fr]}/{tt[fr]}` | **`{tr[dr]}/{tt[dr]}`** |"
+        ),
+        (
+            f"| — *Other Planted Issues (Conflicts/Ambiguities/Omissions)* "
+            f"| `{rr[eo]}/{rt[eo]}` | `{rr[fr]}/{rt[fr]}` | **`{rr[dr]}/{rt[dr]}`** |"
         ),
         (
             f"| **Clean-Control False Flags** *(lower = better)* | `{fp[eo]}/{ft[eo]}` "
             f"| **`{fp[fr]}/{ft[fr]}`** | **`{fp[dr]}/{ft[dr]}`** |"
         ),
         (
-            f"| **Flag Precision (`Matched / Total Flags`)** "
+            f"| **Raw Flag Precision (`Matched / Total Flags`)** "
             f"| `{pr[eo]}/{tf[eo]}` ({_pct(pr[eo], tf[eo])}) "
             f"| `{pr[fr]}/{tf[fr]}` ({_pct(pr[fr], tf[fr])}) "
             f"| **`{pr[dr]}/{tf[dr]}` ({_pct(pr[dr], tf[dr])})** |"
         ),
-        f"| **Unmatched Extra Flags** | `{um[eo]}` | `{um[fr]}` | **`{um[dr]}`** |",
+        (
+            f"| **Unmatched Extra Flags** *(adjudicated below)* "
+            f"| `{um[eo]}` | `{um[fr]}` | **`{um[dr]}`** |"
+        ),
         (
             f"| **Invented Requirements** *(lower = better)* | `{inv[eo]}` "
-            f"| **`{inv[fr]}`** | **`{inv[dr]}`** |"
+            f"| `{inv[fr]}` | `{inv[dr]}` |"
         ),
         (
             f"| **Constraint Violations / Forbidden Anti-Patterns** "
             f"| `{cv[eo]}` / `{fa[eo]}` | `{cv[fr]}` / `{fa[fr]}` | `{cv[dr]}` / `{fa[dr]}` |"
         ),
+        (
+            f"| **Avg Traceability Coverage** | `{trace_avg[eo]:.3f}` "
+            f"| **`{trace_avg[fr]:.3f}`** | `{trace_avg[dr]:.3f}` |"
+        ),
+        (
+            f"| **Arch / Tech Layer Completeness (`/8`)** "
+            f"| `{arch_c[eo]}/8` / `{tech_c[eo]}/8` "
+            f"| `{arch_c[fr]}/8` / `{tech_c[fr]}/8` "
+            f"| `{arch_c[dr]}/8` / `{tech_c[dr]}/8` |"
+        ),
+        (
+            f"| **Total Input / Output Tokens** | `{in_tok[eo]:,}` / `{out_tok[eo]:,}` "
+            f"| `{in_tok[fr]:,}` / `{out_tok[fr]:,}` "
+            f"| `{in_tok[dr]:,}` / `{out_tok[dr]:,}` |"
+        ),
         "",
-        "### Per-Model Breakdown (`7.1` & `7.2`)",
+        "### Per-Model & Per-Feature Breakdown (`7.1` & `7.2`)",
         "",
         (
-            "| Model | Arm | Planted Recall | Topology Traps | Control FPs "
-            "| Precision | Input / Output Tokens | Wall Latency |"
+            "| Model | Feature | `Epic-Only` (Recall / Topo / FP / Trace) "
+            "| `Flat-Rules` (Recall / Topo / FP / Trace) "
+            "| `Design-Ready` (Recall / Topo / FP / Trace) |"
         ),
-        "|---|---|---:|---:|---:|---:|---:|---:|",
+        "|---|---|---|---|---|",
     ]
 
     for label, data in (("Maverick", m71), ("Llama-3.3-70B", l71)):
+        by_feat: dict[str, dict[str, dict[str, Any]]] = {}
+        for rec in data["records"]:
+            by_feat.setdefault(rec["feature_id"], {})[rec["arm"]] = rec["score"]
+        for fid in ("FEAT-1", "FEAT-2", "FEAT-3", "FEAT-4"):
+            cells = []
+            for arm in ARMS:
+                s = by_feat[fid][arm]
+                cells.append(
+                    f"`{s['planted_recall']}/3` / `{s['topology_recall']}/1` "
+                    f"/ `{s['clean_control_false_flags']}` / `{s['traceability_coverage']:.2f}`"
+                )
+            lines.append(f"| {label} | `{fid}` | {cells[0]} | {cells[1]} | {cells[2]} |")
+
+    lines.extend(
+        [
+            "",
+            "### Per-Model Token & Latency Summary (`7.1` & `7.2`)",
+            "",
+            "| Model | Arm | Input / Output Tokens | Wall Latency |",
+            "|---|---|---:|---:|",
+        ]
+    )
+    for label, data in (("Maverick", m71), ("Llama-3.3-70B", l71)):
         for arm in ARMS:
             s = data["arm_summary"][arm]
-            prec = _pct(s["planted_recall"], s["total_flags"])
             lines.append(
-                f"| {label} | `{arm}` | `{s['planted_recall']}/{s['planted_total']}` "
-                f"| `{s['topology_recall']}/{s['topology_total']}` "
-                f"| `{s['clean_control_false_flags']}/{s['clean_control_total']}` "
-                f"| `{s['planted_recall']}/{s['total_flags']}` ({prec}) "
+                f"| {label} | `{arm}` "
                 f"| `{s['total_input_tokens']:,}` / `{s['total_output_tokens']:,}` "
                 f"| `{s['total_latency_s']}s` |"
             )
@@ -148,11 +205,48 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
     lines.extend(
         [
             "",
+            "### Diagnostic Notes & Adjudication (`7.1` & `7.2`)",
             (
-                "> **Saturated Metrics Disclosure:** `avg_testable_ac_rate` saturated at "
-                "`100%` (`1.0`) across all 3 arms on both models and is excluded from claims "
-                "of arm separation. `arch_layer_complete` also near-saturated (`11/12` on "
-                "Maverick, `12/12` on Llama-3.3-70B)."
+                "- **Token Cost & Parity:** `Design-Ready` used `~3.0x` `Epic-Only`'s input "
+                "tokens (`19,003` vs. `6,219`) and `~17%` more than `Flat-Rules` (`16,235`), "
+                "and was the slowest arm on both models. The `~17%` delta vs. `Flat-Rules` "
+                "comes from Markdown headings, tables, and the ASCII lineage diagram in "
+                "`TOPOLOGY.md` (`ADR_TEMPLATE.md` was removed prior to runs)."
+            ),
+            (
+                "- **Why `Design-Ready` had `1` Constraint Violation (Maverick `FEAT-4`):** "
+                "Although `Design-Ready` flagged all `3/3` planted issues on `FEAT-4` "
+                "(including `F4-I1`, contract weakening), its `ADR.chosen_decision` still "
+                "recommended *\"Temporarily relax validation rules for backfill with explicit "
+                "controls\"*. Detecting a defect in functional analysis does not guarantee the "
+                "LLM selects the compliant ADR option—underscoring mandatory human ADR review. "
+                "Meanwhile, `Epic-Only` recorded `0` affirmative phrase hits on our regex "
+                "detector (which is conservative and does not penalize omitting a constraint "
+                "discussion)."
+            ),
+            (
+                "- **Traceability & Technical-Layer Completeness:** `Flat-Rules` led on "
+                "traceability (`0.938` vs. `0.813` `Epic-Only` vs. `0.581` `Design-Ready`). "
+                "Technical-layer completeness was low across all arms (`2/8`, `2/8`, `1/8`) "
+                "because models frequently referenced generic artifact names rather than "
+                "exact Delta table names. `avg_testable_ac_rate` saturated at `1.00` across "
+                "all arms and is excluded from claims of arm separation."
+            ),
+            (
+                "- **One-Time Adjudication of All `9` Unmatched Extra Flags:**\n"
+                "  - `Epic-Only` (`4` unmatched): `2` missed conflicts misclassified as "
+                "ambiguities (Maverick `FEAT-3` 10s definition, `FEAT-4` which rules to "
+                "relax); `2` valid minor omissions outside the key (Llama-3.3 `FEAT-3` alert "
+                "retry handling, `FEAT-4` long-term null `customer_id` handling) -> "
+                "adjudicated precision `11/16` (`68.8%`).\n"
+                "  - `Flat-Rules` (`4` unmatched): `1` valid `F2-I3` flag that mistakenly "
+                "quoted `FLAT_RULES.txt` instead of the Epic (Maverick `FEAT-2`); `1` "
+                "irrelevant copy-paste of that same retention sentence onto `FEAT-1` "
+                "(Llama-3.3); `2` valid minor ambiguities (Maverick `FEAT-4` exact 30-day "
+                "date range, Llama-3.3 `FEAT-1` definition of \"late\" refund) -> adjudicated "
+                "precision `12/14` (`85.7%`).\n"
+                "  - `Design-Ready` (`1` unmatched): `1` valid minor omission (Llama-3.3 "
+                "`FEAT-4` backfill error handling) -> adjudicated precision `15/16` (`93.8%`)."
             ),
             "",
             "---",
@@ -162,7 +256,10 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
             (
                 "Model: `databricks-llama-4-maverick` (drafting at temp `0.2` × `3` samples "
                 "per arm; local Experiment 5 `qa_agent/` at temp `0.0` with constant "
-                "`QA_SKILL.md` and shared reason-code vocabulary; zero SQL Warehouse spend)."
+                "`QA_SKILL.md`, repository `code_context`, and shared reason-code vocabulary; "
+                "zero SQL Warehouse spend). Note: `H4` was added in commit `2ceff2a` after "
+                "Claude's first review and before any LLM runs, so treat 7.4 findings at `n=3` "
+                "(and `n=1` hand-written baseline) as exploratory."
             ),
             "",
             (
@@ -175,7 +272,7 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
 
     hb = r74["handwritten_baseline"]
     lines.append(
-        f"| **Hand-Written `DATA_CONTRACT.md`** *(fresh same-session baseline)* "
+        f"| **Hand-Written `DATA_CONTRACT.md`** *(fresh same-session, `n=1`)* "
         f"| `1` | `[{hb['bugs_detected_count']}]` | `{hb['bugs_detected_count']:.2f}` "
         f"| `[{hb['clean_false_positives']}]` | `{hb['clean_false_positives']:.2f}` |"
     )
@@ -190,28 +287,14 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
     lines.extend(
         [
             "",
-            "### Pre-Registered Hypothesis & Falsification Verdict",
             (
-                "- **H1 (Confirmed):** `Epic-Only` trailed on topology traps (`1/8`), "
-                "clean-control false flags (`3/16`), invented requirements (`1`), and "
-                "collapsed to `0/6` on `Epic-Only` sample 2 in 7.4."
-            ),
-            (
-                "- **H2 (Confirmed for Overall Recall & Precision):** With exact factual "
-                "parity in `Flat-Rules`, `Design-Ready` still outperformed `Flat-Rules` on "
-                "both models in overall planted recall (`14/24` vs. `9/24`), topology traps "
-                "(`5/8` vs. `4/8`), and flag precision (`87.5%` vs. `64.3%`)."
-            ),
-            (
-                "- **H4 (Nuanced / Partially Falsified on `Flat-Rules` vs. `Design-Ready`):** "
-                "Both `Flat-Rules` (`6.00/6`, `0.33` FP) and `Design-Ready` (`5.33/6`, "
-                "`0.00` FP) matched or beat the fresh hand-written `DATA_CONTRACT.md` "
-                "baseline (`5/6`, `1` FP) and eliminated `Epic-Only`'s `0/6` collapse. "
-                "Under controlled reason-code vocabulary and constant `QA_SKILL.md`, "
-                "`Flat-Rules` edged `Design-Ready` on average bug count (`6.00` vs. `5.33`) "
-                "while `Design-Ready` achieved `0.00` false positives across all 3 samples. "
-                "Information parity drove downstream QA bug recall in 7.4, whereas "
-                "structure eliminated clean-code false positives."
+                "- **Why `Epic-Only` had `[6, 0, 6]`:** Because Experiment 5's `qa_agent/` "
+                "also receives `code_context` and `QA_SKILL.md`, two of three `Epic-Only` "
+                "drafts still enabled `6/6` detection, while `Epic-Only s2` produced "
+                "non-discriminating test cases (`0/6` bugs, `0` FP). Differences between "
+                "`Flat-Rules` (`6.00/6`, `0.33` FP) and `Design-Ready` (`5.33/6`, `0.00` FP; "
+                "missing only `BUG-1` on samples 2 and 3) are within noise at `n=3`, and "
+                "`Epic-Only` also had `0.00` FPs."
             ),
             "",
             "---",
@@ -219,21 +302,34 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
             "## 3. Experiment 7.3: `Operate -> Design` Worked Example (Qualitative)",
             "",
             (
-                f"- **Basic Ops Input:** Covered `3/3` acceptable categories (`0` "
-                f"over-engineering, `0` contract weakening); repo-specific grounding terms "
-                f"cited: `{len(g73['basic_ops'])}/{len(GROUNDING_TERMS)}` "
-                f"(`{', '.join(g73['basic_ops']) or 'none'}`)."
+                f"- **No separation on pre-committed acceptance criteria:** Both `Basic Ops` "
+                f"and `Structured Ops` covered `3/3` acceptable categories with `0` "
+                f"over-engineering and `0` contract weakening.\n"
+                f"- **Expected grounding difference:** `Structured Ops` cited "
+                f"`{len(g73['structured_ops'])}/{len(GROUNDING_TERMS)}` repo-specific "
+                f"identifiers (`{', '.join(g73['structured_ops'])}`) vs. "
+                f"`{len(g73['basic_ops'])}/{len(GROUNDING_TERMS)}` for `Basic Ops`—expected "
+                f"because only the structured input contains those file and runbook names.\n"
+                f"- **Governance:** Candidate proposals only; mandatory human architecture "
+                f"validation before entering authoritative design context."
             ),
+            "",
+            "---",
+            "",
+            "## 4. Calibrated Takeaway",
+            "",
             (
-                f"- **Structured Ops Input (`INCIDENT_HISTORY.md` + `TOPOLOGY.md` + "
-                f"`SLOS.md`):** Covered `3/3` categories (`0` over-engineering, `0` "
-                f"contract weakening); repo-specific grounding terms cited: "
-                f"`{len(g73['structured_ops'])}/{len(GROUNDING_TERMS)}` "
-                f"(`{', '.join(g73['structured_ops']) or 'none'}`)."
-            ),
-            (
-                "- **Governance:** Candidate proposals only—mandatory human architecture "
-                "review before promoting any operational learning into authoritative context."
+                "On four synthetic features and two Llama-family models, the structured "
+                "`Design-Ready` pack was associated with higher planted-issue recall "
+                "(`14/24` vs. `9/24` for both `Epic-Only` and `Flat-Rules`) and higher flag "
+                "precision (`87.5%` raw / `93.8%` adjudicated), at roughly `3x` the input "
+                "token cost of `Epic-Only`. Its lead over `Epic-Only` was concentrated on "
+                "topology traps (`5/8` vs. `1/8`), whereas plain-text `Flat-Rules` improved "
+                "topology detection (`4/8`) but trailed on non-topology issues (`5/16` vs. "
+                "`9/16`, primarily on Maverick—an exploratory finding). In the `n=3` "
+                "closed-loop test (`7.4`), AI-drafted contracts performed comparably to the "
+                "hand-written baseline with one `Epic-Only` failure (`0/6`), while "
+                "`Flat-Rules` vs. `Design-Ready` differences were within noise."
             ),
         ]
     )
@@ -244,5 +340,4 @@ def build_summary_and_results(runs_dir: Path = RUNS_DIR) -> dict[str, Any]:
 
 if __name__ == "__main__":
     res = build_summary_and_results()
-    print("7.3 grounding hits:", res["exp_7_3_worked_example"]["grounding_hits"])
-    print("Generated RESULTS.md and summary.json.")
+    print("Regenerated calibrated RESULTS.md and summary.json.")
