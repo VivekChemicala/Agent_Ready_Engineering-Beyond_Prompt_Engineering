@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="coverBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="55%" stop-color="#111c33"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="85%" cy="18%" r="45%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="50%" cy="85%" r="45%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowEmerald" cx="15%" cy="88%" r="40%">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="subtleGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#334155" stroke-width="0.6" stroke-opacity="0.28"/>
+    </pattern>
+    <marker id="coverArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#coverBg)"/>
+  <rect width="1200" height="675" fill="url(#subtleGrid)"/>
+  <rect width="1200" height="675" fill="url(#glowBlue)"/>
+  <rect width="1200" height="675" fill="url(#glowIndigo)"/>
+  <rect width="1200" height="675" fill="url(#glowEmerald)"/>
+
+  <!-- Top accent bar -->
+  <rect x="0" y="0" width="400" height="6" fill="#0ea5e9"/>
+  <rect x="400" y="0" width="400" height="6" fill="#6366f1"/>
+  <rect x="800" y="0" width="400" height="6" fill="#10b981"/>
+
+  <!-- Series pill badge -->
+  <rect x="76" y="64" width="568" height="34" rx="17" fill="#0f172a" stroke="#38bdf8" stroke-width="1.2"/>
+  <circle cx="98" cy="81" r="5" fill="#38bdf8"/>
+  <text x="114" y="86" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">AGENT-READY ENGINEERING • EXPERIMENT 7 &amp; SERIES FINALE</text>
+
+  <!-- Main Headline -->
+  <text x="76" y="168" fill="#f8fafc" font-size="48" font-weight="800" letter-spacing="-0.8">Shifting Agent-Ready Engineering Left:</text>
+  <text x="76" y="230" fill="#38bdf8" font-size="48" font-weight="800" letter-spacing="-0.8">Design Agents &amp; Closing the AI-PDLC Loop</text>
+
+  <!-- Subtitle -->
+  <text x="76" y="282" fill="#cbd5e1" font-size="21" font-weight="400">Testing structured design context across functional specs, architecture, and</text>
+  <text x="76" y="312" fill="#cbd5e1" font-size="21" font-weight="400">closed-loop QA—and what seven experiments taught us across the full lifecycle.</text>
+
+  <!-- 4 Flow Cards -->
+  <!-- Card 1 -->
+  <rect x="76" y="376" width="236" height="156" rx="12" fill="#1e293b" fill-opacity="0.92" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="98" y="406" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.4">7.1 &amp; 7.2 • SHIFT LEFT</text>
+  <text x="98" y="436" fill="#f8fafc" font-size="18" font-weight="700">Design Context Pack</text>
+  <text x="98" y="464" fill="#94a3b8" font-size="13">Epic-Only vs. Flat-Rules</text>
+  <text x="98" y="484" fill="#94a3b8" font-size="13">vs. Design-Ready (2 models)</text>
+  <text x="98" y="512" fill="#38bdf8" font-size="13" font-weight="700">14/24 recall • 93.8% prec.</text>
+
+  <line x1="312" y1="454" x2="344" y2="454" stroke="#64748b" stroke-width="2" marker-end="url(#coverArrow)"/>
+
+  <!-- Card 2 -->
+  <rect x="348" y="376" width="236" height="156" rx="12" fill="#1e293b" fill-opacity="0.92" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="370" y="406" fill="#a5b4fc" font-size="11" font-weight="700" letter-spacing="1.4">7.4 • CLOSED LOOP</text>
+  <text x="370" y="436" fill="#f8fafc" font-size="18" font-weight="700">Design -&gt; Verify E2E</text>
+  <text x="370" y="464" fill="#94a3b8" font-size="13">AI-drafted DATA_CONTRACT</text>
+  <text x="370" y="484" fill="#94a3b8" font-size="13">tested via Exp 5 QA Agent</text>
+  <text x="370" y="512" fill="#a5b4fc" font-size="13" font-weight="700">5.33–6.00/6 bugs (n=3)</text>
+
+  <line x1="584" y1="454" x2="616" y2="454" stroke="#64748b" stroke-width="2" marker-end="url(#coverArrow)"/>
+
+  <!-- Card 3 -->
+  <rect x="620" y="376" width="236" height="156" rx="12" fill="#1e293b" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>
+  <text x="642" y="406" fill="#fbbf24" font-size="11" font-weight="700" letter-spacing="1.4">7.3 • OPERATE -&gt; DESIGN</text>
+  <text x="642" y="436" fill="#f8fafc" font-size="18" font-weight="700">Human-Governed Loop</text>
+  <text x="642" y="464" fill="#94a3b8" font-size="13">Ops incidents -&gt; candidate</text>
+  <text x="642" y="484" fill="#94a3b8" font-size="13">guardrail proposals</text>
+  <text x="642" y="512" fill="#fbbf24" font-size="13" font-weight="700">Human ADR gate required</text>
+
+  <line x1="856" y1="454" x2="888" y2="454" stroke="#64748b" stroke-width="2" marker-end="url(#coverArrow)"/>
+
+  <!-- Card 4 -->
+  <rect x="892" y="376" width="232" height="156" rx="12" fill="#1e293b" fill-opacity="0.92" stroke="#10b981" stroke-width="1.5"/>
+  <text x="914" y="406" fill="#34d399" font-size="11" font-weight="700" letter-spacing="1.4">EXPERIMENTS 1–7</text>
+  <text x="914" y="436" fill="#f8fafc" font-size="18" font-weight="700">Full AI-PDLC Thesis</text>
+  <text x="914" y="464" fill="#94a3b8" font-size="13">Discover -&gt; Design -&gt; Build</text>
+  <text x="914" y="484" fill="#94a3b8" font-size="13">-&gt; Verify -&gt; Operate -&gt; Learn</text>
+  <text x="914" y="512" fill="#34d399" font-size="13" font-weight="700">Environment &gt; Prompting</text>
+
+  <!-- Footer -->
+  <line x1="76" y1="582" x2="1124" y2="582" stroke="#334155" stroke-width="1"/>
+  <text x="76" y="616" fill="#94a3b8" font-size="14" font-weight="600">Agent-Ready Engineering: Beyond Prompt Engineering</text>
+  <text x="76" y="638" fill="#64748b" font-size="13">100% synthetic data • Frozen Section 13 rubric • Databricks Foundation Model Serving (Llama-4-Maverick &amp; Llama-3.3-70B)</text>
+</svg>

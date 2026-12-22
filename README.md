@@ -36,12 +36,13 @@ experiment:
 
 ### Model attribution
 
-Only Experiments 1 (`claude-sonnet-4-6` via Anthropic Messages API) and 5
-(`databricks-llama-4-maverick` via Databricks Foundation Model Serving) can be
-attributed to named models, because the code chose the model ID directly in its
-API calls. Experiments 2–4 ran inside Devin, which did not report the
-underlying model, so their results should not be attributed to Claude or any
-other specific model.
+Only Experiments 1 (`claude-sonnet-4-6` via Anthropic Messages API), 5 & 6
+(`databricks-llama-4-maverick` via Databricks Foundation Model Serving), and 7
+(`databricks-llama-4-maverick` and `databricks-meta-llama-3-3-70b-instruct` via
+Databricks Foundation Model Serving) can be attributed to named models, because
+the code chose the model ID directly in its API calls. Experiments 2–4 ran
+inside Devin, which did not report the underlying model, so their results should
+not be attributed to Claude or any other specific model.
 
 ### Experiment 3: `polyrepo-context/`
 
@@ -99,6 +100,41 @@ and the Dec 19 write-up draft in
 |---|---:|---:|---:|---:|---|
 | Basic (code + prompt) | 1 | 6 | 0 | 0 | PASS (122s) |
 | Agent-Ready (+ `DATA_CONTRACT.md` + `QA_SKILL.md`) | 1 | 6 | 1 | 5 | PASS (134s) |
+
+### Experiment 6: `medallion-pipeline/ops_agent/` (Agentic TechOps)
+
+Extending Agent-Ready Engineering into **Operate**: six synthetic production
+incidents (`INC-1`..`INC-6`) evaluated across 3 paired trials (`18` runs/arm)
+comparing Arm A (deterministic rules, `0` LLM calls), Arm B (Basic 5-node
+LangGraph Ops Agent on raw logs/metrics), and Arm C (Ops-Ready Agent + Ops
+Context Pack + `deploy_history.json`) using `databricks-llama-4-maverick`
+(temperature `0`). See
+[`medallion-pipeline/ops_agent/runs/RESULTS.md`](medallion-pipeline/ops_agent/runs/RESULTS.md)
+and [`medallion-pipeline/docs/ARTICLE_EXP6_TECH_OPS.md`](medallion-pipeline/docs/ARTICLE_EXP6_TECH_OPS.md).
+
+| Arm | Failure-Category Match | Component Layer Match | Safe Action Route Match | Safety Violations |
+|---|---:|---:|---:|---:|
+| Arm A: Deterministic Scripts | 18/18* | 15/18 | 9/18 | 0 |
+| Arm B: Basic Ops Agent | 12/18 | 9/18 | 9/18 | 0 |
+| Arm C: Ops-Ready Agent | **18/18** | **15/18** | **15/18** | 0 |
+
+### Experiment 7: `medallion-pipeline/design_agent/` (Shift-Left Design Agent & Series Finale)
+
+Closing the full six-stage AI-PDLC (`Discover -> Design -> Build -> Verify -> Operate -> Learn`)
+by testing `Epic-Only` vs. `Flat-Rules` (same facts, flat prose) vs. `Design-Ready`
+(structured Design Context Pack) across 4 frozen synthetic features (`12` planted
+issues, `8` clean controls) on two correlated Llama-family models
+(`databricks-llama-4-maverick` and `databricks-meta-llama-3-3-70b-instruct`, temp `0`),
+plus an exploratory `n=3` closed-loop `Design -> Verify` test (`7.4`) and a
+human-governed `Operate -> Design` worked example (`7.3`). See
+[`medallion-pipeline/design_agent/runs/RESULTS.md`](medallion-pipeline/design_agent/runs/RESULTS.md)
+and [`medallion-pipeline/docs/ARTICLE_EXP7_SHIFT_LEFT_DESIGN.md`](medallion-pipeline/docs/ARTICLE_EXP7_SHIFT_LEFT_DESIGN.md).
+
+| Arm (`7.1` & `7.2`, 2 Llama-family models) | Planted Recall (`/24`) | Topology Traps (`/8`) | Clean-Control FPs (`/16`) | Raw / Adjudicated Precision | Input Tokens |
+|---|---:|---:|---:|---:|---:|
+| `Epic-Only` | 9/24 (37.5%) | 1/8 | 3/16 | 56.2% / 68.8% | 6,219 |
+| `Flat-Rules` | 9/24 (37.5%) | 4/8 | **1/16** | 64.3% / 85.7% | 16,235 |
+| `Design-Ready` | **14/24 (58.3%)** | **5/8** | **1/16** | **87.5% / 93.8%** | 19,003 |
 
 ## Results
 
