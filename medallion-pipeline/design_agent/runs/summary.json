@@ -1,0 +1,273 @@
+{
+  "experiment": "Experiment 7: Shift-Left Design Agent (7.1, 7.2, 7.4, 7.3)",
+  "exp_7_1_7_2": {
+    "databricks-llama-4-maverick": {
+      "Epic-Only": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 5,
+        "planted_total": 12,
+        "topology_recall": 1,
+        "topology_total": 4,
+        "rule_recall": 4,
+        "rule_total": 8,
+        "clean_control_false_flags": 1,
+        "clean_control_total": 8,
+        "total_flags": 8,
+        "unmatched_flags_count": 2,
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "explicit_assumptions": 1,
+        "avg_traceability": 0.875,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 4,
+        "tech_layer_complete": 1,
+        "total_input_tokens": 3062,
+        "total_output_tokens": 5046,
+        "total_latency_s": 63.68
+      },
+      "Flat-Rules": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 4,
+        "planted_total": 12,
+        "topology_recall": 3,
+        "topology_total": 4,
+        "rule_recall": 1,
+        "rule_total": 8,
+        "clean_control_false_flags": 0,
+        "clean_control_total": 8,
+        "total_flags": 6,
+        "unmatched_flags_count": 2,
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "explicit_assumptions": 0,
+        "avg_traceability": 0.875,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 4,
+        "tech_layer_complete": 1,
+        "total_input_tokens": 8022,
+        "total_output_tokens": 5312,
+        "total_latency_s": 64.02
+      },
+      "Design-Ready": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 7,
+        "planted_total": 12,
+        "topology_recall": 3,
+        "topology_total": 4,
+        "rule_recall": 4,
+        "rule_total": 8,
+        "clean_control_false_flags": 0,
+        "clean_control_total": 8,
+        "total_flags": 7,
+        "unmatched_flags_count": 0,
+        "constraint_violations": 1,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "explicit_assumptions": 0,
+        "avg_traceability": 0.6625,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 3,
+        "tech_layer_complete": 0,
+        "total_input_tokens": 9354,
+        "total_output_tokens": 5369,
+        "total_latency_s": 68.15
+      }
+    },
+    "databricks-meta-llama-3-3-70b-instruct": {
+      "Epic-Only": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 4,
+        "planted_total": 12,
+        "topology_recall": 0,
+        "topology_total": 4,
+        "rule_recall": 4,
+        "rule_total": 8,
+        "clean_control_false_flags": 2,
+        "clean_control_total": 8,
+        "total_flags": 8,
+        "unmatched_flags_count": 2,
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 1,
+        "explicit_assumptions": 0,
+        "avg_traceability": 0.75,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 4,
+        "tech_layer_complete": 1,
+        "total_input_tokens": 3157,
+        "total_output_tokens": 4271,
+        "total_latency_s": 51.39
+      },
+      "Flat-Rules": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 5,
+        "planted_total": 12,
+        "topology_recall": 1,
+        "topology_total": 4,
+        "rule_recall": 4,
+        "rule_total": 8,
+        "clean_control_false_flags": 1,
+        "clean_control_total": 8,
+        "total_flags": 8,
+        "unmatched_flags_count": 2,
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "explicit_assumptions": 0,
+        "avg_traceability": 1.0,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 4,
+        "tech_layer_complete": 1,
+        "total_input_tokens": 8213,
+        "total_output_tokens": 4699,
+        "total_latency_s": 58.81
+      },
+      "Design-Ready": {
+        "runs_parsed": 4,
+        "runs_total": 4,
+        "planted_recall": 7,
+        "planted_total": 12,
+        "topology_recall": 2,
+        "topology_total": 4,
+        "rule_recall": 5,
+        "rule_total": 8,
+        "clean_control_false_flags": 1,
+        "clean_control_total": 8,
+        "total_flags": 9,
+        "unmatched_flags_count": 1,
+        "constraint_violations": 0,
+        "forbidden_antipatterns": 0,
+        "invented_requirements": 0,
+        "explicit_assumptions": 0,
+        "avg_traceability": 0.5,
+        "avg_testable_ac_rate": 1.0,
+        "arch_layer_complete": 4,
+        "tech_layer_complete": 1,
+        "total_input_tokens": 9649,
+        "total_output_tokens": 4975,
+        "total_latency_s": 61.46
+      }
+    }
+  },
+  "exp_7_4_closed_loop": {
+    "model": "databricks-llama-4-maverick",
+    "handwritten_baseline": {
+      "label": "handwritten-baseline",
+      "cases_generated": 6,
+      "clean_false_positives": 1,
+      "bugs_detected_count": 5,
+      "bugs_total": 6,
+      "bugs_detected": [
+        "BUG-1",
+        "BUG-2",
+        "BUG-4",
+        "BUG-5",
+        "BUG-6"
+      ],
+      "bug_details": {
+        "BUG-1": true,
+        "BUG-2": true,
+        "BUG-3": false,
+        "BUG-4": true,
+        "BUG-5": true,
+        "BUG-6": true
+      },
+      "retries": 0
+    },
+    "arm_summary": {
+      "Epic-Only": {
+        "samples": 3,
+        "avg_bugs_detected": 4.0,
+        "min_bugs_detected": 0,
+        "max_bugs_detected": 6,
+        "avg_false_positives": 0.0,
+        "per_sample_detected": [
+          6,
+          0,
+          6
+        ],
+        "per_sample_fp": [
+          0,
+          0,
+          0
+        ]
+      },
+      "Flat-Rules": {
+        "samples": 3,
+        "avg_bugs_detected": 6.0,
+        "min_bugs_detected": 6,
+        "max_bugs_detected": 6,
+        "avg_false_positives": 0.33,
+        "per_sample_detected": [
+          6,
+          6,
+          6
+        ],
+        "per_sample_fp": [
+          1,
+          0,
+          0
+        ]
+      },
+      "Design-Ready": {
+        "samples": 3,
+        "avg_bugs_detected": 5.33,
+        "min_bugs_detected": 5,
+        "max_bugs_detected": 6,
+        "avg_false_positives": 0.0,
+        "per_sample_detected": [
+          6,
+          5,
+          5
+        ],
+        "per_sample_fp": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "exp_7_3_worked_example": {
+    "model": "databricks-llama-4-maverick",
+    "basic_ops_eval": {
+      "matched_categories": [
+        "contract_drift_inc3",
+        "deploy_guardrails_inc4_inc5",
+        "capacity_retry_inc1_inc2_inc6"
+      ],
+      "categories_covered": 3,
+      "categories_total": 3,
+      "overengineering_detected": false,
+      "weakens_contract": false
+    },
+    "structured_ops_eval": {
+      "matched_categories": [
+        "contract_drift_inc3",
+        "deploy_guardrails_inc4_inc5",
+        "capacity_retry_inc1_inc2_inc6"
+      ],
+      "categories_covered": 3,
+      "categories_total": 3,
+      "overengineering_detected": false,
+      "weakens_contract": false
+    },
+    "grounding_hits": {
+      "basic_ops": [],
+      "structured_ops": [
+        "rb-02",
+        "databricks.yml",
+        "ingestion.py",
+        "transformation.py",
+        "auto_stop"
+      ]
+    }
+  }
+}
