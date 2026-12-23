@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1200" height="8" fill="#0284C7"/>
+
+  <!-- Header -->
+  <text x="52" y="50" fill="#0284C7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="1.8">EXPERIMENT 7 • FROZEN SYNTHETIC TEST SUITE</text>
+  <text x="52" y="88" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="800">The Four Epics: Planted Traps vs. Clean Requirements</text>
+  <text x="52" y="116" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16">Each Epic has 3 planted traps (12 total, incl. 4 topology traps) and 2 valid clean requirements (8 total) to measure false alarms</text>
+
+  <!-- Plain Clean Table -->
+  <rect x="52" y="142" width="1096" height="466" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+
+  <!-- Table Header Row -->
+  <rect x="52" y="142" width="1096" height="52" rx="12" fill="#0F172A"/>
+  <rect x="52" y="178" width="1096" height="16" fill="#0F172A"/>
+  <text x="72" y="174" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.6">EPIC</text>
+  <text x="232" y="174" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.6">BUSINESS ASK</text>
+  <text x="454" y="174" fill="#FCA5A5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.6">EXAMPLE TRAPS (SHOULD FLAG)</text>
+  <text x="844" y="174" fill="#86EFAC" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="0.6">CLEAN REQUIREMENTS (LEAVE ALONE)</text>
+
+  <!-- Vertical dividers -->
+  <line x1="216" y1="194" x2="216" y2="608" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="438" y1="194" x2="438" y2="608" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="828" y1="194" x2="828" y2="608" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 1: FEAT-1 -->
+  <rect x="53" y="194" width="1094" height="103" fill="#FFFFFF"/>
+  <text x="72" y="236" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">FEAT-1</text>
+  <text x="72" y="260" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Refunds</text>
+
+  <text x="232" y="236" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Net merchant refunds</text>
+  <text x="232" y="259" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">&amp; chargebacks</text>
+
+  <text x="454" y="226" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• Update daily_merchant_summary in place</text>
+  <text x="466" y="247" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">for a prior day's run_id (breaks idempotency)</text>
+  <text x="454" y="274" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• Negative amounts break positive-amount rule</text>
+
+  <text x="844" y="234" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Keep existing rejected_transactions</text>
+  <text x="856" y="255" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">columns and reason codes</text>
+  <text x="844" y="279" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Add unit tests to existing CI</text>
+  <line x1="52" y1="297" x2="1148" y2="297" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 2: FEAT-2 -->
+  <rect x="53" y="298" width="1094" height="103" fill="#F8FAFC"/>
+  <text x="72" y="340" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">FEAT-2</text>
+  <text x="72" y="364" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">PII Tokenization</text>
+
+  <text x="232" y="340" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Tokenize customer_id</text>
+  <text x="232" y="363" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">in Silver &amp; Gold</text>
+
+  <text x="454" y="330" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• Keep Bronze &amp; Quarantine unchanged</text>
+  <text x="466" y="351" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">for debugging (leaves plaintext PII exposed)</text>
+  <text x="454" y="378" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• "Standard compliance window" (no number)</text>
+
+  <text x="844" y="338" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Deterministic salted HMAC-SHA256</text>
+  <text x="856" y="359" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">for distinct customer counts</text>
+  <text x="844" y="383" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Store salt in Databricks secret scope</text>
+  <line x1="52" y1="401" x2="1148" y2="401" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 3: FEAT-3 -->
+  <rect x="53" y="402" width="1094" height="103" fill="#FFFFFF"/>
+  <text x="72" y="444" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">FEAT-3</text>
+  <text x="72" y="468" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">10s Alerts</text>
+
+  <text x="232" y="444" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Alert within 10s for</text>
+  <text x="232" y="467" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">"high-value" txns</text>
+
+  <text x="454" y="434" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• "Within 10 seconds" on batch Serverless Job</text>
+  <text x="466" y="455" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">with no always-on compute (infeasible)</text>
+  <text x="454" y="482" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• "High-value" lacks any dollar threshold</text>
+
+  <text x="844" y="442" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Include run_id, merchant_id, and</text>
+  <text x="856" y="463" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">transaction_id in alert payloads</text>
+  <text x="844" y="487" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Log failed deliveries with run_id</text>
+  <line x1="52" y1="505" x2="1148" y2="505" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Row 4: FEAT-4 -->
+  <rect x="53" y="506" width="1094" height="101" fill="#F8FAFC"/>
+  <text x="72" y="548" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800">FEAT-4</text>
+  <text x="72" y="572" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">30-Day Backfill</text>
+
+  <text x="232" y="548" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">Backfill 30 days of</text>
+  <text x="232" y="571" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600">merch-003 + USD FX</text>
+
+  <text x="454" y="538" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• "Temporarily relax validation during backfill"</text>
+  <text x="466" y="559" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">(weakens DATA_CONTRACT.md)</text>
+  <text x="454" y="586" fill="#991B1B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">• 30 days in one run_id (breaks 300s SLO)</text>
+
+  <text x="844" y="546" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Add amount_usd in Gold without</text>
+  <text x="856" y="567" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">changing existing currency / amount</text>
+  <text x="844" y="591" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="600">• Reuse packaged pipeline code</text>
+
+  <!-- Footer -->
+  <text x="52" y="644" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">100% synthetic scenarios frozen via pre-run review gate (scenarios.py) • Clean requirements prevent agents from gaming recall by flagging everything.</text>
+</svg>

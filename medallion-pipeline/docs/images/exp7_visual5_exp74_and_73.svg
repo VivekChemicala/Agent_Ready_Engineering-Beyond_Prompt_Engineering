@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <rect width="1200" height="675" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="600" height="8" fill="#4F46E5"/>
+  <rect x="600" y="0" width="600" height="8" fill="#D97706"/>
+
+  <!-- Header -->
+  <text x="52" y="48" fill="#4F46E5" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="1.8">EXPERIMENT 7.4 &amp; 7.3 — CLOSING BOTH LOOPS</text>
+  <text x="52" y="86" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="33" font-weight="800">Downstream QA Validation (7.4) &amp; Operate -&gt; Design (7.3)</text>
+  <text x="52" y="114" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16">Left: Quantitative closed-loop E2E test (exploratory n=3 vs n=1) • Right: Qualitative worked example (human-governed)</text>
+
+  <!-- LEFT PANEL: EXP 7.4 -->
+  <rect x="52" y="138" width="538" height="476" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
+  <rect x="52" y="138" width="538" height="44" rx="14" fill="#4F46E5"/>
+  <rect x="52" y="168" width="538" height="14" fill="#4F46E5"/>
+  <text x="74" y="166" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="0.8">EXP 7.4 • DESIGN -&gt; VERIFY E2E (MAVERICK, PYTEST)</text>
+
+  <text x="74" y="208" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Unmodified AI-drafted DATA_CONTRACT.md -&gt; Exp 5 QA Agent</text>
+  <text x="74" y="229" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">Confound: QA Agent also sees repo code + QA_SKILL.md (BUG-1..BUG-6)</text>
+
+  <!-- Bar 1: Hand-Written -->
+  <text x="74" y="264" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Hand-Written Baseline (n=1)</text>
+  <text x="568" y="264" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="end">5.00 / 6 • 1.00 FP</text>
+  <rect x="74" y="274" width="494" height="28" rx="7" fill="#E2E8F0"/>
+  <rect x="74" y="274" width="411" height="28" rx="7" fill="#475569"/>
+  <text x="86" y="293" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">Sample: [5]</text>
+
+  <!-- Bar 2: Epic-Only -->
+  <text x="74" y="328" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Epic-Only AI Draft (n=3)</text>
+  <text x="568" y="328" fill="#DC2626" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="end">4.00 / 6 • 0.00 FP</text>
+  <rect x="74" y="338" width="494" height="28" rx="7" fill="#E2E8F0"/>
+  <rect x="74" y="338" width="329" height="28" rx="7" fill="#DC2626"/>
+  <text x="86" y="357" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">Samples: [6, 0, 6] (s2: 6 tests, 0/6 bugs)</text>
+
+  <!-- Bar 3: Flat-Rules -->
+  <text x="74" y="392" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Flat-Rules AI Draft (n=3)</text>
+  <text x="568" y="392" fill="#B45309" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="end">6.00 / 6 • 0.33 FP</text>
+  <rect x="74" y="402" width="494" height="28" rx="7" fill="#E2E8F0"/>
+  <rect x="74" y="402" width="494" height="28" rx="7" fill="#D97706"/>
+  <text x="86" y="421" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">Samples: [6, 6, 6]</text>
+
+  <!-- Bar 4: Design-Ready -->
+  <text x="74" y="456" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Design-Ready AI Draft (n=3)</text>
+  <text x="568" y="456" fill="#059669" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="800" text-anchor="end">5.33 / 6 • 0.00 FP</text>
+  <rect x="74" y="466" width="494" height="28" rx="7" fill="#E2E8F0"/>
+  <rect x="74" y="466" width="439" height="28" rx="7" fill="#059669"/>
+  <text x="86" y="485" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700">Samples: [6, 5, 5]</text>
+
+  <!-- Calibrated Box Left -->
+  <rect x="74" y="514" width="494" height="82" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+  <text x="90" y="538" fill="#3730A3" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800">CALIBRATED 7.4 READING (EXPLORATORY)</text>
+  <text x="90" y="560" fill="#1E293B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">AI drafts can feed deterministic QA (1 Epic-Only collapse).</text>
+  <text x="90" y="581" fill="#1E293B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">Flat vs. Design-Ready is within noise; not proof of equivalence.</text>
+
+  <!-- RIGHT PANEL: EXP 7.3 -->
+  <rect x="610" y="138" width="538" height="476" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="610" y="138" width="538" height="44" rx="14" fill="#D97706"/>
+  <rect x="610" y="168" width="538" height="14" fill="#D97706"/>
+  <text x="632" y="166" fill="#FFFFFF" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="0.8">EXP 7.3 • OPERATE -&gt; DESIGN (WORKED EXAMPLE)</text>
+
+  <text x="632" y="208" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="700">Input: Exp 6 Recurring Incidents (INC-3, INC-4, INC-5)</text>
+  <text x="632" y="229" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">Schema drift • Partition-sort regression • SQL auto_stop cost spike</text>
+
+  <!-- Comparison Cards inside 7.3 -->
+  <rect x="632" y="250" width="238" height="134" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="648" y="276" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">BASIC OPS INPUT</text>
+  <text x="648" y="302" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Guardrail categories: <tspan font-weight="800">3 / 3</tspan></text>
+  <text x="648" y="325" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Over-engineering: <tspan font-weight="800">0</tspan></text>
+  <text x="648" y="348" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Contract weakening: <tspan font-weight="800">0</tspan></text>
+  <text x="648" y="372" fill="#64748B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Repo IDs cited: <tspan font-weight="800">0 / 9</tspan></text>
+
+  <rect x="888" y="250" width="238" height="134" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+  <text x="904" y="276" fill="#92400E" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800">STRUCTURED OPS PACK</text>
+  <text x="904" y="302" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Guardrail categories: <tspan font-weight="800">3 / 3</tspan></text>
+  <text x="904" y="325" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Over-engineering: <tspan font-weight="800">0</tspan></text>
+  <text x="904" y="348" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Contract weakening: <tspan font-weight="800">0</tspan></text>
+  <text x="904" y="372" fill="#B45309" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">• Repo IDs cited: <tspan font-weight="800">5 / 9*</tspan></text>
+
+  <!-- Repo IDs pill -->
+  <rect x="632" y="400" width="494" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="648" y="427" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5"><tspan font-weight="800">*Cited:</tspan> databricks.yml, ingestion.py, transformation.py, auto_stop, RB-02</text>
+
+  <!-- Governance Flow -->
+  <rect x="632" y="458" width="494" height="42" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="879" y="484" fill="#92400E" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800" text-anchor="middle">Ops Postmortem -&gt; Candidate PR -&gt; Mandatory Human Sign-Off</text>
+
+  <!-- Calibrated Box Right -->
+  <rect x="632" y="514" width="494" height="82" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+  <text x="648" y="538" fill="#92400E" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="800">HONEST 7.3 READING (QUALITATIVE)</text>
+  <text x="648" y="560" fill="#1E293B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">No separation on pre-committed rubric (both 3/3); repo IDs</text>
+  <text x="648" y="581" fill="#1E293B" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">reflect input names. Proposed human-governed loop, not automated.</text>
+
+  <!-- Footer -->
+  <text x="52" y="648" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13.5">100% synthetic data • Model: databricks-llama-4-maverick • Local deterministic pytest execution against seeded mutants (BUG-1..BUG-6).</text>
+</svg>

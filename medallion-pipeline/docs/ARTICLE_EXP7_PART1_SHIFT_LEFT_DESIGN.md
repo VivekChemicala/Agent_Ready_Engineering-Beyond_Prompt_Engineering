@@ -31,6 +31,8 @@ A common question is: *if Product Owners filled out complete Epic templates, wou
 
 ## The Four Epics: Traps vs. Clean Requirements
 
+![The Four Epics: Planted Traps vs. Clean Requirements](images/exp7_visual4_traps_vs_clean.png)
+
 Each frozen synthetic Epic contained **3 planted traps** (`12` total, including `4` multi-hop topology traps) and **2 independent clean requirements** (`8` total, measuring false alarms so an agent cannot game recall by flagging everything):
 
 | Epic | Business Ask | Example Trap (Should Flag) | Example Clean Requirement (Should Leave Alone) |
@@ -66,6 +68,8 @@ Each frozen synthetic Epic contained **3 planted traps** (`12` total, including 
 6. **More structured context did not guarantee better traceability.** `Design-Ready` generated more requirements per feature (`4`–`5`, compared with as few as `1` in Llama-3.3 `Flat-Rules`), yet its average traceability coverage was lower (`0.581` vs. `0.938`). All four Llama-3.3 `Design-Ready` runs mapped only the first `2` of `4` requirements. One **untested hypothesis** is that traceability mapping degraded near the end of long, single-shot JSON responses. Separating defect analysis from ADR and technical-design generation, then applying a deterministic Python traceability linter, is a potential next experiment—not a demonstrated fix. *(Testable acceptance criteria saturated at `100%` across all arms and are excluded from claims.)*
 
 ## Experiment 7.4 (Closed-Loop `Design -> Verify`) & 7.3 (`Operate -> Design`)
+
+![Experiment 7.4 Closed-Loop QA Validation and Experiment 7.3 Operate to Design Worked Example](images/exp7_visual5_exp74_and_73.png)
 
 - **7.4 Closed-Loop QA (`n=3` per AI arm, `n=1` hand-written baseline — exploratory):** We withheld our real `DATA_CONTRACT.md` and had each arm draft a new contract from a high-level pipeline Epic (shared reason-code enum and constant `QA_SKILL.md`), then fed each unmodified draft into Experiment 5's local `pytest` QA harness against `BUG-1`..`BUG-6`. **Key confound:** Experiment 5's QA Agent also reads the repository source code and `QA_SKILL.md`, which explains why even under-specified `Epic-Only` drafts often succeeded:
   - **Hand-Written Baseline (`n=1`):** `[5]` (`5.00/6`, `1.00` clean-code FP)
