@@ -1,103 +1,102 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <defs>
-    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="1200" height="675" fill="url(#bg2)"/>
-  <rect x="0" y="0" width="400" height="5" fill="#0ea5e9"/>
-  <rect x="400" y="0" width="400" height="5" fill="#6366f1"/>
-  <rect x="800" y="0" width="400" height="5" fill="#10b981"/>
+  <rect width="1200" height="675" fill="#ffffff"/>
+  <rect x="0" y="0" width="400" height="6" fill="#0284c7"/>
+  <rect x="400" y="0" width="400" height="6" fill="#4f46e5"/>
+  <rect x="800" y="0" width="400" height="6" fill="#059669"/>
 
   <!-- Header -->
-  <text x="56" y="48" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="2">EXPERIMENT 7.1 &amp; 7.2 — BENCHMARK SCORECARD</text>
-  <text x="56" y="82" fill="#f8fafc" font-size="27" font-weight="700">Epic-Only vs. Flat-Rules vs. Design-Ready (2 Llama-Family Models)</text>
-  <text x="56" y="108" fill="#94a3b8" font-size="14">4 features × 2 models (Llama-4-Maverick &amp; Llama-3.3-70B, temp 0) = 24/24 parsed runs • Section 13 frozen rubric</text>
+  <text x="52" y="46" fill="#0284c7" font-size="14" font-weight="800" letter-spacing="1.8">EXPERIMENT 7.1 &amp; 7.2 — BENCHMARK SCORECARD</text>
+  <text x="52" y="80" fill="#0f172a" font-size="28" font-weight="800">Epic-Only vs. Flat-Rules vs. Design-Ready (2 Llama-Family Models)</text>
+  <text x="52" y="106" fill="#475569" font-size="15">4 features × 2 correlated models (Llama-4-Maverick &amp; Llama-3.3-70B, temp 0) = 24/24 parsed runs</text>
 
   <!-- 3 KPI Highlight Cards -->
-  <rect x="56" y="132" width="346" height="90" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.5"/>
-  <text x="78" y="160" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">PLANTED ISSUE RECALL (DESIGN-READY)</text>
-  <text x="78" y="202" fill="#34d399" font-size="33" font-weight="800">14 / 24</text>
-  <text x="206" y="198" fill="#cbd5e1" font-size="14">58.3% vs. 37.5% (9/24)</text>
+  <rect x="52" y="128" width="350" height="92" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="74" y="156" fill="#065f46" font-size="12" font-weight="800" letter-spacing="0.8">PLANTED ISSUE RECALL (DESIGN-READY)</text>
+  <text x="74" y="200" fill="#047857" font-size="34" font-weight="800">14 / 24</text>
+  <text x="204" y="196" fill="#0f172a" font-size="15" font-weight="600">58.3% vs. 37.5%</text>
 
-  <rect x="427" y="132" width="346" height="90" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
-  <text x="449" y="160" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">ADJUDICATED FLAG PRECISION</text>
-  <text x="449" y="202" fill="#38bdf8" font-size="33" font-weight="800">93.8%</text>
-  <text x="565" y="198" fill="#cbd5e1" font-size="14">vs. 85.7% / 68.8%</text>
+  <rect x="425" y="128" width="350" height="92" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="447" y="156" fill="#0369a1" font-size="12" font-weight="800" letter-spacing="0.8">ADJUDICATED FLAG PRECISION</text>
+  <text x="447" y="200" fill="#0284c7" font-size="34" font-weight="800">93.8%</text>
+  <text x="568" y="196" fill="#0f172a" font-size="15" font-weight="600">vs. 85.7% / 68.8%</text>
 
-  <rect x="798" y="132" width="346" height="90" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
-  <text x="820" y="160" fill="#94a3b8" font-size="12" font-weight="700" letter-spacing="1">TRADEOFF: INPUT TOKEN COST</text>
-  <text x="820" y="202" fill="#fbbf24" font-size="33" font-weight="800">~3.0x</text>
-  <text x="926" y="198" fill="#cbd5e1" font-size="14">19.0k vs. 6.2k (Epic)</text>
+  <rect x="798" y="128" width="350" height="92" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+  <text x="820" y="156" fill="#92400e" font-size="12" font-weight="800" letter-spacing="0.8">TRADEOFF: INPUT TOKEN COST</text>
+  <text x="820" y="200" fill="#b45309" font-size="34" font-weight="800">~3.0x</text>
+  <text x="932" y="196" fill="#0f172a" font-size="15" font-weight="600">19.0k vs. 6.2k</text>
 
   <!-- Main Scorecard Table -->
-  <rect x="56" y="242" width="1088" height="340" rx="12" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-  <rect x="56" y="242" width="1088" height="42" rx="12" fill="#0f172a"/>
-  <rect x="56" y="268" width="1088" height="16" fill="#0f172a"/>
+  <rect x="52" y="238" width="1096" height="350" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <rect x="52" y="238" width="1096" height="44" rx="12" fill="#0f172a"/>
+  <rect x="52" y="266" width="1096" height="16" fill="#0f172a"/>
 
-  <text x="82" y="269" fill="#94a3b8" font-size="13" font-weight="700">POOLED METRIC (2 CORRELATED LLAMA-FAMILY MODELS)</text>
-  <text x="615" y="269" fill="#94a3b8" font-size="13" font-weight="700" text-anchor="middle">EPIC-ONLY</text>
-  <text x="825" y="269" fill="#fbbf24" font-size="13" font-weight="700" text-anchor="middle">FLAT-RULES</text>
-  <text x="1030" y="269" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle">DESIGN-READY</text>
+  <text x="78" y="266" fill="#f8fafc" font-size="13" font-weight="800">POOLED METRIC (2 CORRELATED LLAMA-FAMILY MODELS)</text>
+  <text x="620" y="266" fill="#e2e8f0" font-size="13" font-weight="800" text-anchor="middle">EPIC-ONLY</text>
+  <text x="830" y="266" fill="#fde68a" font-size="13" font-weight="800" text-anchor="middle">FLAT-RULES</text>
+  <text x="1038" y="266" fill="#6ee7b7" font-size="13" font-weight="800" text-anchor="middle">DESIGN-READY</text>
+
+  <!-- Alternating row tint -->
+  <rect x="53" y="321" width="1094" height="38" fill="#f8fafc"/>
+  <rect x="53" y="397" width="1094" height="38" fill="#f8fafc"/>
+  <rect x="53" y="473" width="1094" height="38" fill="#f8fafc"/>
+  <rect x="53" y="549" width="1094" height="38" fill="#f8fafc"/>
 
   <!-- Row 1 -->
-  <line x1="56" y1="322" x2="1144" y2="322" stroke="#334155" stroke-width="1"/>
-  <text x="82" y="309" fill="#f8fafc" font-size="14" font-weight="700">Planted Issue Recall (All, /24)</text>
-  <text x="615" y="309" fill="#cbd5e1" font-size="14" font-weight="700" text-anchor="middle">9 / 24 (37.5%)</text>
-  <text x="825" y="309" fill="#cbd5e1" font-size="14" font-weight="700" text-anchor="middle">9 / 24 (37.5%)</text>
-  <text x="1030" y="309" fill="#34d399" font-size="15" font-weight="800" text-anchor="middle">14 / 24 (58.3%)</text>
+  <line x1="52" y1="321" x2="1148" y2="321" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="78" y="307" fill="#0f172a" font-size="15" font-weight="700">Planted Issue Recall (All, /24)</text>
+  <text x="620" y="307" fill="#334155" font-size="15" font-weight="700" text-anchor="middle">9 / 24 (37.5%)</text>
+  <text x="830" y="307" fill="#334155" font-size="15" font-weight="700" text-anchor="middle">9 / 24 (37.5%)</text>
+  <text x="1038" y="307" fill="#047857" font-size="16" font-weight="800" text-anchor="middle">14 / 24 (58.3%)</text>
 
   <!-- Row 2 -->
-  <line x1="56" y1="358" x2="1144" y2="358" stroke="#334155" stroke-width="1"/>
-  <text x="96" y="345" fill="#94a3b8" font-size="13">↳ Topology-Reasoning Traps (/8)</text>
-  <text x="615" y="345" fill="#f87171" font-size="14" font-weight="700" text-anchor="middle">1 / 8</text>
-  <text x="825" y="345" fill="#fbbf24" font-size="14" font-weight="700" text-anchor="middle">4 / 8</text>
-  <text x="1030" y="345" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">5 / 8</text>
+  <line x1="52" y1="359" x2="1148" y2="359" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="92" y="345" fill="#475569" font-size="14" font-weight="600">↳ Topology-Reasoning Traps (/8)</text>
+  <text x="620" y="345" fill="#dc2626" font-size="15" font-weight="700" text-anchor="middle">1 / 8</text>
+  <text x="830" y="345" fill="#b45309" font-size="15" font-weight="700" text-anchor="middle">4 / 8</text>
+  <text x="1038" y="345" fill="#047857" font-size="15" font-weight="800" text-anchor="middle">5 / 8</text>
 
   <!-- Row 3 -->
-  <line x1="56" y1="394" x2="1144" y2="394" stroke="#334155" stroke-width="1"/>
-  <text x="96" y="381" fill="#94a3b8" font-size="13">↳ Other Planted Issues: Conflicts / Ambiguities / Omissions (/16)</text>
-  <text x="615" y="381" fill="#cbd5e1" font-size="14" font-weight="700" text-anchor="middle">8 / 16</text>
-  <text x="825" y="381" fill="#f87171" font-size="14" font-weight="700" text-anchor="middle">5 / 16</text>
-  <text x="1030" y="381" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">9 / 16</text>
+  <line x1="52" y1="397" x2="1148" y2="397" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="92" y="383" fill="#475569" font-size="14" font-weight="600">↳ Other Issues: Conflicts / Ambiguities / Omissions (/16)</text>
+  <text x="620" y="383" fill="#334155" font-size="15" font-weight="700" text-anchor="middle">8 / 16</text>
+  <text x="830" y="383" fill="#dc2626" font-size="15" font-weight="700" text-anchor="middle">5 / 16</text>
+  <text x="1038" y="383" fill="#047857" font-size="15" font-weight="800" text-anchor="middle">9 / 16</text>
 
   <!-- Row 4 -->
-  <line x1="56" y1="432" x2="1144" y2="432" stroke="#334155" stroke-width="1"/>
-  <text x="82" y="418" fill="#f8fafc" font-size="14" font-weight="600">Clean-Control False Flags (/16, lower is better)</text>
-  <text x="615" y="418" fill="#f87171" font-size="14" font-weight="700" text-anchor="middle">3 / 16</text>
-  <text x="825" y="418" fill="#34d399" font-size="14" font-weight="700" text-anchor="middle">1 / 16</text>
-  <text x="1030" y="418" fill="#34d399" font-size="14" font-weight="700" text-anchor="middle">1 / 16</text>
+  <line x1="52" y1="435" x2="1148" y2="435" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="78" y="421" fill="#0f172a" font-size="15" font-weight="600">Clean-Control False Flags (/16, lower is better)</text>
+  <text x="620" y="421" fill="#dc2626" font-size="15" font-weight="700" text-anchor="middle">3 / 16</text>
+  <text x="830" y="421" fill="#047857" font-size="15" font-weight="700" text-anchor="middle">1 / 16</text>
+  <text x="1038" y="421" fill="#047857" font-size="15" font-weight="700" text-anchor="middle">1 / 16</text>
 
   <!-- Row 5 -->
-  <line x1="56" y1="470" x2="1144" y2="470" stroke="#334155" stroke-width="1"/>
-  <text x="82" y="456" fill="#f8fafc" font-size="14" font-weight="600">Raw / Adjudicated Flag Precision</text>
-  <text x="615" y="456" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">56.2% / 68.8%</text>
-  <text x="825" y="456" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">64.3% / 85.7%</text>
-  <text x="1030" y="456" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">87.5% / 93.8%</text>
+  <line x1="52" y1="473" x2="1148" y2="473" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="78" y="459" fill="#0f172a" font-size="15" font-weight="600">Raw / Adjudicated Flag Precision</text>
+  <text x="620" y="459" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">56.2% / 68.8%</text>
+  <text x="830" y="459" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">64.3% / 85.7%</text>
+  <text x="1038" y="459" fill="#047857" font-size="15" font-weight="800" text-anchor="middle">87.5% / 93.8%</text>
 
   <!-- Row 6 -->
-  <line x1="56" y1="508" x2="1144" y2="508" stroke="#334155" stroke-width="1"/>
-  <text x="82" y="494" fill="#f8fafc" font-size="14" font-weight="600">Avg Traceability Coverage / Tech-Layer Completeness</text>
-  <text x="615" y="494" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">0.812 / 2 of 8</text>
-  <text x="825" y="494" fill="#34d399" font-size="14" font-weight="800" text-anchor="middle">0.938 / 2 of 8</text>
-  <text x="1030" y="494" fill="#fbbf24" font-size="14" font-weight="700" text-anchor="middle">0.581 / 1 of 8</text>
+  <line x1="52" y1="511" x2="1148" y2="511" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="78" y="497" fill="#0f172a" font-size="15" font-weight="600">Avg Traceability / Tech-Layer Completeness</text>
+  <text x="620" y="497" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">0.812 / 2 of 8</text>
+  <text x="830" y="497" fill="#047857" font-size="15" font-weight="800" text-anchor="middle">0.938 / 2 of 8</text>
+  <text x="1038" y="497" fill="#b45309" font-size="15" font-weight="700" text-anchor="middle">0.581 / 1 of 8</text>
 
   <!-- Row 7 -->
-  <line x1="56" y1="546" x2="1144" y2="546" stroke="#334155" stroke-width="1"/>
-  <text x="82" y="532" fill="#f8fafc" font-size="14" font-weight="600">Invented Requirements / Constraint Violations*</text>
-  <text x="615" y="532" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">1 / 0</text>
-  <text x="825" y="532" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">0 / 0</text>
-  <text x="1030" y="532" fill="#fbbf24" font-size="14" font-weight="700" text-anchor="middle">0 / 1*</text>
+  <line x1="52" y1="549" x2="1148" y2="549" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="78" y="535" fill="#0f172a" font-size="15" font-weight="600">Invented Requirements / Constraint Violations*</text>
+  <text x="620" y="535" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">1 / 0</text>
+  <text x="830" y="535" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">0 / 0</text>
+  <text x="1038" y="535" fill="#b45309" font-size="15" font-weight="700" text-anchor="middle">0 / 1*</text>
 
   <!-- Row 8 -->
-  <text x="82" y="570" fill="#f8fafc" font-size="14" font-weight="600">Total Input / Output Tokens (All 8 Calls per Arm)</text>
-  <text x="615" y="570" fill="#34d399" font-size="14" font-weight="700" text-anchor="middle">6,219 / 9,317</text>
-  <text x="825" y="570" fill="#cbd5e1" font-size="14" font-weight="600" text-anchor="middle">16,235 / 10,011</text>
-  <text x="1030" y="570" fill="#fbbf24" font-size="14" font-weight="600" text-anchor="middle">19,003 / 10,344</text>
+  <text x="78" y="573" fill="#0f172a" font-size="15" font-weight="600">Total Input / Output Tokens (All 8 Calls per Arm)</text>
+  <text x="620" y="573" fill="#047857" font-size="15" font-weight="700" text-anchor="middle">6,219 / 9,317</text>
+  <text x="830" y="573" fill="#334155" font-size="15" font-weight="600" text-anchor="middle">16,235 / 10,011</text>
+  <text x="1038" y="573" fill="#b45309" font-size="15" font-weight="700" text-anchor="middle">19,003 / 10,344</text>
 
   <!-- Footnote -->
-  <text x="56" y="614" fill="#94a3b8" font-size="12">*Design-Ready's 1 constraint violation (Maverick FEAT-4): flagged contract weakening in 7.1, yet still chose "Temporarily relax validation rules" in 7.2 ADR—proving human ADR review remains essential.</text>
-  <text x="56" y="636" fill="#64748b" font-size="12">Note: Testable acceptance criteria saturated at 100% across all arms and are excluded from separation claims. Flat-Rules' dip on other issues (5/16) was concentrated in Maverick (exploratory).</text>
+  <text x="52" y="620" fill="#334155" font-size="13" font-weight="600">*Design-Ready's 1 violation (Maverick FEAT-4): caught contract weakening in 7.1, yet still recommended relaxing validation in 7.2 ADR.</text>
+  <text x="52" y="644" fill="#64748b" font-size="13">Note: Technical-layer completeness was low across all arms (1–2/8). Testable ACs saturated at 100% and are excluded from separation claims.</text>
 </svg>

@@ -1,126 +1,121 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <defs>
-    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
-    </linearGradient>
-    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
     </marker>
     <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="675" fill="url(#bg1)"/>
-  <rect x="0" y="0" width="400" height="5" fill="#0ea5e9"/>
-  <rect x="400" y="0" width="400" height="5" fill="#6366f1"/>
-  <rect x="800" y="0" width="400" height="5" fill="#10b981"/>
+  <rect width="1200" height="675" fill="#ffffff"/>
+  <rect x="0" y="0" width="400" height="6" fill="#0284c7"/>
+  <rect x="400" y="0" width="400" height="6" fill="#4f46e5"/>
+  <rect x="800" y="0" width="400" height="6" fill="#059669"/>
 
   <!-- Header -->
-  <text x="56" y="48" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="2">SERIES ARCHITECTURE — FULL SIX-STAGE AI-PDLC</text>
-  <text x="56" y="82" fill="#f8fafc" font-size="27" font-weight="700">Mapping Experiments 1–7 Across the Agent-Ready Lifecycle</text>
-  <text x="56" y="108" fill="#94a3b8" font-size="14">Structured artifacts at every stage feed downstream agents; human gates govern authoritative context promotion</text>
+  <text x="52" y="46" fill="#0284c7" font-size="14" font-weight="800" letter-spacing="1.8">PROPOSED SIX-STAGE AI-PDLC CONCEPTUAL MODEL</text>
+  <text x="52" y="80" fill="#0f172a" font-size="28" font-weight="800">Mapping Experiments 1–7 Across the Agent-Ready Lifecycle</text>
+  <text x="52" y="106" fill="#475569" font-size="15">Five stages tested across 7 experiments; Stage 6 (Learn) is proposed with mandatory human governance</text>
 
-  <!-- 5 Main Stages Row -->
   <!-- Stage 1: Discover -->
-  <rect x="56" y="144" width="204" height="236" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
-  <rect x="56" y="144" width="204" height="36" rx="12" fill="#0c4a6e"/>
-  <rect x="56" y="168" width="204" height="12" fill="#0c4a6e"/>
-  <text x="158" y="168" fill="#e0f2fe" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">1. DISCOVER (EXP 7.1)</text>
-  <text x="72" y="206" fill="#f8fafc" font-size="15" font-weight="700">Functional Design</text>
-  <text x="72" y="228" fill="#94a3b8" font-size="12">• Parse raw Epic intent</text>
-  <text x="72" y="248" fill="#94a3b8" font-size="12">• Flag conflicts &amp; omissions</text>
-  <text x="72" y="268" fill="#94a3b8" font-size="12">• Inherit platform NFRs</text>
-  <text x="72" y="288" fill="#94a3b8" font-size="12">• Surface open questions</text>
-  <rect x="70" y="310" width="176" height="54" rx="8" fill="#0f172a" stroke="#0284c7" stroke-width="1"/>
-  <text x="82" y="330" fill="#38bdf8" font-size="11" font-weight="700">ARTIFACT</text>
-  <text x="82" y="348" fill="#cbd5e1" font-size="12">Design Context Pack</text>
+  <rect x="52" y="136" width="206" height="242" rx="12" fill="#f8fafc" stroke="#0284c7" stroke-width="2.2"/>
+  <rect x="52" y="136" width="206" height="38" rx="12" fill="#0284c7"/>
+  <rect x="52" y="162" width="206" height="12" fill="#0284c7"/>
+  <text x="155" y="161" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">1. DISCOVER (EXP 7.1)</text>
+  <text x="68" y="202" fill="#0f172a" font-size="16" font-weight="800">Functional Design</text>
+  <text x="68" y="226" fill="#334155" font-size="13">• Parse raw Epic intent</text>
+  <text x="68" y="248" fill="#334155" font-size="13">• Flag conflicts &amp; gaps</text>
+  <text x="68" y="270" fill="#334155" font-size="13">• Inherit platform rules</text>
+  <text x="68" y="292" fill="#334155" font-size="13">• Surface open questions</text>
+  <rect x="66" y="310" width="178" height="54" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="78" y="330" fill="#0369a1" font-size="11" font-weight="800">ARTIFACT</text>
+  <text x="78" y="350" fill="#0f172a" font-size="13" font-weight="700">Design Context Pack</text>
 
-  <line x1="260" y1="262" x2="282" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <line x1="258" y1="257" x2="280" y2="257" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrBlue)"/>
 
   <!-- Stage 2: Design -->
-  <rect x="286" y="144" width="204" height="236" rx="12" fill="#1e293b" stroke="#6366f1" stroke-width="1.8"/>
-  <rect x="286" y="144" width="204" height="36" rx="12" fill="#312e81"/>
-  <rect x="286" y="168" width="204" height="12" fill="#312e81"/>
-  <text x="388" y="168" fill="#e0e7ff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">2. DESIGN (EXP 7.2/7.4)</text>
-  <text x="302" y="206" fill="#f8fafc" font-size="15" font-weight="700">Arch &amp; Tech Spec</text>
-  <text x="302" y="228" fill="#94a3b8" font-size="12">• Lineage &amp; blast radius</text>
-  <text x="302" y="248" fill="#94a3b8" font-size="12">• ADR options + tradeoffs</text>
-  <text x="302" y="268" fill="#94a3b8" font-size="12">• Draft DATA_CONTRACT</text>
-  <text x="302" y="288" fill="#94a3b8" font-size="12">• Human ADR sign-off</text>
-  <rect x="300" y="310" width="176" height="54" rx="8" fill="#0f172a" stroke="#6366f1" stroke-width="1"/>
-  <text x="312" y="330" fill="#a5b4fc" font-size="11" font-weight="700">ARTIFACT</text>
-  <text x="312" y="348" fill="#cbd5e1" font-size="12">TOPOLOGY + Contracts</text>
+  <rect x="284" y="136" width="206" height="242" rx="12" fill="#f8fafc" stroke="#4f46e5" stroke-width="2.2"/>
+  <rect x="284" y="136" width="206" height="38" rx="12" fill="#4f46e5"/>
+  <rect x="284" y="162" width="206" height="12" fill="#4f46e5"/>
+  <text x="387" y="161" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">2. DESIGN (EXP 7.2/7.4)</text>
+  <text x="300" y="202" fill="#0f172a" font-size="16" font-weight="800">Arch &amp; Tech Spec</text>
+  <text x="300" y="226" fill="#334155" font-size="13">• Lineage &amp; blast radius</text>
+  <text x="300" y="248" fill="#334155" font-size="13">• ADR options + tradeoffs</text>
+  <text x="300" y="270" fill="#334155" font-size="13">• Draft DATA_CONTRACT</text>
+  <text x="300" y="292" fill="#334155" font-size="13">• Human ADR sign-off</text>
+  <rect x="298" y="310" width="178" height="54" rx="8" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="310" y="330" fill="#3730a3" font-size="11" font-weight="800">ARTIFACT</text>
+  <text x="310" y="350" fill="#0f172a" font-size="13" font-weight="700">TOPOLOGY + Contracts</text>
 
-  <line x1="490" y1="262" x2="512" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <line x1="490" y1="257" x2="512" y2="257" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrBlue)"/>
 
   <!-- Stage 3: Build -->
-  <rect x="516" y="144" width="204" height="236" rx="12" fill="#1e293b" stroke="#0ea5e9" stroke-width="1.5"/>
-  <rect x="516" y="144" width="204" height="36" rx="12" fill="#1e3a5f"/>
-  <rect x="516" y="168" width="204" height="12" fill="#1e3a5f"/>
-  <text x="618" y="168" fill="#e0f2fe" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">3. BUILD (EXP 1–4)</text>
-  <text x="532" y="206" fill="#f8fafc" font-size="15" font-weight="700">Agentic Coding</text>
-  <text x="532" y="228" fill="#94a3b8" font-size="12">• Single &amp; multi-repo code</text>
-  <text x="532" y="248" fill="#94a3b8" font-size="12">• Exact contract fidelity</text>
-  <text x="532" y="268" fill="#94a3b8" font-size="12">• Planner + repo agents</text>
-  <text x="532" y="288" fill="#94a3b8" font-size="12">• CI/CD &amp; DABs deploy</text>
-  <rect x="530" y="310" width="176" height="54" rx="8" fill="#0f172a" stroke="#0ea5e9" stroke-width="1"/>
-  <text x="542" y="330" fill="#38bdf8" font-size="11" font-weight="700">ARTIFACT</text>
-  <text x="542" y="348" fill="#cbd5e1" font-size="12">AGENTS.md + SKILL.md</text>
+  <rect x="516" y="136" width="206" height="242" rx="12" fill="#f8fafc" stroke="#0369a1" stroke-width="2.2"/>
+  <rect x="516" y="136" width="206" height="38" rx="12" fill="#0369a1"/>
+  <rect x="516" y="162" width="206" height="12" fill="#0369a1"/>
+  <text x="619" y="161" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">3. BUILD (EXP 1–4)</text>
+  <text x="532" y="202" fill="#0f172a" font-size="16" font-weight="800">Agentic Coding</text>
+  <text x="532" y="226" fill="#334155" font-size="13">• Single &amp; multi-repo</text>
+  <text x="532" y="248" fill="#334155" font-size="13">• Exact contract fidelity</text>
+  <text x="532" y="270" fill="#334155" font-size="13">• Planner + repo agents</text>
+  <text x="532" y="292" fill="#334155" font-size="13">• CI/CD &amp; DABs deploy</text>
+  <rect x="530" y="310" width="178" height="54" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="542" y="330" fill="#0369a1" font-size="11" font-weight="800">ARTIFACT</text>
+  <text x="542" y="350" fill="#0f172a" font-size="13" font-weight="700">AGENTS.md + SKILL.md</text>
 
-  <line x1="720" y1="262" x2="742" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <line x1="722" y1="257" x2="744" y2="257" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrBlue)"/>
 
   <!-- Stage 4: Verify -->
-  <rect x="746" y="144" width="204" height="236" rx="12" fill="#1e293b" stroke="#10b981" stroke-width="1.5"/>
-  <rect x="746" y="144" width="204" height="36" rx="12" fill="#064e3b"/>
-  <rect x="746" y="168" width="204" height="12" fill="#064e3b"/>
-  <text x="848" y="168" fill="#d1fae5" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">4. VERIFY (EXP 5 &amp; 7.4)</text>
-  <text x="762" y="206" fill="#f8fafc" font-size="15" font-weight="700">Agentic QA</text>
-  <text x="762" y="228" fill="#94a3b8" font-size="12">• Independent QA agent</text>
-  <text x="762" y="248" fill="#94a3b8" font-size="12">• Contract-derived tests</text>
-  <text x="762" y="268" fill="#94a3b8" font-size="12">• Deterministic pytest run</text>
-  <text x="762" y="288" fill="#94a3b8" font-size="12">• Seeded bug triage</text>
-  <rect x="760" y="310" width="176" height="54" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
-  <text x="772" y="330" fill="#34d399" font-size="11" font-weight="700">ARTIFACT</text>
-  <text x="772" y="348" fill="#cbd5e1" font-size="12">DATA_CONTRACT + QA</text>
+  <rect x="748" y="136" width="206" height="242" rx="12" fill="#f8fafc" stroke="#059669" stroke-width="2.2"/>
+  <rect x="748" y="136" width="206" height="38" rx="12" fill="#059669"/>
+  <rect x="748" y="162" width="206" height="12" fill="#059669"/>
+  <text x="851" y="161" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">4. VERIFY (EXP 5 &amp; 7.4)</text>
+  <text x="764" y="202" fill="#0f172a" font-size="16" font-weight="800">Agentic QA</text>
+  <text x="764" y="226" fill="#334155" font-size="13">• Independent QA agent</text>
+  <text x="764" y="248" fill="#334155" font-size="13">• Contract-derived tests</text>
+  <text x="764" y="270" fill="#334155" font-size="13">• Deterministic pytest</text>
+  <text x="764" y="292" fill="#334155" font-size="13">• Seeded bug triage</text>
+  <rect x="762" y="310" width="178" height="54" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+  <text x="774" y="330" fill="#065f46" font-size="11" font-weight="800">ARTIFACT</text>
+  <text x="774" y="350" fill="#0f172a" font-size="13" font-weight="700">DATA_CONTRACT + QA</text>
 
-  <line x1="950" y1="262" x2="972" y2="262" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <line x1="954" y1="257" x2="976" y2="257" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrBlue)"/>
 
   <!-- Stage 5: Operate -->
-  <rect x="976" y="144" width="168" height="236" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
-  <rect x="976" y="144" width="168" height="36" rx="12" fill="#78350f"/>
-  <rect x="976" y="168" width="168" height="12" fill="#78350f"/>
-  <text x="1060" y="168" fill="#fef3c7" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1">5. OPERATE (EXP 6)</text>
-  <text x="990" y="206" fill="#f8fafc" font-size="15" font-weight="700">Agentic TechOps</text>
-  <text x="990" y="228" fill="#94a3b8" font-size="12">• Det. SLO alerts</text>
-  <text x="990" y="248" fill="#94a3b8" font-size="12">• On-demand RCA</text>
-  <text x="990" y="268" fill="#94a3b8" font-size="12">• Deploy correlation</text>
-  <text x="990" y="288" fill="#94a3b8" font-size="12">• Safe SDLC PR</text>
-  <rect x="988" y="310" width="144" height="54" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
-  <text x="998" y="330" fill="#fbbf24" font-size="11" font-weight="700">ARTIFACT</text>
-  <text x="998" y="348" fill="#cbd5e1" font-size="11">Ops Context Pack</text>
+  <rect x="980" y="136" width="168" height="242" rx="12" fill="#f8fafc" stroke="#d97706" stroke-width="2.2"/>
+  <rect x="980" y="136" width="168" height="38" rx="12" fill="#d97706"/>
+  <rect x="980" y="162" width="168" height="12" fill="#d97706"/>
+  <text x="1064" y="161" fill="#ffffff" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="0.8">5. OPERATE (EXP 6)</text>
+  <text x="994" y="202" fill="#0f172a" font-size="16" font-weight="800">TechOps</text>
+  <text x="994" y="226" fill="#334155" font-size="13">• Det. SLO alerts</text>
+  <text x="994" y="248" fill="#334155" font-size="13">• On-demand RCA</text>
+  <text x="994" y="270" fill="#334155" font-size="13">• Deploy diffing</text>
+  <text x="994" y="292" fill="#334155" font-size="13">• Safe SDLC PR</text>
+  <rect x="992" y="310" width="144" height="54" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="1002" y="330" fill="#92400e" font-size="11" font-weight="800">ARTIFACT</text>
+  <text x="1002" y="350" fill="#0f172a" font-size="12" font-weight="700">Ops Context Pack</text>
 
-  <!-- Stage 6 Feedback Loop (Proposed, Human-Governed) -->
-  <path d="M 1060 380 L 1060 462 L 158 462 L 158 386" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="8 5" marker-end="url(#arrAmber)"/>
+  <!-- Stage 6 Feedback Loop -->
+  <path d="M 1064 378 L 1064 460 L 155 460 L 155 386" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="9 6" marker-end="url(#arrAmber)"/>
 
-  <rect x="240" y="424" width="720" height="74" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8"/>
-  <text x="600" y="452" fill="#fbbf24" font-size="13" font-weight="800" text-anchor="middle" letter-spacing="1.2">6. LEARN: OPERATE -&gt; DESIGN FEEDBACK LOOP (EXP 7.3 — PROPOSED)</text>
-  <text x="600" y="476" fill="#cbd5e1" font-size="13" text-anchor="middle">Postmortems &amp; SLO breaches generate candidate guardrails • Mandatory human review before promotion</text>
+  <rect x="215" y="422" width="770" height="76" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+  <text x="600" y="451" fill="#92400e" font-size="14" font-weight="800" text-anchor="middle" letter-spacing="1">6. LEARN: OPERATE -&gt; DESIGN FEEDBACK LOOP (EXP 7.3 — PROPOSED)</text>
+  <text x="600" y="478" fill="#334155" font-size="14" font-weight="500" text-anchor="middle">Postmortems &amp; SLO breaches generate candidate guardrails • Mandatory human review before promotion</text>
 
-  <!-- Bottom 3 NFR Sources Strip -->
-  <rect x="56" y="528" width="346" height="104" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-  <text x="76" y="556" fill="#38bdf8" font-size="12" font-weight="700" letter-spacing="1">NFR SOURCE 1: ENTERPRISE PACK</text>
-  <text x="76" y="580" fill="#f8fafc" font-size="14" font-weight="600">Platform SLOs, Cost, PII, Topology</text>
-  <text x="76" y="604" fill="#94a3b8" font-size="12">Auto-inherited from Git docs (source: provided_context)</text>
+  <!-- Bottom 3 Sources Strip -->
+  <rect x="52" y="526" width="350" height="110" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="72" y="556" fill="#0369a1" font-size="13" font-weight="800" letter-spacing="0.8">SOURCE 1: ENTERPRISE PACK</text>
+  <text x="72" y="584" fill="#0f172a" font-size="16" font-weight="700">Platform SLOs, Cost, PII, Topology</text>
+  <text x="72" y="610" fill="#475569" font-size="13">Versioned in Git (source: provided_context)</text>
 
-  <rect x="427" y="528" width="346" height="104" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-  <text x="447" y="556" fill="#fbbf24" font-size="12" font-weight="700" letter-spacing="1">NFR SOURCE 2: OPS BASELINES</text>
-  <text x="447" y="580" fill="#f8fafc" font-size="14" font-weight="600">Observed Volume, Latency &amp; Incidents</text>
-  <text x="447" y="604" fill="#94a3b8" font-size="12">Grounds capacity &amp; deploy guardrails in production reality</text>
+  <rect x="425" y="526" width="350" height="110" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="445" y="556" fill="#92400e" font-size="13" font-weight="800" letter-spacing="0.8">SOURCE 2: OPS BASELINES</text>
+  <text x="445" y="584" fill="#0f172a" font-size="16" font-weight="700">Observed Volume, Latency &amp; Incidents</text>
+  <text x="445" y="610" fill="#475569" font-size="13">Grounds capacity &amp; deploy guardrails in reality</text>
 
-  <rect x="798" y="528" width="346" height="104" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-  <text x="818" y="556" fill="#34d399" font-size="12" font-weight="700" letter-spacing="1">NFR SOURCE 3: HUMAN GATE</text>
-  <text x="818" y="580" fill="#f8fafc" font-size="14" font-weight="600">Feature-Specific Business Decisions</text>
-  <text x="818" y="604" fill="#94a3b8" font-size="12">Surfaced as open_question (never guessed by AI)</text>
+  <rect x="798" y="526" width="350" height="110" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="818" y="556" fill="#065f46" font-size="13" font-weight="800" letter-spacing="0.8">SOURCE 3: HUMAN GATE</text>
+  <text x="818" y="584" fill="#0f172a" font-size="16" font-weight="700">Business &amp; Policy Decisions</text>
+  <text x="818" y="610" fill="#475569" font-size="13">Surfaced as open_question (never guessed)</text>
 </svg>
