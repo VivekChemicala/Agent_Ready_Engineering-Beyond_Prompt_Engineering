@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect x="0" y="0" width="400" height="8" fill="#0284C7"/>
+  <rect x="400" y="0" width="400" height="8" fill="#4F46E5"/>
+  <rect x="800" y="0" width="400" height="8" fill="#059669"/>
+
+  <!-- Top badge -->
+  <rect x="64" y="54" width="465" height="38" rx="19" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+  <circle cx="88" cy="73" r="6" fill="#0284C7"/>
+  <text x="106" y="79" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" letter-spacing="1.4">AGENT-READY ENGINEERING • EXPERIMENT 7</text>
+
+  <!-- Headline -->
+  <text x="64" y="162" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="50" font-weight="800">Shifting Agent-Ready Engineering Left:</text>
+  <text x="64" y="220" fill="#0284C7" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="43" font-weight="800">Testing AI Design Agents in Discovery &amp; Design</text>
+
+  <!-- Subtitle -->
+  <text x="64" y="274" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">Testing whether structured design context improves AI-drafted specs, architecture,</text>
+  <text x="64" y="304" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="500">and downstream verification—and why AI is a force multiplier, not an autopilot.</text>
+
+  <!-- 4 Experiment 7 Component Cards -->
+  <!-- Card 1: 7.1 -->
+  <rect x="64" y="362" width="248" height="174" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+  <rect x="65" y="363" width="246" height="36" rx="12" fill="#E0F2FE"/>
+  <text x="82" y="387" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">7.1 • DISCOVER</text>
+  <text x="82" y="428" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800">Epic Readiness</text>
+  <text x="82" y="456" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">4 Epics • 12 traps • 8 clean</text>
+  <text x="82" y="478" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">Epic vs. Flat vs. Design Pack</text>
+  <text x="82" y="514" fill="#0369A1" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">14/24 recall • 87.5% raw</text>
+
+  <line x1="312" y1="449" x2="338" y2="449" stroke="#475569" stroke-width="3"/>
+  <polygon points="338,442 351,449 338,456" fill="#475569"/>
+
+  <!-- Card 2: 7.2 -->
+  <rect x="351" y="362" width="248" height="174" rx="14" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2.5"/>
+  <rect x="352" y="363" width="246" height="36" rx="12" fill="#E0E7FF"/>
+  <text x="369" y="387" fill="#3730A3" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">7.2 • DESIGN</text>
+  <text x="369" y="428" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800">Arch &amp; Tech Spec</text>
+  <text x="369" y="456" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">ADRs, lineage &amp; traceability</text>
+  <text x="369" y="478" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">Low tech completeness (1–2/8)</text>
+  <text x="369" y="514" fill="#3730A3" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">Human ADR gate required</text>
+
+  <line x1="599" y1="449" x2="625" y2="449" stroke="#475569" stroke-width="3"/>
+  <polygon points="625,442 638,449 625,456" fill="#475569"/>
+
+  <!-- Card 3: 7.4 -->
+  <rect x="638" y="362" width="248" height="174" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="2.5"/>
+  <rect x="639" y="363" width="246" height="36" rx="12" fill="#D1FAE5"/>
+  <text x="656" y="387" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">7.4 • CLOSED LOOP</text>
+  <text x="656" y="428" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800">Design -&gt; Verify E2E</text>
+  <text x="656" y="456" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">AI-drafted DATA_CONTRACT</text>
+  <text x="656" y="478" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">tested via Exp 5 QA Agent</text>
+  <text x="656" y="514" fill="#065F46" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">5.33–6.00/6 bugs (n=3)</text>
+
+  <line x1="886" y1="449" x2="912" y2="449" stroke="#475569" stroke-width="3"/>
+  <polygon points="912,442 925,449 912,456" fill="#475569"/>
+
+  <!-- Card 4: 7.3 -->
+  <rect x="925" y="362" width="211" height="174" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+  <rect x="926" y="363" width="209" height="36" rx="12" fill="#FEF3C7"/>
+  <text x="942" y="387" fill="#92400E" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1">7.3 • OPERATE -&gt; DESIGN</text>
+  <text x="942" y="428" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="19" font-weight="800">Worked Example</text>
+  <text x="942" y="456" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">Ops incidents -&gt; candidate</text>
+  <text x="942" y="478" fill="#334155" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15">design guardrail PRs</text>
+  <text x="942" y="514" fill="#B45309" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800">Proposed • Human gate</text>
+
+  <!-- Footer -->
+  <line x1="64" y1="582" x2="1136" y2="582" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="64" y="614" fill="#0F172A" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Agent-Ready Engineering: Beyond Prompt Engineering • Experiment 7</text>
+  <text x="64" y="640" fill="#475569" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14">100% synthetic data • Pre-run review gate • Databricks Foundation Model Serving (Llama-4-Maverick &amp; Llama-3.3-70B)</text>
+</svg>

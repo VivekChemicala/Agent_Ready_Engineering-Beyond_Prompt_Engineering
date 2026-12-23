@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="675" fill="#ffffff"/>
+  <rect x="0" y="0" width="400" height="6" fill="#0284c7"/>
+  <rect x="400" y="0" width="400" height="6" fill="#4f46e5"/>
+  <rect x="800" y="0" width="400" height="6" fill="#059669"/>
+
+  <!-- Header -->
+  <text x="52" y="46" fill="#0284c7" font-size="14" font-weight="800" letter-spacing="1.8">CLOSED-LOOP VERIFICATION (7.4) &amp; SEVEN-EXPERIMENT SYNTHESIS</text>
+  <text x="52" y="80" fill="#0f172a" font-size="28" font-weight="800">From AI-Drafted Contracts to Full-Lifecycle Agent-Ready Engineering</text>
+  <text x="52" y="106" fill="#475569" font-size="15">Left: Experiment 7.4 exploratory closed-loop QA (BUG-1..BUG-6) • Right: Summary across Experiments 1–7</text>
+
+  <!-- LEFT PANEL: Experiment 7.4 -->
+  <rect x="52" y="132" width="528" height="482" rx="14" fill="#f8fafc" stroke="#4f46e5" stroke-width="2"/>
+  <rect x="52" y="132" width="528" height="44" rx="14" fill="#4f46e5"/>
+  <rect x="52" y="160" width="528" height="16" fill="#4f46e5"/>
+  <text x="74" y="160" fill="#ffffff" font-size="14" font-weight="800" letter-spacing="1">EXP 7.4: DESIGN -&gt; VERIFY E2E (MAVERICK, PYTEST)</text>
+
+  <text x="74" y="202" fill="#334155" font-size="14" font-weight="600">Unmodified AI-drafted DATA_CONTRACT.md -&gt; Exp 5 QA Agent</text>
+  <text x="74" y="222" fill="#64748b" font-size="13">(shared reason-code enum &amp; QA_SKILL.md; exploratory n=3 vs n=1)</text>
+
+  <!-- Bar 1 -->
+  <text x="74" y="262" fill="#0f172a" font-size="14" font-weight="700">Hand-Written Baseline (n=1)</text>
+  <text x="558" y="262" fill="#334155" font-size="14" font-weight="800" text-anchor="end">5.00 / 6 • 1.00 FP</text>
+  <rect x="74" y="272" width="484" height="28" rx="7" fill="#e2e8f0"/>
+  <rect x="74" y="272" width="403" height="28" rx="7" fill="#475569"/>
+  <text x="88" y="291" fill="#ffffff" font-size="13" font-weight="700">Sample: [5]</text>
+
+  <!-- Bar 2 -->
+  <text x="74" y="330" fill="#0f172a" font-size="14" font-weight="700">Epic-Only AI Draft (n=3)</text>
+  <text x="558" y="330" fill="#dc2626" font-size="14" font-weight="800" text-anchor="end">4.00 / 6 • 0.00 FP</text>
+  <rect x="74" y="340" width="484" height="28" rx="7" fill="#e2e8f0"/>
+  <rect x="74" y="340" width="322" height="28" rx="7" fill="#dc2626"/>
+  <text x="88" y="359" fill="#ffffff" font-size="13" font-weight="700">Samples: [6, 0, 6]  (1 collapse)</text>
+
+  <!-- Bar 3 -->
+  <text x="74" y="398" fill="#0f172a" font-size="14" font-weight="700">Flat-Rules AI Draft (n=3)</text>
+  <text x="558" y="398" fill="#b45309" font-size="14" font-weight="800" text-anchor="end">6.00 / 6 • 0.33 FP</text>
+  <rect x="74" y="408" width="484" height="28" rx="7" fill="#e2e8f0"/>
+  <rect x="74" y="408" width="484" height="28" rx="7" fill="#d97706"/>
+  <text x="88" y="427" fill="#ffffff" font-size="13" font-weight="700">Samples: [6, 6, 6]</text>
+
+  <!-- Bar 4 -->
+  <text x="74" y="466" fill="#0f172a" font-size="14" font-weight="700">Design-Ready AI Draft (n=3)</text>
+  <text x="558" y="466" fill="#047857" font-size="14" font-weight="800" text-anchor="end">5.33 / 6 • 0.00 FP</text>
+  <rect x="74" y="476" width="484" height="28" rx="7" fill="#e2e8f0"/>
+  <rect x="74" y="476" width="430" height="28" rx="7" fill="#059669"/>
+  <text x="88" y="495" fill="#ffffff" font-size="13" font-weight="700">Samples: [6, 5, 5]</text>
+
+  <!-- Callout Box Left -->
+  <rect x="74" y="522" width="484" height="74" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+  <text x="90" y="544" fill="#3730a3" font-size="13" font-weight="800">EXPLORATORY 7.4 READING (n=3 vs. n=1)</text>
+  <text x="90" y="565" fill="#1e293b" font-size="13">AI-drafted contracts can feed deterministic QA (1 Epic-Only collapse).</text>
+  <text x="90" y="584" fill="#1e293b" font-size="13">Flat-Rules vs. Design-Ready is within noise; not proof of equivalence.</text>
+
+  <!-- RIGHT PANEL: Series Synthesis Exp 1-7 -->
+  <rect x="604" y="132" width="544" height="482" rx="14" fill="#f8fafc" stroke="#059669" stroke-width="2"/>
+  <rect x="604" y="132" width="544" height="44" rx="14" fill="#059669"/>
+  <rect x="604" y="160" width="544" height="16" fill="#059669"/>
+  <text x="626" y="160" fill="#ffffff" font-size="14" font-weight="800" letter-spacing="1">SERIES SYNTHESIS: EXPERIMENTS 1–7 AT A GLANCE</text>
+
+  <text x="626" y="204" fill="#0369a1" font-size="13" font-weight="800">EXP 1–2 • SINGLE-REPO CODING (BUILD)</text>
+  <text x="626" y="225" fill="#1e293b" font-size="13">Rules + SKILL.md lifted first-pass acceptance 0/3 -&gt; 3/3 (100% contract).</text>
+  <line x1="626" y1="242" x2="1126" y2="242" stroke="#cbd5e1" stroke-width="1"/>
+
+  <text x="626" y="266" fill="#0369a1" font-size="13" font-weight="800">EXP 3–4 • POLYREPO PLANNING &amp; CHANGE (BUILD)</text>
+  <text x="626" y="287" fill="#1e293b" font-size="13">Catalog + contracts raised plan score 9.0 -&gt; 16.0/16; eliminated</text>
+  <text x="626" y="306" fill="#1e293b" font-size="13">1.33 -&gt; 0 human interventions per multi-repo change.</text>
+  <line x1="626" y1="322" x2="1126" y2="322" stroke="#cbd5e1" stroke-width="1"/>
+
+  <text x="626" y="346" fill="#047857" font-size="13" font-weight="800">EXP 5 • DATABRICKS + LANGGRAPH QA (VERIFY, n=1)</text>
+  <text x="626" y="367" fill="#1e293b" font-size="13">DATA_CONTRACT + QA_SKILL lifted seeded bug detection 0/6 -&gt; 5/6</text>
+  <text x="626" y="386" fill="#1e293b" font-size="13">using deterministic pytest execution + live Databricks verification.</text>
+  <line x1="626" y1="402" x2="1126" y2="402" stroke="#cbd5e1" stroke-width="1"/>
+
+  <text x="626" y="426" fill="#b45309" font-size="13" font-weight="800">EXP 6 • AGENTIC TECHOPS (OPERATE)</text>
+  <text x="626" y="447" fill="#1e293b" font-size="13">Det. scripts handle known fixes; Ops Pack + deploy diffs lifted safe</text>
+  <text x="626" y="466" fill="#1e293b" font-size="13">routing 9/18 -&gt; 15/18 (confounded with deploy-history access).</text>
+  <line x1="626" y1="482" x2="1126" y2="482" stroke="#cbd5e1" stroke-width="1"/>
+
+  <text x="626" y="506" fill="#3730a3" font-size="13" font-weight="800">EXP 7 • SHIFT-LEFT DESIGN (DISCOVER / DESIGN)</text>
+  <text x="626" y="527" fill="#1e293b" font-size="13">Design Pack lifted recall 9/24 -&gt; 14/24 &amp; precision 68.8% -&gt; 93.8%</text>
+  <text x="626" y="546" fill="#1e293b" font-size="13">(~3x tokens), while tech completeness stayed low (1–2/8).</text>
+
+  <rect x="626" y="560" width="500" height="36" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="1.4"/>
+  <text x="876" y="583" fill="#065f46" font-size="13" font-weight="800" text-anchor="middle">Core Finding: Prepare the engineering environment, not just the prompt.</text>
+
+  <!-- Footer -->
+  <text x="52" y="646" fill="#475569" font-size="13">100% synthetic data • Models: Exp 1 (Claude Sonnet 4.6), Exp 2–4 (Devin), Exp 5–6 (Llama-4-Maverick), Exp 7 (Llama-4-Maverick + Llama-3.3-70B).</text>
+</svg>
