@@ -1,4 +1,4 @@
-# Closing the AI-PDLC Loop (Part 2): What Seven Experiments Taught Us About Agent-Ready Engineering
+# Closing the AI-PDLC Loop: What Seven Experiments Taught Us About Agent-Ready Engineering
 
 *Synthesizing seven hands-on experiments across Discover, Design, Build, Verify, Operate, and Learn—what actually worked, what didn't, and where to start.*
 
@@ -6,7 +6,7 @@
 
 > **Personal project:** All seven experiments in [`Agent_Ready_Engineering-Beyond_Prompt_Engineering`](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering) used 100% synthetic datasets, synthetic business rules, and placeholder identifiers (`cust-XXXX`, `merch-XXX`, `txn-XXXXX`) on personal cloud accounts.
 
-In [Part 1](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/docs/ARTICLE_EXP7_PART1_SHIFT_LEFT_DESIGN.md) *(replace with published LinkedIn URL once Part 1 is live)*, we tested AI Design Agents in **Experiment 7** and saw both the upside of structured context (`14/24` recall, `93.8%` adjudicated precision) and the real boundaries of AI-first design (low technical-layer completeness, traceability decay, and a contract-weakening ADR even after catching the flaw).
+In the [Experiment 7 deep dive](https://github.com/VivekChemicala/Agent_Ready_Engineering-Beyond_Prompt_Engineering/blob/main/medallion-pipeline/docs/ARTICLE_EXP7_PART1_SHIFT_LEFT_DESIGN.md) *(replace with published LinkedIn URL once live)*, we tested AI Design Agents and saw both the upside of structured context (`14/24` recall, `87.5%` raw / `93.8%` post-hoc adjudicated precision) and the real boundaries of AI-first design (low technical-layer completeness, traceability decay, and a contract-weakening ADR even after catching the flaw).
 
 Stepping back, this series tested **five stages** of software delivery—**Discover, Design, Build, Verify, and Operate**—and **proposed a sixth (`Learn`)** as a human-governed feedback loop. The six-stage lifecycle shown above is a conceptual model synthesized from our experiments and established software engineering practices, not a prescribed industry standard.
 
